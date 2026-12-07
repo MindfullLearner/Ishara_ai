@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, FileText, ScanLine, Video } from "lucide-react";
+import { Check, Hand, PersonStanding, ScanLine, Video } from "lucide-react";
 import { motion, useScroll, useSpring } from "motion/react";
 import Reveal from "../ds/Reveal";
 import { usePrefersReducedMotion } from "../ds/MotionPrimitives";
-import { loadLandmarkers } from "../../quality/mediapipe";
-import { useHandTracking } from "../../quality/useHandTracking";
+import { observationAt } from "../../quality/clipCheck";
+import { useReviewOverlay } from "../../quality/useHandTracking";
 
 /* Each step drives one stage of the sticky camera frame on the right. */
 export const DEMO_STEPS = [
@@ -21,33 +21,31 @@ export const DEMO_STEPS = [
     text: "Your hands are tracked in the browser while the video is checked for framing, lighting and clarity. If something needs fixing, you are told what to change. Once it passes, it is saved to your history.",
   },
   {
-    key: "result",
-    icon: FileText,
-    title: "Review the result",
-    text: "The result appears beside your recording and stays in your history. Recognition is still being developed, so results are shown as clearly marked samples for now. Guidance signed by an avatar is the next stage of the project.",
+    key: "answer",
+    icon: Hand,
+    title: "Get the answer in sign",
+    text: "ISHARA is being built to reply through a signing avatar, so the answer comes back in Pakistan Sign Language. The avatar is still in development and will appear here once it is ready.",
   },
 ];
 
-const FOOTAGE = `${import.meta.env.BASE_URL || "/"}media/10373842-hd_1920_1080_30fps.mp4`;
-
-function trackingChip(available, status) {
-  if (available === false) return { ok: false, text: "Hand tracking could not start in this browser" };
-  if (available === null) return { ok: false, text: "Starting hand tracking…" };
-  if (status.handsInFrame > 0) return { ok: true, text: "Hands in view" };
-  return { ok: false, text: "Looking for hands" };
-}
+const MEDIA = `${import.meta.env.BASE_URL || "/"}media/`;
+const FOOTAGE = `${MEDIA}10373842-hd_1920_1080_30fps.mp4`;
+/* Landmarks detected from FOOTAGE, frame by frame, by the app's own MediaPipe
+   hand and pose landmarkers (src/quality/mediapipe.js), then replayed by video
+   time with the same overlay the review screen uses. */
+const LANDMARKS = `${MEDIA}10373842-landmarks.json`;
 
 /** The sticky camera frame. `step` is 0, 1 or 2. */
-function StoryDevice({ step, near, reduced, videoRef, canvasRef, chip }) {
+function StoryDevice({ step, loaded, near, reduced, videoRef, canvasRef, handsInView }) {
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !near) return;
-    if (reduced) {
+    if (!video || !loaded) return;
+    if (reduced || !near) {
       video.pause();
       return;
     }
     video.play?.().catch(() => {});
-  }, [near, reduced, videoRef]);
+  }, [loaded, near, reduced, videoRef]);
 
   return (
     <figure className={`lx-device lx-story-device is-step-${step}`}>
@@ -65,14 +63,14 @@ function StoryDevice({ step, near, reduced, videoRef, canvasRef, chip }) {
             <video
               ref={videoRef}
               className="lx-story-video"
-              src={near ? FOOTAGE : undefined}
+              src={loaded ? FOOTAGE : undefined}
               muted
               loop
               playsInline
-              autoPlay={!reduced}
-              preload={near ? "auto" : "none"}
+              preload={loaded ? "auto" : "none"}
               onLoadedData={(event) => {
                 if (reduced) event.currentTarget.currentTime = 3.5;
+                else if (near) event.currentTarget.play?.().catch(() => {});
               }}
             />
             <canvas ref={canvasRef} className="lx-story-overlay" />
@@ -86,40 +84,22 @@ function StoryDevice({ step, near, reduced, videoRef, canvasRef, chip }) {
             <span className="lx-story-rec-dot" />
             Recording
           </span>
-          <span className={`lx-story-chip is-track ${chip.ok ? "is-ok" : ""}`.trim()}>
-            {chip.ok ? <Check size={13} strokeWidth={2.8} /> : <span className="lx-story-wait-dot" />}
-            {chip.text}
+          <span className={`lx-story-chip is-track ${handsInView ? "is-ok" : ""}`.trim()}>
+            {handsInView ? <Check size={13} strokeWidth={2.8} /> : <span className="lx-story-wait-dot" />}
+            {handsInView ? "Hands in view" : "Looking for hands"}
           </span>
         </div>
 
-        <div className="lx-story-result">
-          <div className="lx-story-result-head">
-            <span className="lx-story-result-title">Result</span>
-            <span className="lx-story-badge">Sample output</span>
-          </div>
-          <div className="lx-story-row">
-            <span className="lx-story-label">English</span>
-            <span className="lx-story-line" style={{ "--w": "92%" }} />
-            <span className="lx-story-line" style={{ "--w": "64%" }} />
-          </div>
-          <div className="lx-story-row is-ur">
-            <span className="lx-story-label">Urdu · اردو</span>
-            <span className="lx-story-line" style={{ "--w": "86%" }} />
-            <span className="lx-story-line" style={{ "--w": "52%" }} />
-          </div>
-        </div>
-
-        <div className="lx-story-meta">
-          <span>Live camera</span>
-          <span className="lx-story-saved">
-            <Check size={12} strokeWidth={2.8} />
-            Saved to your history
-          </span>
+        <div className="lx-story-avatar">
+          <span className="lx-story-avatar-halo" />
+          <PersonStanding className="lx-story-avatar-figure" strokeWidth={1.3} />
+          <span className="lx-story-avatar-label">Signing avatar</span>
+          <span className="lx-story-badge">In development</span>
         </div>
       </div>
 
       <figcaption className="lx-device-caption">
-        Sample footage. The hand tracking in step two runs live in your browser.
+        Sample footage · landmarks detected frame by frame by ISHARA’s hand tracker
       </figcaption>
     </figure>
   );
@@ -134,18 +114,22 @@ export default function SigningDemo() {
   const canvasRef = useRef(null);
   const [active, setActive] = useState(0);
   const [near, setNear] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [observations, setObservations] = useState(null);
+  const [handsInView, setHandsInView] = useState(false);
 
-  /* Load the footage and the tracking models only when the section approaches. */
+  /* Load the footage once the section approaches; pause it while far away. */
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setNear(true);
+      setLoaded(true);
       return undefined;
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
         setNear(entry.isIntersecting);
-        if (entry.isIntersecting) loadLandmarkers().catch(() => {});
+        if (entry.isIntersecting) setLoaded(true);
       },
       { rootMargin: "600px 0px" }
     );
@@ -154,8 +138,18 @@ export default function SigningDemo() {
   }, []);
 
   useEffect(() => {
-    if (!near) videoRef.current?.pause();
-  }, [near]);
+    if (!loaded) return undefined;
+    let cancelled = false;
+    fetch(LANDMARKS)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.observations?.length) setObservations(data.observations);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [loaded]);
 
   /* The step crossing a line 60% down the viewport is the active one. */
   useEffect(() => {
@@ -173,15 +167,23 @@ export default function SigningDemo() {
     return () => observer.disconnect();
   }, []);
 
-  /* The same tracking the live camera page uses, applied to the footage. */
-  const { status, available } = useHandTracking({
-    videoRef,
-    canvasRef,
-    active: near && active === 1,
-    overlay: true,
-    mirror: false,
-    reduced,
-  });
+  /* Stage two: stored per-frame landmarks drawn at the video's current time. */
+  const tracking = active === 1 && Boolean(observations);
+  useReviewOverlay({ videoRef, canvasRef, observations, enabled: tracking, mirror: false, reduced });
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!tracking || !video) {
+      setHandsInView(false);
+      return undefined;
+    }
+    /* The overlay redraws on every frame from the next "play"; the footage is already playing. */
+    if (!video.paused) video.dispatchEvent(new Event("play"));
+    const check = () => setHandsInView(Boolean(observationAt(observations, video.currentTime)?.hands.length));
+    check();
+    const timer = window.setInterval(check, 200);
+    return () => window.clearInterval(timer);
+  }, [tracking, observations]);
 
   const { scrollYProgress } = useScroll({ target: stepsRef, offset: ["start 60%", "end 60%"] });
   const rail = useSpring(scrollYProgress, { stiffness: 160, damping: 30, mass: 0.3 });
@@ -192,11 +194,11 @@ export default function SigningDemo() {
         <Reveal className="lx-section-head">
           <span className="lx-eyebrow">How it works</span>
           <h2 id="how-it-works-title" tabIndex={-1} className="lx-title">
-            From sign to <em>result.</em>
+            From sign to <em>answer.</em>
           </h2>
           <p className="lx-lead">
-            You sign, ISHARA makes sure the recording is clear enough to use, and the result is kept
-            in your history so you can return to it later.
+            You sign your query, ISHARA tracks your hands and checks the recording, and the answer is
+            designed to come back to you in sign.
           </p>
         </Reveal>
 
@@ -204,11 +206,12 @@ export default function SigningDemo() {
           <div className="lx-story-visual">
             <StoryDevice
               step={active}
+              loaded={loaded}
               near={near}
               reduced={reduced}
               videoRef={videoRef}
               canvasRef={canvasRef}
-              chip={trackingChip(available, status)}
+              handsInView={handsInView}
             />
           </div>
 
