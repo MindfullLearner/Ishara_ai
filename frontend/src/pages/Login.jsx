@@ -159,7 +159,7 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout pageClassName="ish-login-page">
+    <AuthLayout pageClassName="ish-login-page" urduCaption>
       <div className="ds-auth-form-inner ish-login-card">
         <header className="ds-auth-heading">
           <h1 className="ds-h2">Welcome back.</h1>

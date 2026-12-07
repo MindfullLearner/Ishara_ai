@@ -16,6 +16,7 @@ export default function AuthLayout({
   pageClassName = "",
   layoutClassName = "",
   mainClassName = "",
+  urduCaption = false,
 }) {
   const reduced = usePrefersReducedMotion();
 
@@ -49,7 +50,7 @@ export default function AuthLayout({
       </div>
 
       <aside className="ish-auth-brand" aria-label="About ISHARA AI">
-        <figure className="ish-auth-stage">
+        <figure className={`ish-auth-stage ${urduCaption ? "ish-auth-stage--captioned" : ""}`.trim()}>
           <span className="ish-auth-stage-orbit" aria-hidden="true" />
           <IsharaConversation
             tone="dark"
@@ -59,6 +60,17 @@ export default function AuthLayout({
             title="Two people in conversation in sign language"
             className="ish-auth-stage-art"
           />
+          {urduCaption && (
+            <figcaption className="ish-auth-urdu-caption" dir="ltr">
+              <span className="ish-auth-urdu-word" lang="ur" dir="rtl">
+                اشارہ
+              </span>
+              <span className="ish-auth-urdu-sep" aria-hidden="true">—</span>
+              <em className="ish-auth-urdu-latin">ishāra</em>
+              <span className="ish-auth-urdu-sep" aria-hidden="true">—</span>
+              <span className="ish-auth-urdu-meaning">“sign” or “gesture”</span>
+            </figcaption>
+          )}
         </figure>
 
         <div className="ish-auth-message">
