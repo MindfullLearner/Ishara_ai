@@ -101,7 +101,7 @@ export default function HeroMotionStage({
   // Cursor-reactive specular highlight across the frosted glass
   const sheenPercentX = useTransform(smoothX, [-1, 1], [22, 78]);
   const sheenPercentY = useTransform(smoothY, [-1, 1], [18, 72]);
-  const sheenBackground = useMotionTemplate`radial-gradient(320px circle at ${sheenPercentX}% ${sheenPercentY}%, rgba(255, 255, 255, 0.28), rgba(196, 243, 231, 0.08) 46%, transparent 74%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(320px circle at ${sheenPercentX}% ${sheenPercentY}%, rgba(255, 255, 255, 0.28), rgba(201, 227, 209, 0.08) 46%, transparent 74%)`;
 
   // Smooth vertical scroll parallax
   const stageScrollY = useTransform(scrollProgress, [0, 1], [0, -44]);
@@ -204,9 +204,9 @@ export default function HeroMotionStage({
                       x2="94%"
                       y2="24%"
                     >
-                      <stop offset="0%" stopColor="rgba(232, 250, 244, 0.72)" />
+                      <stop offset="0%" stopColor="rgba(236, 242, 237, 0.72)" />
                       <stop offset="48%" stopColor="rgba(255, 255, 255, 0.96)" />
-                      <stop offset="100%" stopColor="#c4f3e7" />
+                      <stop offset="100%" stopColor="#c9e3d1" />
                     </linearGradient>
 
                     <linearGradient
@@ -217,14 +217,14 @@ export default function HeroMotionStage({
                       y2="0%"
                     >
                       <stop offset="0%" stopColor="rgba(255, 255, 255, 0)" />
-                      <stop offset="50%" stopColor="rgba(255, 232, 130, 0.96)" />
+                      <stop offset="50%" stopColor="rgba(246, 220, 138, 0.96)" />
                       <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
                     </linearGradient>
 
                     <radialGradient id="ishLandmarkHalo" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="rgba(255, 246, 207, 0.88)" />
-                      <stop offset="42%" stopColor="rgba(196, 243, 231, 0.45)" />
-                      <stop offset="100%" stopColor="rgba(47, 199, 163, 0)" />
+                      <stop offset="0%" stopColor="rgba(251, 241, 204, 0.88)" />
+                      <stop offset="42%" stopColor="rgba(201, 227, 209, 0.45)" />
+                      <stop offset="100%" stopColor="rgba(143, 196, 162, 0)" />
                     </radialGradient>
 
                     <filter
@@ -245,7 +245,7 @@ export default function HeroMotionStage({
                   {/* Secondary spatial depth echo trace */}
                   <motion.path
                     d={HAND_TRACE_ECHO_PATH}
-                    stroke="rgba(196, 243, 231, 0.22)"
+                    stroke="rgba(201, 227, 209, 0.22)"
                     strokeWidth="1.2"
                     strokeDasharray="4 6"
                     strokeLinecap="round"
@@ -267,7 +267,7 @@ export default function HeroMotionStage({
                   {/* Soft luminous under-glow drawn synchronously with the main curve */}
                   <motion.path
                     d={HAND_TRACE_PATH}
-                    stroke="rgba(196, 243, 231, 0.35)"
+                    stroke="rgba(201, 227, 209, 0.35)"
                     strokeWidth="6.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -320,7 +320,7 @@ export default function HeroMotionStage({
                       y1="168"
                       x2="296"
                       y2="72"
-                      stroke="#c4f3e7"
+                      stroke="#c9e3d1"
                       strokeWidth="1"
                       strokeDasharray="3 4"
                     />
@@ -329,7 +329,7 @@ export default function HeroMotionStage({
                       y1="72"
                       x2="372"
                       y2="110"
-                      stroke="#c4f3e7"
+                      stroke="#c9e3d1"
                       strokeWidth="1"
                       strokeDasharray="3 4"
                     />
@@ -394,7 +394,7 @@ export default function HeroMotionStage({
                           cx={node.cx}
                           cy={node.cy}
                           r={node.r}
-                          stroke="#fff6cf"
+                          stroke="#fbf1cc"
                           strokeWidth="1.5"
                           style={{ transformOrigin: "center", transformBox: "fill-box" }}
                           initial={{ scale: 0.75, opacity: 0 }}
@@ -412,8 +412,8 @@ export default function HeroMotionStage({
                         cx={node.cx}
                         cy={node.cy}
                         r={node.r}
-                        fill="rgba(16, 143, 120, 0.42)"
-                        stroke="#f6fffc"
+                        fill="rgba(47, 93, 70, 0.42)"
+                        stroke="#f7faf7"
                         strokeWidth="2.1"
                         style={{ transformOrigin: "center", transformBox: "fill-box" }}
                         initial={reduced ? false : { scale: 0.4, opacity: 0 }}
@@ -430,7 +430,7 @@ export default function HeroMotionStage({
                         cx={node.cx}
                         cy={node.cy}
                         r={2.0}
-                        fill="#fff6cf"
+                        fill="#fbf1cc"
                         style={{ transformOrigin: "center", transformBox: "fill-box" }}
                         initial={reduced ? false : { scale: 0, opacity: 0 }}
                         animate={
@@ -449,7 +449,7 @@ export default function HeroMotionStage({
                       <motion.text
                         x={node.labelX}
                         y={node.labelY}
-                        fill="rgba(196, 243, 231, 0.72)"
+                        fill="rgba(201, 227, 209, 0.72)"
                         className="ds-hero-landmark-tag"
                         initial={reduced ? false : { opacity: 0, y: 3 }}
                         animate={{ opacity: 0.75, y: 0 }}

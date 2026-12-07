@@ -549,7 +549,7 @@ function SystemLogs() {
               display: "flex",
               flexDirection: "column",
               gap: "var(--ds-space-3)",
-              border: "1.5px solid rgba(11, 132, 180, 0.42)",
+              border: "1.5px solid rgba(47, 93, 70, 0.42)",
               boxShadow: "var(--ds-surface-highlight), var(--ds-shadow-card-hover)",
             }}
             aria-label="Selected log details"

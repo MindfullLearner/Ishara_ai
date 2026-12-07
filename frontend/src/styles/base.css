@@ -15,7 +15,7 @@
   }
 
   ::selection {
-    background-color: rgba(11, 132, 180, 0.18);
+    background-color: rgba(47, 93, 70, 0.18);
     color: var(--ds-text-primary);
   }
 
@@ -23,6 +23,7 @@
     margin: 0;
     min-height: 100vh;
     background-color: var(--ds-bg-canvas);
+    background-image: var(--ds-grain);
     color: var(--ds-text-primary);
     font-family: var(--ds-font-ui);
     font-size: 1rem;
@@ -82,8 +83,8 @@
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(ellipse 75% 42% at 50% -10%, rgba(11, 132, 180, 0.06), transparent 68%),
-      radial-gradient(ellipse 46% 38% at 94% 92%, rgba(47, 199, 163, 0.06), transparent 65%);
+      radial-gradient(ellipse 75% 42% at 50% -10%, rgba(47, 93, 70, 0.06), transparent 68%),
+      radial-gradient(ellipse 46% 38% at 94% 92%, rgba(143, 196, 162, 0.06), transparent 65%);
   }
 
   #root {
@@ -150,31 +151,31 @@
     border: 0;
   }
 
-  /* Manrope + DM Sans Typographic Hierarchy */
+  /* Oswald display + DM Sans headings/body + Source Serif accent */
   .ds-display-xl {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(2.5rem, 1.8rem + 3.1vw, 4.25rem);
     line-height: 1.07;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--ds-display-tracking);
     text-wrap: balance;
   }
 
   .ds-display-l {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(2.125rem, 1.65rem + 2.2vw, 3.375rem);
     line-height: 1.1;
-    letter-spacing: -0.025em;
+    letter-spacing: var(--ds-display-tracking);
     text-wrap: balance;
   }
 
   .ds-h1 {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(1.75rem, 1.45rem + 1.25vw, 2.5rem);
     line-height: 1.15;
-    letter-spacing: -0.025em;
+    letter-spacing: var(--ds-display-tracking);
     text-wrap: balance;
   }
 
@@ -183,8 +184,8 @@
   }
 
   .ds-h2 {
-    font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-family: var(--ds-font-heading);
+    font-weight: 700;
     font-size: clamp(1.375rem, 1.22rem + 0.7vw, 1.875rem);
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -192,7 +193,7 @@
   }
 
   .ds-h3 {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-weight: 700;
     font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
     line-height: 1.28;
@@ -200,7 +201,7 @@
   }
 
   .ds-h4 {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-weight: 700;
     font-size: clamp(1.03125rem, 1rem + 0.15vw, 1.125rem);
     line-height: 1.35;
@@ -241,7 +242,7 @@
 
   /* Expressive brand accent on light surfaces */
   .ds-serif-accent {
-    background: linear-gradient(95deg, #0b84b4 0%, #108f78 100%);
+    background: linear-gradient(95deg, #2f5d46 0%, #2f5d46 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -251,14 +252,14 @@
 
   /* High-contrast luminous mint-to-sunshine accent when sitting on brand-blue surfaces */
   .ds-on-dark .ds-serif-accent {
-    background: linear-gradient(95deg, #c4f3e7 0%, #ffd84d 100%);
+    background: linear-gradient(95deg, #c9e3d1 0%, #f6dc8a 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .ds-quote {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-weight: 700;
     font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
     line-height: 1.4;
@@ -327,10 +328,10 @@
 
   @keyframes ds-pulse-glow {
     0% {
-      box-shadow: 0 6px 20px rgba(11, 132, 180, 0.14);
+      box-shadow: 0 6px 20px rgba(47, 93, 70, 0.14);
     }
     100% {
-      box-shadow: 0 12px 34px rgba(11, 132, 180, 0.28);
+      box-shadow: 0 12px 34px rgba(47, 93, 70, 0.28);
     }
   }
 

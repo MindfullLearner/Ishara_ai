@@ -16,8 +16,8 @@ export const POSE_CONNECTIONS = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
 ];
 
-export const HAND_COLORS = { left: "#2fc7a3", right: "#f5c84b", unknown: "#9fdcf0" };
-export const LEVEL_COLORS = { warn: "#f0a03c", bad: "#e5484d" };
+export const HAND_COLORS = { left: "#8fc4a2", right: "#f6dc8a", unknown: "#9bb7d4" };
+export const LEVEL_COLORS = { warn: "#e9a23b", bad: "#d93a2b" };
 
 function line(ctx, a, b) {
   ctx.beginPath();
@@ -97,7 +97,7 @@ export function drawScene(ctx, scene, layout, opts = {}) {
     const w = ctx.measureText(label).width + 14;
     const x = Math.min(Math.max(wrist.x - w / 2, 4), boxWidth - w - 4);
     const y = Math.min(wrist.y + 14, boxHeight - 26);
-    ctx.fillStyle = "rgba(15,42,56,0.72)";
+    ctx.fillStyle = "rgba(28, 20, 23, 0.72)";
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, y, w, 22, 11);
     else ctx.rect(x, y, w, 22);

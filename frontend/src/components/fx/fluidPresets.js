@@ -8,9 +8,9 @@ export function brandGlowPreset() {
   return {
     mode: "light",
     palette: [
-      [0.77, 0.95, 0.91], // light mint
-      [1.0, 0.85, 0.3], // sunshine
-      [1.0, 1.0, 1.0], // white
+      [0.561, 0.769, 0.635], // sprout #8FC4A2
+      [0.965, 0.863, 0.541], // popcorn #F6DC8A
+      [0.851, 0.227, 0.169], // vermilion #D93A2B
     ],
     maxPixelRatio: 1,
     simResolution: coarse ? 64 : 96,
@@ -37,13 +37,13 @@ export function brandGlowPreset() {
 export function splashFluidPreset() {
   return {
     mode: "tint",
-    background: [0.98, 0.973, 0.957], // #FAF8F4 ivory
+    background: [0.988, 0.984, 0.973], // #FCFBF8 paper
     palette: [
-      [0.043, 0.518, 0.706], // ocean blue
-      [0.184, 0.78, 0.639], // mint teal
-      [0.86, 0.95, 0.97], // pale ivory-aqua
-      [0.043, 0.518, 0.706], // ocean blue
-      [0.184, 0.78, 0.639], // mint teal
+      [0.184, 0.365, 0.275], // ginkgo #2F5D46
+      [0.561, 0.769, 0.635], // sprout #8FC4A2
+      [0.965, 0.863, 0.541], // popcorn #F6DC8A
+      [0.184, 0.365, 0.275], // ginkgo #2F5D46
+      [0.561, 0.769, 0.635], // sprout #8FC4A2
       [1.0, 0.94, 0.72, 0.45], // pale butter, low strength (1 in 6)
     ],
     dyeIntensity: 0.18,

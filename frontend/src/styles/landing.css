@@ -50,10 +50,11 @@
 
   .ish-section-title {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.25rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ds-display-tracking);
     color: var(--ds-text-primary);
     text-wrap: balance;
   }
@@ -67,8 +68,8 @@
   }
 
   .ish-card-title {
-    font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-family: var(--ds-font-heading);
+    font-weight: 700;
     font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -139,7 +140,7 @@
     border-color: rgba(255, 255, 255, 0.4);
     color: #ffffff;
     text-decoration: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -8px rgba(255, 216, 77, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -8px rgba(246, 220, 138, 0.45);
   }
   .ish-pill--link:focus-visible {
     outline: none;
@@ -156,7 +157,7 @@
     block-size: 0.5rem;
     border-radius: 50%;
     background: var(--ish-yellow);
-    box-shadow: 0 0 0 0 rgba(255, 216, 77, 0.6);
+    box-shadow: 0 0 0 0 rgba(246, 220, 138, 0.6);
     animation: ish-pulse-ring 2.4s var(--ds-ease-standard) infinite;
   }
 
@@ -175,16 +176,22 @@
 
   .ish-hero-title {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: var(--fs-display);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: var(--ds-display-tracking);
     color: #ffffff;
     text-wrap: balance;
   }
 
   .ish-hero-accent {
-    color: var(--ish-yellow);
+    color: var(--ish-popcorn);
+    font-family: var(--ds-font-serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.01em;
   }
 
   .ish-hero-lead {
@@ -393,8 +400,8 @@
   }
 
   .ish-step-title {
-    font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-family: var(--ds-font-heading);
+    font-weight: 700;
     font-size: 1.375rem;
     letter-spacing: -0.015em;
     color: var(--ds-text-primary);
@@ -472,7 +479,7 @@
     block-size: 8.25rem;
     border-radius: var(--ds-radius-md);
     background:
-      radial-gradient(circle at 80% 15%, rgba(47, 199, 163, 0.12), transparent 55%),
+      radial-gradient(circle at 80% 15%, rgba(143, 196, 162, 0.12), transparent 55%),
       var(--ds-bg-sunken);
     overflow: hidden;
     display: grid;
@@ -628,7 +635,7 @@
 
   .ish-step-visual--avatar {
     background:
-      radial-gradient(circle at 50% 40%, rgba(255, 216, 77, 0.2), transparent 60%),
+      radial-gradient(circle at 50% 40%, rgba(246, 220, 138, 0.2), transparent 60%),
       var(--ds-bg-sunken);
   }
 
@@ -771,9 +778,9 @@
 
   .ish-start-index {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 2.25rem;
-    letter-spacing: -0.04em;
+    letter-spacing: var(--ds-display-tracking);
     color: var(--ds-border-control);
   }
 
@@ -829,10 +836,11 @@
   .ish-access-quote {
     margin-block-start: var(--ds-space-2);
     padding-inline-start: var(--ds-space-4);
-    border-inline-start: 3px solid var(--ish-teal);
-    font-family: var(--ds-font-display);
-    font-weight: 700;
-    font-size: 1.25rem;
+    border-inline-start: 3px solid var(--ds-live);
+    font-family: var(--ds-font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.375rem;
     line-height: 1.45;
     color: var(--ds-text-primary);
   }
@@ -898,10 +906,11 @@
 
   .ish-closing-title {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: var(--ds-display-tracking);
     color: #ffffff;
     text-wrap: balance;
   }
@@ -966,9 +975,9 @@
 
   /* ---------- Keyframes ---------- */
   @keyframes ish-pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgba(255, 216, 77, 0.55); }
-    70% { box-shadow: 0 0 0 8px rgba(255, 216, 77, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 216, 77, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(246, 220, 138, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(246, 220, 138, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(246, 220, 138, 0); }
   }
 
   @keyframes ish-hand-bob {

@@ -1,5 +1,31 @@
 # ISHARA AI — Final Design System Specification
 
+> ## ⚠️ Revision 4 (7 Dec 2026): current source of truth for colour and type
+> The **colour palette and font families in this revision replace sections 1.2, 2.1, 4.1 and every burgundy/gold or blue/teal reference below.** Layout, component, accessibility and motion rules still apply. The live values are in `frontend/src/styles/tokens.css`.
+>
+> **Palette: "Ginkgo × Plum".** Paper is the room, plum is the stage, ginkgo is trust, vermilion means *live*, and popcorn is the signal.
+>
+> | Token | Hex | Role | Contrast |
+> |---|---|---|---|
+> | `--ish-paper` | `#F4F1EA` | Page canvas | n/a |
+> | `--ish-paper-raised` | `#FCFBF8` | Cards, inputs | n/a |
+> | `--ish-plum-ink` | `#2A1F23` | Primary text | 14.1:1 on paper |
+> | `--ish-plum-ink-2` / `-3` | `#54464A` / `#6E6064` | Secondary / muted text | 7.9 / 5.3:1 |
+> | `--ish-plum-stage` | `#1C1417` | Hero, camera stage, dark panels | n/a |
+> | `--ish-ginkgo` | `#2F5D46` | Primary actions, links, brand | white 7.6:1 |
+> | `--ish-sprout` | `#8FC4A2` | Green accent **on plum only** | 9.1:1 on stage |
+> | `--ish-vermilion` | `#D93A2B` | Record/live, brand mark, one hero accent | white 4.6:1 (large/UI) |
+> | `--ish-vermilion-ink` | `#B02A1E` | Vermilion text on paper | 5.8:1 |
+> | `--ish-popcorn` | `#F6DC8A` | Focus ring on dark, highlight, CTA on stage | 13.4:1 with stage |
+> | `--ish-cerulean-ink` | `#2E5878` | Info text | 6.6:1 on info tint |
+> | `--ds-danger-fg` | `#8E1D35` | Errors: always with icon and label | 7.8:1 on danger tint |
+>
+> Legacy names (`--ish-blue*`, `--ish-teal*`, `--ish-yellow*`, `--ish-beige*`) are kept as aliases of the new primitives, so older component CSS keeps working.
+>
+> **Type:** Oswald 500–700 for display (hero, section titles, big numbers, uppercase on landing) · DM Sans for UI, body and h2–h4 (`--ds-font-heading`) · Source Serif 4 *italic* for single accent words and pull quotes · Noto Nastaliq Urdu for Urdu. Manrope has been removed.
+>
+> **Signature motif:** "The Hand is the Brand". The 21-point MediaPipe hand-landmark skeleton is the recurring visual (logo motion, hero, loaders, camera overlay).
+
 **Concept:** Premium Editorial Technology
 **Status:** Design planning only. No code, packages, components or routes have been created or changed.
 **Source of truth for the existing app:** *ISHARA AI Frontend Redesign Audit* (23 route entries: 5 public, 5 user, 13 admin; React 19, React Router 7, Vite 8, plain CSS).

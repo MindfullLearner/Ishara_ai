@@ -90,7 +90,7 @@
     inline-size: 0.4375rem;
     block-size: 0.4375rem;
     border-radius: 50%;
-    background: #d99b06;
+    background: #c99a12;
   }
 
   .ish-chevron {
@@ -161,7 +161,7 @@
     border: 1px solid var(--ds-border-subtle);
     border-radius: var(--radius-card);
     padding: clamp(1.25rem, 2.5vw, 1.75rem);
-    box-shadow: 0 1px 2px rgba(25, 52, 69, 0.04), 0 10px 30px -22px rgba(25, 52, 69, 0.18);
+    box-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 10px 30px -22px rgba(42, 31, 35, 0.18);
   }
 
   .ish-panel-head {
@@ -193,9 +193,9 @@
   }
 
   .ish-empty-title {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h4);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ds-text-primary);
   }
 
@@ -296,7 +296,7 @@
     border-radius: 1.5rem;
     background-image: var(--ds-hero-mesh), var(--ish-brand-gradient-hero);
     color: #ffffff;
-    box-shadow: 0 24px 48px -28px rgba(7, 107, 148, 0.65);
+    box-shadow: 0 24px 48px -28px rgba(38, 79, 59, 0.65);
   }
 
   .ish-start-hero-body {
@@ -321,10 +321,10 @@
 
   .ish-start-hero-title {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.375rem);
     line-height: 1.1;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--ds-display-tracking);
     color: #ffffff;
   }
 
@@ -383,8 +383,8 @@
 
   .ish-start-alt-copy strong {
     font-size: var(--fs-h4);
-    font-weight: 800;
-    font-family: var(--ds-font-display);
+    font-weight: 700;
+    font-family: var(--ds-font-heading);
   }
 
   .ish-start-alt-copy small {
@@ -420,7 +420,7 @@
     margin: 0;
     font-family: var(--ds-font-display);
     font-size: 1.75rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.15;
     color: var(--ds-text-primary);
     font-variant-numeric: tabular-nums;
@@ -576,7 +576,7 @@
   }
 
   .ish-tip-next:hover {
-    background: rgba(255, 216, 77, 0.45);
+    background: rgba(246, 220, 138, 0.45);
   }
 
   .ish-tip-next:focus-visible {
@@ -633,7 +633,7 @@
   }
 
   .ish-stepbar-item.is-done:not(:last-child)::after {
-    background: var(--ish-teal);
+    background: var(--ish-ginkgo);
   }
 
   .ish-stepbar-dot {
@@ -662,8 +662,8 @@
   }
 
   .ish-stepbar-item.is-done .ish-stepbar-dot {
-    border-color: var(--ish-teal);
-    background: var(--ish-teal);
+    border-color: var(--ish-ginkgo);
+    background: var(--ish-ginkgo);
     color: #ffffff;
   }
 
@@ -707,10 +707,10 @@
     inline-size: 100%;
     border-radius: 1.5rem;
     background:
-      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(11, 132, 180, 0.35), transparent 70%),
-      #0f2a38;
+      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(47, 93, 70, 0.35), transparent 70%),
+      #1c1417;
     color: #ffffff;
-    box-shadow: 0 24px 50px -30px rgba(15, 42, 56, 0.8);
+    box-shadow: 0 24px 50px -30px rgba(28, 20, 23, 0.8);
   }
 
   @media (min-width: 768px) {
@@ -727,7 +727,7 @@
   }
 
   .ish-stage.is-recording {
-    box-shadow: 0 0 0 3px rgba(189, 62, 75, 0.85), 0 24px 50px -30px rgba(15, 42, 56, 0.8);
+    box-shadow: 0 0 0 3px rgba(142, 29, 53, 0.85), 0 24px 50px -30px rgba(28, 20, 23, 0.8);
   }
 
   .ish-stage-video {
@@ -736,7 +736,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    background: #0f2a38;
+    background: #1c1417;
   }
 
   .ish-stage-video.is-contain {
@@ -771,14 +771,14 @@
   }
 
   .ish-stage-icon.is-error {
-    background: rgba(189, 62, 75, 0.22);
-    border-color: rgba(255, 160, 168, 0.5);
+    background: rgba(142, 29, 53, 0.22);
+    border-color: rgba(242, 167, 156, 0.5);
   }
 
   .ish-stage-title {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h3);
-    font-weight: 800;
+    font-weight: 700;
     color: #ffffff;
   }
 
@@ -805,8 +805,8 @@
   }
 
   .ish-frame-guide .is-hand {
-    fill: rgba(47, 199, 163, 0.08);
-    stroke: rgba(47, 199, 163, 0.9);
+    fill: rgba(143, 196, 162, 0.08);
+    stroke: rgba(143, 196, 162, 0.9);
     stroke-width: 2;
     stroke-dasharray: 6 6;
   }
@@ -820,7 +820,7 @@
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
     border-radius: var(--ds-radius-full);
-    background: rgba(15, 42, 56, 0.6);
+    background: rgba(28, 20, 23, 0.6);
     backdrop-filter: blur(8px);
     font-size: var(--fs-label);
     font-weight: 700;
@@ -828,7 +828,7 @@
   }
 
   .ish-stage-chip.is-recording {
-    background: rgba(189, 62, 75, 0.9);
+    background: rgba(142, 29, 53, 0.9);
     font-variant-numeric: tabular-nums;
   }
 
@@ -877,7 +877,7 @@
     border: 4px solid var(--ds-danger-solid);
     background: var(--ds-bg-surface);
     cursor: pointer;
-    box-shadow: 0 10px 24px -12px rgba(189, 62, 75, 0.7);
+    box-shadow: 0 10px 24px -12px rgba(142, 29, 53, 0.7);
     transition: var(--ctl-transition);
   }
 
@@ -972,7 +972,7 @@
     gap: var(--ds-space-2);
     min-block-size: 18rem;
     padding: var(--ds-space-8) var(--ds-space-5);
-    border: 2px dashed #b9cdd3;
+    border: 2px dashed #cfc6ba;
     border-radius: 1.5rem;
     background: var(--ds-bg-surface);
     text-align: center;
@@ -1012,9 +1012,9 @@
   }
 
   .ish-dropzone-title {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h4);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ds-text-primary);
   }
 
@@ -1089,7 +1089,7 @@
     border-radius: var(--radius-card);
     background: var(--ds-bg-surface);
     border: 1px solid var(--ds-border-subtle);
-    box-shadow: 0 12px 32px -24px rgba(25, 52, 69, 0.35);
+    box-shadow: 0 12px 32px -24px rgba(42, 31, 35, 0.35);
   }
 
   .ish-result--loading {
@@ -1133,7 +1133,7 @@
   }
 
   .ish-result-text {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
     font-weight: 700;
     line-height: 1.4;
@@ -1187,9 +1187,9 @@
   }
 
   .ish-avatar-title {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h4);
-    font-weight: 800;
+    font-weight: 700;
   }
 
   .ish-avatar-badge {
@@ -1209,8 +1209,8 @@
     overflow: hidden;
     border-radius: 1rem;
     background:
-      radial-gradient(ellipse 60% 55% at 50% 45%, rgba(255, 216, 77, 0.22), transparent 70%),
-      linear-gradient(180deg, #faf8f4 0%, #f2ebdd 100%);
+      radial-gradient(ellipse 60% 55% at 50% 45%, rgba(246, 220, 138, 0.22), transparent 70%),
+      linear-gradient(180deg, #fcfbf8 0%, #f4f1ea 100%);
     display: grid;
     place-items: center;
   }
@@ -1219,7 +1219,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    color: rgba(25, 52, 69, 0.35);
+    color: rgba(42, 31, 35, 0.35);
   }
 
   .ish-avatar-halo {
@@ -1227,7 +1227,7 @@
     inline-size: 9rem;
     block-size: 9rem;
     border-radius: 50%;
-    border: 1.5px dashed rgba(25, 52, 69, 0.18);
+    border: 1.5px dashed rgba(42, 31, 35, 0.18);
     animation: ish-orbit 18s linear infinite;
   }
 
@@ -1278,7 +1278,7 @@
     color: #ffffff;
     font-size: var(--fs-sm);
     font-weight: 600;
-    box-shadow: 0 16px 40px -16px rgba(15, 42, 56, 0.7);
+    box-shadow: 0 16px 40px -16px rgba(28, 20, 23, 0.7);
     pointer-events: auto;
   }
 
@@ -1287,7 +1287,7 @@
   }
 
   .ish-toast--error svg:first-child {
-    color: #ff9aa4;
+    color: #f2a79c;
   }
 
   .ish-toast--info svg:first-child {
@@ -1557,7 +1557,7 @@
     padding: clamp(1.25rem, 2.5vw, 1.75rem);
     border-radius: var(--radius-card);
     background:
-      radial-gradient(ellipse 60% 120% at 100% 0%, rgba(47, 199, 163, 0.12), transparent 70%),
+      radial-gradient(ellipse 60% 120% at 100% 0%, rgba(143, 196, 162, 0.12), transparent 70%),
       var(--ds-bg-surface);
     border: 1px solid var(--ds-border-subtle);
   }
@@ -1568,9 +1568,9 @@
   }
 
   .ish-identity-name {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h3);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ds-text-primary);
     word-break: break-word;
   }
@@ -1589,9 +1589,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ds-space-2);
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h4);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ds-text-primary);
   }
 
@@ -1700,7 +1700,7 @@
     display: grid;
     place-items: center;
     padding: var(--ds-space-4);
-    background: rgba(15, 42, 56, 0.45);
+    background: rgba(28, 20, 23, 0.45);
     backdrop-filter: blur(4px);
   }
 
@@ -1710,7 +1710,7 @@
     padding: var(--ds-space-6);
     border-radius: 1.25rem;
     background: var(--ds-bg-surface);
-    box-shadow: 0 30px 80px -30px rgba(15, 42, 56, 0.6);
+    box-shadow: 0 30px 80px -30px rgba(28, 20, 23, 0.6);
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-3);
@@ -1732,9 +1732,9 @@
   }
 
   .ish-dialog-title {
-    font-family: var(--ds-font-display);
+    font-family: var(--ds-font-heading);
     font-size: var(--fs-h4);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ds-text-primary);
   }
 

@@ -6,8 +6,8 @@
  * tone="inverse" → white bubble (for blue/dark surfaces)
  */
 const TONES = {
-  brand: { bubble: "#0B84B4", finger: "#FFFFFF", dot: "#FFD84D", gesture: "#2FC7A3" },
-  inverse: { bubble: "#FFFFFF", finger: "#0B84B4", dot: "#FFD84D", gesture: "#2FC7A3" },
+  brand: { bubble: "#2F5D46", finger: "#FFFFFF", dot: "#F6DC8A", gesture: "#8FC4A2" },
+  inverse: { bubble: "#FFFFFF", finger: "#2F5D46", dot: "#F6DC8A", gesture: "#8FC4A2" },
 };
 
 export default function IsharaMark({

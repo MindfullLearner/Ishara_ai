@@ -4,113 +4,172 @@
   :root {
     color-scheme: light;
 
-    /* =========================
-       ISHARA AI Original Brand Palette
-       Warm Cream Canvas · Ocean Blue · Mint Teal · Sunshine Yellow
-       ========================= */
-    --ish-blue: #0b84b4;
-    --ish-blue-hover: #076b94;
-    --ish-blue-pressed: #055576;
-    --ish-blue-deep: #064a66;
-    --ish-blue-soft: #e7f4f8;
-    --ish-blue-selected: #dff0f6;
+    /* =========================================================
+       ISHARA AI — "Ginkgo × Plum" brand palette
+       Paper is the room · Plum is the stage · Ginkgo is trust
+       Vermilion means LIVE · Popcorn is the signal / focus
+       All text pairs verified ≥ WCAG AA (see docs).
+       ========================================================= */
 
-    --ish-teal: #2fc7a3;
-    --ish-teal-deep: #108f78;
-    --ish-teal-soft: #e4f7ef;
+    /* Paper (light canvas) */
+    --ish-paper: #f4f1ea;
+    --ish-paper-deep: #e9e3d6;
+    --ish-paper-raised: #fcfbf8;
+    --ish-paper-sunken: #efebe2;
 
-    --ish-yellow: #ffd84d;
-    --ish-yellow-bright: #ffd619;
-    --ish-yellow-soft: #fff6cf;
-    --ish-yellow-ink: #433505;
+    /* Plum (ink + dark stage) */
+    --ish-plum-ink: #2a1f23;          /* 14.1:1 on paper */
+    --ish-plum-ink-2: #54464a;        /* 7.9:1 on paper */
+    --ish-plum-ink-3: #6e6064;        /* 5.3:1 on paper */
+    --ish-plum-stage: #1c1417;
+    --ish-plum-stage-2: #2b2024;
+    --ish-plum-stage-3: #3a2c31;
+    --ish-plum-line: #4a3a40;
 
-    --ish-beige: #f2ebdd;
-    --ish-beige-band: #eae1cf;
-    --ish-ivory: #faf8f4;
+    /* Ginkgo (primary) */
+    --ish-ginkgo: #2f5d46;            /* white text 7.6:1 */
+    --ish-ginkgo-hover: #264f3b;
+    --ish-ginkgo-deep: #1f4232;
+    --ish-ginkgo-soft: #dde8e0;
+    --ish-ginkgo-tint: #ecf2ed;
+    --ish-sprout: #8fc4a2;            /* light green for use on plum, 9.1:1 */
+
+    /* Vermilion (live / record / one hero accent) */
+    --ish-vermilion: #d93a2b;         /* white text 4.6:1 */
+    --ish-vermilion-strong: #c2321f;  /* white text 5.6:1 */
+    --ish-vermilion-ink: #b02a1e;     /* text on paper 5.8:1 */
+    --ish-vermilion-soft: #fbe6e2;
+
+    /* Popcorn (signal / highlight / focus on dark) */
+    --ish-popcorn: #f6dc8a;           /* 13.4:1 with plum stage */
+    --ish-popcorn-bright: #f3cf5c;
+    --ish-popcorn-soft: #fbf1cc;
+    --ish-popcorn-ink: #5e4a08;
+
+    /* Cerulean (calm info) */
+    --ish-cerulean: #9bb7d4;
+    --ish-cerulean-soft: #e8f0f7;
+    --ish-cerulean-ink: #2e5878;
+
     --ish-white: #ffffff;
-    --ish-sunken: #f3f6f7;
+    --ish-border: #ddd6c9;
+    --ish-border-strong: #c9c0b1;
 
-    --ish-ink: #193445;
-    --ish-ink-secondary: #344c59;
-    --ish-muted: #52646e;
-    --ish-disabled: #8a99a1;
-    --ish-border: #dce4e6;
-    --ish-border-warm: #e6dfd1;
+    /* ---------------------------------------------------------
+       Legacy primitive aliases — older component CSS still
+       references these names; they now resolve to the new brand.
+       --------------------------------------------------------- */
+    --ish-blue: var(--ish-ginkgo);
+    --ish-blue-hover: var(--ish-ginkgo-hover);
+    --ish-blue-pressed: var(--ish-ginkgo-deep);
+    --ish-blue-deep: var(--ish-ginkgo-deep);
+    --ish-blue-soft: var(--ish-ginkgo-tint);
+    --ish-blue-selected: var(--ish-ginkgo-soft);
 
-    /* Semantic Status Colors (WCAG AA compliant on light surfaces) */
-    --ds-success-fg: #126b58;
-    --ds-success-bg: #e6f7f0;
-    --ds-success-border: #b3e2d1;
+    --ish-teal: var(--ish-sprout);
+    --ish-teal-deep: var(--ish-ginkgo);
+    --ish-teal-soft: var(--ish-ginkgo-tint);
 
-    --ds-warning-fg: #765604;
-    --ds-warning-bg: #fff4c8;
-    --ds-warning-border: #ecd37a;
+    --ish-yellow: var(--ish-popcorn);
+    --ish-yellow-bright: var(--ish-popcorn-bright);
+    --ish-yellow-soft: var(--ish-popcorn-soft);
+    --ish-yellow-ink: var(--ish-popcorn-ink);
 
-    --ds-danger-fg: #92333d;
-    --ds-danger-solid: #bd3e4b;
-    --ds-danger-hover: #a1313d;
-    --ds-danger-active: #862731;
-    --ds-danger-bg: #fff0f0;
-    --ds-danger-border: #f2cdd0;
+    --ish-beige: var(--ish-paper);
+    --ish-beige-band: var(--ish-paper-deep);
+    --ish-ivory: var(--ish-paper-raised);
+    --ish-sunken: var(--ish-paper-sunken);
 
-    --ds-info-fg: #076b94;
-    --ds-info-bg: #e7f4f8;
-    --ds-info-border: #bae0ec;
+    --ish-ink-secondary: var(--ish-plum-ink-2);
+    --ish-muted: var(--ish-plum-ink-3);
+    --ish-disabled: #9a8f92;
+    --ish-border-warm: var(--ish-border);
+
+    /* Semantic status colours (always paired with icon + label) */
+    --ds-success-fg: var(--ish-ginkgo-deep);
+    --ds-success-bg: var(--ish-ginkgo-tint);
+    --ds-success-border: #b9d1c0;
+
+    --ds-warning-fg: var(--ish-popcorn-ink);
+    --ds-warning-bg: var(--ish-popcorn-soft);
+    --ds-warning-border: #e8cf7a;
+
+    --ds-danger-fg: #8e1d35;
+    --ds-danger-solid: #8e1d35;
+    --ds-danger-hover: #7a1729;
+    --ds-danger-active: #651221;
+    --ds-danger-bg: #fbedef;
+    --ds-danger-border: #efc6cd;
+
+    --ds-info-fg: var(--ish-cerulean-ink);
+    --ds-info-bg: var(--ish-cerulean-soft);
+    --ds-info-border: #c3d4e6;
 
     /* =========================
-       Semantic Tokens — Light Editorial SaaS Theme
+       Semantic tokens
        ========================= */
-    --ds-bg-canvas: var(--ish-beige);
-    --ds-bg-band: var(--ish-beige-band);
-    --ds-bg-surface: var(--ish-white);
-    --ds-bg-ivory: var(--ish-ivory);
-    --ds-bg-sunken: var(--ish-sunken);
+    --ds-bg-canvas: var(--ish-paper);
+    --ds-bg-band: var(--ish-paper-deep);
+    --ds-bg-surface: var(--ish-paper-raised);
+    --ds-bg-ivory: var(--ish-paper-raised);
+    --ds-bg-sunken: var(--ish-paper-sunken);
+    --ds-surface-2: var(--ish-paper-sunken);
 
-    --ds-bg-brand: var(--ish-blue);
-    --ds-bg-brand-hover: var(--ish-blue-hover);
-    --ds-bg-brand-pressed: var(--ish-blue-pressed);
-    --ds-bg-brand-deep: var(--ish-blue-deep);
-    --ds-bg-panel-dark: #096f98;
-    --ds-bg-selected: var(--ish-blue-soft);
-    --ds-bg-disabled: #eef2f3;
-    --ds-bg-scrim: rgba(25, 52, 69, 0.45);
+    --ds-primary: var(--ish-ginkgo);
+    --ds-bg-brand: var(--ish-ginkgo);
+    --ds-bg-brand-hover: var(--ish-ginkgo-hover);
+    --ds-bg-brand-pressed: var(--ish-ginkgo-deep);
+    --ds-bg-brand-deep: var(--ish-ginkgo-deep);
+    --ds-bg-stage: var(--ish-plum-stage);
+    --ds-bg-stage-raised: var(--ish-plum-stage-2);
+    --ds-bg-panel-dark: var(--ish-plum-stage-2);
+    --ds-bg-selected: var(--ish-ginkgo-tint);
+    --ds-bg-disabled: #ece7de;
+    --ds-bg-scrim: rgba(28, 20, 23, 0.55);
 
-    --ds-text-primary: var(--ish-ink);
-    --ds-text-secondary: var(--ish-ink-secondary);
-    --ds-text-muted: var(--ish-muted);
+    --ds-live: var(--ish-vermilion);
+    --ds-live-strong: var(--ish-vermilion-strong);
+    --ds-live-ink: var(--ish-vermilion-ink);
+
+    --ds-text-primary: var(--ish-plum-ink);
+    --ds-text-secondary: var(--ish-plum-ink-2);
+    --ds-text-muted: var(--ish-plum-ink-3);
     --ds-text-disabled: var(--ish-disabled);
 
     --ds-text-on-brand: #ffffff;
-    --ds-text-on-brand-secondary: rgba(255, 255, 255, 0.9);
-    --ds-text-on-brand-accent: #c4f3e7;
-    --ds-text-on-brand-terra: #ffd84d;
+    --ds-text-on-brand-secondary: rgba(255, 255, 255, 0.86);
+    --ds-text-on-stage: #f3ede6;
+    --ds-text-on-stage-muted: #b5a9ac;
+    --ds-text-on-brand-accent: var(--ish-sprout);
+    --ds-text-on-brand-terra: var(--ish-popcorn);
 
-    --ds-text-accent: var(--ish-blue-hover);
-    --ds-graphic-accent: var(--ish-teal);
-    --ds-text-gold: var(--ish-yellow-ink);
-    --ds-graphic-gold: var(--ish-yellow);
-    --ds-text-link: var(--ish-blue-hover);
-    --ds-text-link-hover: var(--ish-blue-pressed);
+    --ds-text-accent: var(--ish-ginkgo);
+    --ds-graphic-accent: var(--ish-vermilion);
+    --ds-text-gold: var(--ish-popcorn-ink);
+    --ds-graphic-gold: var(--ish-popcorn);
+    --ds-text-link: var(--ish-ginkgo);
+    --ds-text-link-hover: var(--ish-ginkgo-deep);
     --ds-text-on-accent: #ffffff;
 
-    --ds-border-divider: #e7e3db;
+    --ds-border-divider: #e4ddd0;
     --ds-border-subtle: var(--ish-border);
-    --ds-border-control: #c7d5d9;
-    --ds-border-strong: var(--ish-blue);
-    --ds-border-brand: var(--ish-blue);
-    --ds-border-gold: rgba(255, 216, 77, 0.72);
+    --ds-border-control: var(--ish-border-strong);
+    --ds-border-strong: var(--ish-plum-ink);
+    --ds-border-brand: var(--ish-ginkgo);
+    --ds-border-gold: rgba(246, 220, 138, 0.8);
 
-    --ds-accent-gold: var(--ish-yellow);
-    --ds-accent-gold-hover: #f5ca2f;
-    --ds-accent-gold-active: #e2b81f;
+    --ds-accent-gold: var(--ish-popcorn);
+    --ds-accent-gold-hover: var(--ish-popcorn-bright);
+    --ds-accent-gold-active: #e9c14a;
 
-    --ds-focus-ring: var(--ish-blue);
-    --ds-focus-ring-dark: #ffd84d;
+    /* Focus: ginkgo ring on paper, popcorn ring on plum stage */
+    --ds-focus-ring: var(--ish-ginkgo);
+    --ds-focus-ring-dark: var(--ish-popcorn);
 
     --ds-status-success: var(--ds-success-fg);
     --ds-status-success-bg: var(--ds-success-bg);
     --ds-status-warning: var(--ds-warning-fg);
-    --ds-status-warning-solid: #d99b06;
+    --ds-status-warning-solid: #c99a12;
     --ds-status-warning-bg: var(--ds-warning-bg);
     --ds-status-error: var(--ds-danger-fg);
     --ds-status-error-solid: var(--ds-danger-solid);
@@ -121,13 +180,18 @@
     --ds-status-info-bg: var(--ds-info-bg);
 
     /* =========================
-       Typography (Manrope Display + DM Sans UI)
+       Typography
+       Oswald = display · Source Serif 4 italic = editorial accent
+       DM Sans = UI/body · Noto Nastaliq Urdu = Urdu display & text
        ========================= */
-    --ds-font-display: "Manrope", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ds-font-display: "Oswald", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+    --ds-font-heading: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --ds-font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --ds-font-serif: "Manrope", "DM Sans", system-ui, sans-serif;
+    --ds-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
     --ds-font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif;
     --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --ds-display-tracking: 0.005em;
 
     /* =========================
        Spacing (4px base -> rem)
@@ -160,38 +224,45 @@
     --ds-radius-sm: 10px;
     --ds-radius-md: 14px;
     --ds-radius-lg: 20px;
-    --ds-radius-xl: 26px;
+    --ds-radius-xl: 28px;
     --ds-radius-full: 999px;
 
     /* =========================
-       ISHARA Original Gradients + Smart-Stock Depth & Glass
+       Brand surfaces & depth
+       (legacy gradient names now resolve to the plum stage)
        ========================= */
-    --ish-brand-gradient: linear-gradient(135deg, #0b84b4 0%, #076b94 100%);
-    --ish-brand-gradient-ocean: linear-gradient(135deg, #0b84b4 0%, #108f78 100%);
-    --ish-brand-gradient-hero: linear-gradient(145deg, #0b84b4 0%, #076b94 64%, #0b7b86 100%);
-    --ish-brand-gradient-soft: linear-gradient(135deg, rgba(11, 132, 180, 0.11) 0%, rgba(47, 199, 163, 0.12) 100%);
-    --ish-yellow-gradient-soft: linear-gradient(135deg, #fff6cf 0%, #ffe680 100%);
+    --ish-stage-gradient: radial-gradient(120% 90% at 85% 0%, #33252a 0%, #1c1417 55%, #150f11 100%);
+    --ish-brand-gradient: linear-gradient(135deg, #2f5d46 0%, #264f3b 100%);
+    --ish-brand-gradient-ocean: linear-gradient(135deg, #2f5d46 0%, #1f4232 100%);
+    --ish-brand-gradient-hero: var(--ish-stage-gradient);
+    --ish-brand-gradient-soft: linear-gradient(135deg, rgba(47, 93, 70, 0.08) 0%, rgba(246, 220, 138, 0.14) 100%);
+    --ish-yellow-gradient-soft: linear-gradient(135deg, #fbf1cc 0%, #f6dc8a 100%);
 
-    --ds-shadow-color: 25, 52, 69;
-    --ds-shadow-1: 0 2px 8px rgba(var(--ds-shadow-color), 0.05), 0 1px 2px rgba(var(--ds-shadow-color), 0.04);
-    --ds-shadow-2: 0 10px 28px -6px rgba(var(--ds-shadow-color), 0.09), 0 2px 8px rgba(11, 132, 180, 0.05);
-    --ds-shadow-3: 0 20px 50px -10px rgba(var(--ds-shadow-color), 0.14), 0 4px 16px rgba(11, 132, 180, 0.08);
-    --ds-shadow-4: 0 26px 68px -12px rgba(var(--ds-shadow-color), 0.22);
-    --ds-shadow-card-hover: 0 18px 40px -8px rgba(11, 132, 180, 0.16), 0 6px 14px -4px rgba(var(--ds-shadow-color), 0.08);
-    --ds-shadow-glow-brand: 0 10px 26px -4px rgba(11, 132, 180, 0.32), 0 2px 6px rgba(7, 107, 148, 0.18);
-    --ds-shadow-glow-teal: 0 10px 26px -4px rgba(47, 199, 163, 0.26);
+    --ds-shadow-color: 42, 31, 35;
+    --ds-shadow-1: 0 1px 2px rgba(var(--ds-shadow-color), 0.06), 0 0 0 1px rgba(var(--ds-shadow-color), 0.04);
+    --ds-shadow-2: 0 10px 28px -8px rgba(var(--ds-shadow-color), 0.14), 0 2px 6px rgba(var(--ds-shadow-color), 0.05);
+    --ds-shadow-3: 0 22px 50px -14px rgba(var(--ds-shadow-color), 0.22), 0 4px 14px rgba(var(--ds-shadow-color), 0.06);
+    --ds-shadow-4: 0 30px 70px -16px rgba(var(--ds-shadow-color), 0.32);
+    --ds-shadow-card-hover: 0 18px 40px -12px rgba(var(--ds-shadow-color), 0.22), 0 0 0 1px rgba(47, 93, 70, 0.18);
+    --ds-shadow-glow-brand: 0 10px 26px -8px rgba(47, 93, 70, 0.45);
+    --ds-shadow-glow-teal: 0 10px 26px -8px rgba(143, 196, 162, 0.35);
+    --ds-shadow-glow-live: 0 0 0 6px rgba(217, 58, 43, 0.18), 0 10px 30px -6px rgba(217, 58, 43, 0.5);
+    --ds-shadow-glow-signal: 0 0 0 4px rgba(246, 220, 138, 0.35), 0 0 32px rgba(246, 220, 138, 0.35);
 
-    --ds-surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    --ds-dark-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    --ds-glass-header: rgba(250, 248, 244, 0.86);
-    --ds-glass-brand: rgba(11, 132, 180, 0.92);
-    --ds-glass-canvas: rgba(250, 248, 244, 0.88);
-    --ds-glass-surface: rgba(255, 255, 255, 0.96);
+    --ds-surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --ds-dark-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --ds-glass-header: rgba(244, 241, 234, 0.88);
+    --ds-glass-brand: rgba(28, 20, 23, 0.9);
+    --ds-glass-canvas: rgba(244, 241, 234, 0.9);
+    --ds-glass-surface: rgba(252, 251, 248, 0.96);
 
     --ds-hero-mesh:
-      radial-gradient(ellipse 68% 58% at 86% 18%, rgba(47, 199, 163, 0.24), transparent 62%),
-      radial-gradient(ellipse 52% 48% at 12% 84%, rgba(255, 216, 77, 0.16), transparent 64%);
-    --ds-surface-sheen: linear-gradient(180deg, #ffffff 0%, #fafcfd 100%);
+      radial-gradient(ellipse 60% 55% at 88% 12%, rgba(217, 58, 43, 0.16), transparent 62%),
+      radial-gradient(ellipse 50% 45% at 8% 92%, rgba(47, 93, 70, 0.32), transparent 64%);
+    --ds-surface-sheen: linear-gradient(180deg, #fcfbf8 0%, #f8f5ef 100%);
+
+    /* Paper grain (very subtle, adds print-like warmth) */
+    --ds-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.12 0 0 0 0 0.14 0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
     /* =========================
        Z-Index Scale
@@ -204,7 +275,7 @@
     --ds-z-tooltip: 600;
 
     /* =========================
-       Motion Tokens (Lusion-inspired + Premium SaaS)
+       Motion tokens
        ========================= */
     --ds-dur-instant: 80ms;
     --ds-dur-fast: 180ms;
@@ -221,7 +292,7 @@
     --ds-ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     /* =========================
-       Legacy Compatibility Aliases (--ish-*)
+       Legacy compatibility aliases
        ========================= */
     --ish-font-body: var(--ds-font-ui);
     --ish-font-display: var(--ds-font-display);

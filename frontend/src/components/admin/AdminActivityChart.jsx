@@ -4,9 +4,9 @@ import StatusBadge from "../ds/StatusBadge";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../ds/MotionPrimitives";
 
 const SERIES_CONFIG = [
-  { key: "camera", label: "Camera captures", color: "#0b84b4" },
-  { key: "upload", label: "Video uploads", color: "#2fc7a3" },
-  { key: "reviewed", label: "Reviewed signs", color: "#e0ad08" },
+  { key: "camera", label: "Camera captures", color: "#2f5d46" },
+  { key: "upload", label: "Video uploads", color: "#8fc4a2" },
+  { key: "reviewed", label: "Reviewed signs", color: "#e9c14a" },
 ];
 
 export default function AdminActivityChart({ data = [] }) {
@@ -115,14 +115,14 @@ export default function AdminActivityChart({ data = [] }) {
                       x2={chartWidth - padRight}
                       y1={y}
                       y2={y}
-                      stroke="#e7e3db"
+                      stroke="#e4ddd0"
                       strokeDasharray={tick === 0 ? undefined : "3 4"}
                     />
                     <text
                       x={padLeft - 8}
                       y={y + 4}
                       textAnchor="end"
-                      fill="#52646e"
+                      fill="#6e6064"
                       fontSize="11"
                       fontWeight="600"
                     >
@@ -164,7 +164,7 @@ export default function AdminActivityChart({ data = [] }) {
                       width={Math.max(0, groupWidth - 8)}
                       height={plotHeight}
                       rx={8}
-                      fill={isSelected ? "rgba(11, 132, 180, 0.06)" : "transparent"}
+                      fill={isSelected ? "rgba(47, 93, 70, 0.06)" : "transparent"}
                     />
 
                     {activeKeys.map((series, sIdx) => {
@@ -198,7 +198,7 @@ export default function AdminActivityChart({ data = [] }) {
                       x={groupX + groupWidth / 2}
                       y={chartHeight - 8}
                       textAnchor="middle"
-                      fill={isSelected ? "#076b94" : "#52646e"}
+                      fill={isSelected ? "#264f3b" : "#6e6064"}
                       fontSize="12"
                       fontWeight={isSelected ? "700" : "600"}
                     >

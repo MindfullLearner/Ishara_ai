@@ -22,11 +22,11 @@ const DEFAULTS = {
   densityDissipation: 0.6,
   dyeIntensity: 0.2,
   displayStrength: 2.4,
-  background: [0.98, 0.973, 0.957], // #FAF8F4
+  background: [0.988, 0.984, 0.973], // #FCFBF8
   palette: [
-    [0.043, 0.518, 0.706], // ocean blue  #0B84B4
-    [0.184, 0.78, 0.639], // mint teal   #2FC7A3
-    [1.0, 0.847, 0.302], // sunshine    #FFD84D
+    [0.184, 0.365, 0.275], // ginkgo  #2F5D46
+    [0.561, 0.769, 0.635], // sprout  #8FC4A2
+    [0.965, 0.863, 0.541], // popcorn #F6DC8A
   ],
   introSplats: true,
   // "ink"   → pigment that softly darkens a light background

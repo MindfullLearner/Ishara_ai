@@ -34,10 +34,10 @@
   /* Soft static wash: WebGL unavailable or reduced motion */
   .ish-fluid--fallback {
     background:
-      radial-gradient(ellipse 55% 45% at 22% 30%, rgba(11, 132, 180, 0.12), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 80% 70%, rgba(47, 199, 163, 0.14), transparent 70%),
-      radial-gradient(ellipse 35% 30% at 65% 20%, rgba(255, 216, 77, 0.14), transparent 70%),
-      #faf8f4;
+      radial-gradient(ellipse 55% 45% at 22% 30%, rgba(47, 93, 70, 0.12), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 70%, rgba(143, 196, 162, 0.14), transparent 70%),
+      radial-gradient(ellipse 35% 30% at 65% 20%, rgba(246, 220, 138, 0.14), transparent 70%),
+      #fcfbf8;
   }
 
   .ish-splash {
@@ -47,7 +47,7 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: #faf8f4;
+    background: #fcfbf8;
     opacity: 1;
     transition:
       opacity var(--ish-splash-fade, 560ms) cubic-bezier(0.4, 0, 0.2, 1),
@@ -93,7 +93,7 @@
 
   .ish-splash-orbit-ring {
     fill: none;
-    stroke: rgba(11, 132, 180, 0.16);
+    stroke: rgba(47, 93, 70, 0.16);
     stroke-width: 1;
     stroke-dasharray: 2 6;
   }
@@ -111,7 +111,7 @@
     display: grid;
     place-items: center;
     padding: 0.5rem 0.5rem 0.25rem;
-    filter: drop-shadow(0 10px 22px rgba(11, 132, 180, 0.18));
+    filter: drop-shadow(0 10px 22px rgba(47, 93, 70, 0.18));
     animation: ish-breathe 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
     transform-origin: 50% 55%;
   }
@@ -122,9 +122,9 @@
 
   .ish-splash-wordmark {
     font-family: var(--ds-font-display);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 1.75rem;
-    letter-spacing: -0.035em;
+    letter-spacing: var(--ds-display-tracking);
     line-height: 1;
     color: var(--ds-text-primary);
   }
@@ -143,8 +143,8 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.7);
     box-shadow:
-      inset 0 0 0 1px rgba(25, 52, 69, 0.08),
-      0 1px 2px rgba(25, 52, 69, 0.06);
+      inset 0 0 0 1px rgba(42, 31, 35, 0.08),
+      0 1px 2px rgba(42, 31, 35, 0.06);
   }
 
   .ish-splash-line span {
@@ -154,8 +154,8 @@
     display: block;
     min-inline-size: 7px;
     border-radius: inherit;
-    background: linear-gradient(90deg, #0b84b4 0%, #2fc7a3 100%);
-    box-shadow: 0 0 10px rgba(47, 199, 163, 0.45), 0 0 2px rgba(11, 132, 180, 0.5);
+    background: linear-gradient(90deg, #2f5d46 0%, #8fc4a2 100%);
+    box-shadow: 0 0 10px rgba(143, 196, 162, 0.45), 0 0 2px rgba(47, 93, 70, 0.5);
     transition: inline-size 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -172,7 +172,7 @@
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(25, 52, 69, 0.42);
+    color: rgba(42, 31, 35, 0.42);
     pointer-events: none;
     animation: ish-hint-in 900ms 700ms both;
   }
@@ -233,11 +233,11 @@
   .ds-logo-badge--mark .ish-mark {
     inline-size: auto;
     block-size: 2rem;
-    filter: drop-shadow(0 4px 10px rgba(11, 132, 180, 0.22));
+    filter: drop-shadow(0 4px 10px rgba(47, 93, 70, 0.22));
   }
 
   .ds-logo:not(.ds-logo--on-light) .ds-logo-badge--mark .ish-mark {
-    filter: drop-shadow(0 4px 10px rgba(5, 74, 102, 0.35));
+    filter: drop-shadow(0 4px 10px rgba(31, 66, 50, 0.35));
   }
 
   .ds-logo:hover .ds-logo-badge.ds-logo-badge--mark {

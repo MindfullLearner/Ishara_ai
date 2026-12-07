@@ -40,7 +40,7 @@ export default class ErrorBoundary extends Component {
             padding: "0.65rem 1.25rem",
             borderRadius: "0.5rem",
             border: "none",
-            background: "#0b84b4",
+            background: "#2f5d46",
             color: "#fff",
             fontSize: "1rem",
             cursor: "pointer",
