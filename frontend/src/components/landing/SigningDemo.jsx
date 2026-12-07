@@ -10,26 +10,26 @@ export const DEMO_STEPS = [
     key: "ask",
     icon: Video,
     title: "Ask",
-    text: "Sign your question to the live camera, or upload a clip you already have. Framing guides keep your hands and upper body in view.",
+    text: "Sign your question to the live camera or upload a clip you already have. On-screen guides help keep your hands and upper body in frame.",
   },
   {
     key: "track",
     icon: Hand,
     title: "Track",
-    text: "21 points on each hand, plus your upper body, are tracked right in your browser. Nothing is uploaded at this stage.",
+    text: "Your hands and upper body are tracked in your browser, with 21 points on each hand. Nothing is uploaded at this stage.",
   },
   {
     key: "check",
     icon: ScanLine,
     title: "Check",
-    text: "A quality check confirms the clip is clear and well framed. Only recordings that pass are saved, privately, to your history.",
+    text: "A quality check looks at framing, lighting, sharpness and length. Only clips that pass are saved, privately, to your history.",
   },
   {
     key: "understand",
     icon: MessageCircleQuestion,
     title: "Understand",
     status: "In development",
-    text: "ISHARA works out what you are asking. This step is still being built, so for now any result is clearly marked as a sample.",
+    text: "ISHARA identifies what you are asking. This step is still in development, so any result you see for now is clearly marked as a sample.",
   },
 ];
 
@@ -142,11 +142,11 @@ export default function SigningDemo() {
     <div className="lx-section-head">
       <span className="lx-eyebrow">How it works</span>
       <h2 id="how-it-works-title" tabIndex={-1} className="lx-title">
-        From question <em>to answer.</em>
+        Start with a <em>question.</em>
       </h2>
       <p className="lx-lead">
-        Here is the journey ISHARA is built around. Asking, tracking and checking work today;
-        understanding your question is in development.
+        Every answer begins with a question you sign. Today, ISHARA records your question, tracks
+        your hands and checks the clip. Understanding the question is still in development.
       </p>
     </div>
   );
@@ -176,7 +176,7 @@ export default function SigningDemo() {
             })}
           </ol>
           <p className="lx-demo-next">
-            <span className="lx-soon">Coming soon</span> Step-by-step answers, signed back to you in PSL by an avatar.
+            <span className="lx-soon">Coming soon</span> Answers you can follow step by step, signed in PSL by an avatar.
           </p>
         </div>
       </section>
@@ -202,7 +202,7 @@ export default function SigningDemo() {
               <StepList active={stage} onSelect={jumpTo} />
             </div>
             <p className="lx-demo-next">
-              <span className="lx-soon">Coming soon</span> Step-by-step answers, signed back to you in PSL by an avatar.
+              <span className="lx-soon">Coming soon</span> Answers you can follow step by step, signed in PSL by an avatar.
             </p>
           </div>
           <DemoDevice stage={stage} className="lx-demo-device" />
