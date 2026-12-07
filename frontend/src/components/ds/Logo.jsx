@@ -13,7 +13,7 @@ export default function Logo({
   const inner = (
     <>
       <span className="ds-logo-badge ds-logo-badge--convo" aria-hidden="true">
-        <IsharaConversation tone={isLight ? "light" : "dark"} size={44} stroke={1.15} />
+        <IsharaConversation tone={isLight ? "light" : "dark"} variant="nav" size={44} stroke={1.2} />
       </span>
       <IsharaWordmark className="ds-logo-wordmark" />
     </>

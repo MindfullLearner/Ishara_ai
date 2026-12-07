@@ -70,8 +70,10 @@
   }
 
   .ds-logo-badge--convo .ish-convo {
-    inline-size: 2.75rem;
+    display: block;
+    inline-size: auto;
     block-size: 2.75rem;
+    aspect-ratio: 138 / 84;
   }
 
   .ds-logo {
