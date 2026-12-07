@@ -91,6 +91,7 @@ const LOOKS = [
   { key: "current", label: "Current" },
   { key: "a", label: "A · Ivory-led" },
   { key: "b", label: "B · Plum-led" },
+  { key: "c", label: "C · Botanical" },
 ];
 
 function readLook() {
@@ -122,7 +123,8 @@ function LookSwitcher({ look, onChange }) {
 export default function Landing() {
   const heroRef = useRef(null);
   const [look, setLookState] = useState(readLook);
-  const lightHero = look === "a";
+  const lightHero = look === "a" || look === "c";
+  const lightFooter = look === "c";
 
   function setLook(next) {
     setLookState(next);
@@ -538,11 +540,11 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="lx-footer ds-on-dark">
+      <footer className={`lx-footer ${lightFooter ? "" : "ds-on-dark"}`.trim()}>
         <div className="lx-shell">
           <div className="lx-footer-top">
             <div className="lx-footer-brand">
-              <Logo surface="dark" />
+              <Logo surface={lightFooter ? "light" : "dark"} />
               <p>Pakistan Sign Language communication platform.</p>
             </div>
             <nav className="lx-footer-links" aria-label="Footer navigation">

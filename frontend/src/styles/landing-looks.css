@@ -1,6 +1,6 @@
 /* =========================================================
-   Landing palette variations for design review (A / B).
-   Scoped to .lx-look-a / .lx-look-b, so "Current" is untouched.
+   Landing palette variations for design review (A / B / C).
+   Scoped to .lx-look-a / .lx-look-b / .lx-look-c, so "Current" is untouched.
    Shared rule: vermilion is reserved for recording / live states.
    ========================================================= */
 
@@ -40,6 +40,7 @@
     color: var(--ds-text-primary);
     font: inherit;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
   }
 
@@ -61,51 +62,56 @@
     .lx-look-switcher-label {
       display: none;
     }
+
+    .lx-look-switcher button {
+      padding: 0.45rem 0.6rem;
+      font-size: 0.75rem;
+    }
   }
 
   /* =========================================================
-     Shared by A and B — vermilion only for live / record
+     Shared by A, B and C — vermilion only for live / record
      ========================================================= */
-  :is(.lx-look-a, .lx-look-b) .lx-eyebrow {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-eyebrow {
     color: var(--ish-ginkgo);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-live-dot {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-live-dot {
     background: var(--ish-sprout);
     color: rgba(143, 196, 162, 0.6);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-hero-orbit {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-hero-orbit {
     background: radial-gradient(circle at 50% 55%, rgba(143, 196, 162, 0.14), transparent 62%);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-hero-orbit::after {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-hero-orbit::after {
     background: var(--ish-popcorn);
     box-shadow: 0 0 16px rgba(246, 220, 138, 0.8);
   }
 
-  :is(.lx-look-a, .lx-look-b) .ish-hand-joints .is-wrist {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .ish-hand-joints .is-wrist {
     fill: var(--ish-sprout);
   }
 
-  :is(.lx-look-a, .lx-look-b) .ds-landing-scroll-progress {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .ds-landing-scroll-progress {
     background: var(--ish-ginkgo);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-demo-rail span {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-demo-rail span {
     background: var(--ish-ginkgo);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-demo-step.is-active .lx-demo-step-num {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-demo-step.is-active .lx-demo-step-num {
     color: var(--ish-ginkgo);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-demo-step.is-done .lx-demo-step-num {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-demo-step.is-done .lx-demo-step-num {
     color: var(--ds-text-secondary);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-access-num,
-  :is(.lx-look-a, .lx-look-b) .lx-access-statement em {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-access-num,
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-access-statement em {
     color: var(--ish-ginkgo);
   }
 
@@ -117,44 +123,44 @@
     background: var(--ish-ginkgo-deep);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-marquee-track li::before {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-marquee-track li::before {
     background: var(--ish-popcorn);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-footer-word span {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-footer-word span {
     color: var(--ish-popcorn);
   }
 
   /* The record dot is the one legitimate vermilion moment on the page */
-  :is(.lx-look-a, .lx-look-b) .lx-device.is-stage-0 .lx-device-chip-dot {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-device.is-stage-0 .lx-device-chip-dot {
     background: var(--ish-vermilion);
   }
 
   /* Closing CTA: green "go" band with a popcorn action */
-  :is(.lx-look-a, .lx-look-b) .lx-closing {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-closing {
     background:
       var(--ds-grain),
       radial-gradient(60% 80% at 90% 20%, rgba(246, 220, 138, 0.18), transparent 70%),
       var(--ish-ginkgo);
   }
 
-  :is(.lx-look-a, .lx-look-b) .ds-btn.lx-btn-ink {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .ds-btn.lx-btn-ink {
     background: var(--ish-popcorn);
     border-color: var(--ish-popcorn);
     color: var(--ish-plum-stage);
   }
 
-  :is(.lx-look-a, .lx-look-b) .ds-btn.lx-btn-ink:hover:not(:disabled) {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .ds-btn.lx-btn-ink:hover:not(:disabled) {
     background: var(--ish-popcorn-bright);
     border-color: var(--ish-popcorn-bright);
     color: var(--ish-plum-stage);
   }
 
-  :is(.lx-look-a, .lx-look-b) .lx-closing :focus-visible {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .lx-closing :focus-visible {
     outline-color: var(--ish-popcorn);
   }
 
-  :is(.lx-look-a, .lx-look-b) .ish-hand--live .ish-hand-joints .is-wrist {
+  :is(.lx-look-a, .lx-look-b, .lx-look-c) .ish-hand--live .ish-hand-joints .is-wrist {
     fill: var(--ish-popcorn);
   }
 
@@ -163,12 +169,12 @@
      Plum only for the hero visual, camera card and device;
      green for actions; popcorn for highlights.
      ========================================================= */
-  .lx-look-a {
+  :is(.lx-look-a, .lx-look-c) {
     --lx-ivory: #f7f1e5;
     background-color: var(--lx-ivory);
   }
 
-  .lx-look-a .lx-hero {
+  :is(.lx-look-a, .lx-look-c) .lx-hero {
     background:
       var(--ds-grain),
       radial-gradient(55% 65% at 88% 28%, rgba(246, 220, 138, 0.45), transparent 70%),
@@ -177,107 +183,107 @@
     color: var(--ds-text-primary);
   }
 
-  .lx-look-a .lx-hero::before {
+  :is(.lx-look-a, .lx-look-c) .lx-hero::before {
     display: none;
   }
 
-  .lx-look-a .lx-hero-word {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-word {
     -webkit-text-stroke-color: rgba(42, 31, 35, 0.08);
   }
 
-  .lx-look-a .lx-pill {
+  :is(.lx-look-a, .lx-look-c) .lx-pill {
     border-color: rgba(42, 31, 35, 0.14);
     background: rgba(255, 255, 255, 0.65);
     color: var(--ds-text-primary);
   }
 
-  .lx-look-a a.lx-pill:hover {
+  :is(.lx-look-a, .lx-look-c) a.lx-pill:hover {
     border-color: var(--ish-ginkgo);
     background: #ffffff;
   }
 
-  .lx-look-a .lx-hero-title {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-title {
     font-size: clamp(2.5rem, 0.9rem + 5.4vw, 5.75rem);
     color: var(--ish-plum-ink);
   }
 
-  .lx-look-a .lx-hero-copy {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-copy {
     z-index: 2;
   }
 
-  .lx-look-a .lx-hero-title-accent {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-title-accent {
     color: var(--ish-ginkgo);
   }
 
-  .lx-look-a .lx-hero-lead {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-lead {
     color: var(--ds-text-secondary);
   }
 
-  .lx-look-a .lx-hero-flow li {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-flow li {
     color: var(--ds-text-primary);
   }
 
-  .lx-look-a .lx-hero-flow li:not(:last-child)::after {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-flow li:not(:last-child)::after {
     background: rgba(42, 31, 35, 0.25);
   }
 
-  .lx-look-a .lx-hero-flow-index {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-flow-index {
     color: var(--ish-ginkgo);
   }
 
-  .lx-look-a .lx-hero-flow li.is-upcoming {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-flow li.is-upcoming {
     color: var(--ds-text-muted);
   }
 
-  .lx-look-a .lx-hero-flow .lx-soon {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-flow .lx-soon {
     background: var(--ish-popcorn-soft);
     color: var(--ish-popcorn-ink);
   }
 
   /* Hero visual becomes a plum "camera window" on the ivory page */
-  .lx-look-a .lx-hero-visual {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-visual {
     overflow: hidden;
     border-radius: 36px;
     background: var(--ds-grain), var(--ish-stage-gradient);
     box-shadow: var(--ds-shadow-4), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
 
-  .lx-look-a .lx-hero-hand {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-hand {
     inline-size: 74%;
     margin-block-start: -12%;
   }
 
-  .lx-look-a .lx-hero-caption {
+  :is(.lx-look-a, .lx-look-c) .lx-hero-caption {
     inset-block-end: 1.1rem;
   }
 
-  .lx-look-a .lx-scroll-cue {
+  :is(.lx-look-a, .lx-look-c) .lx-scroll-cue {
     color: var(--ds-text-muted);
   }
 
-  .lx-look-a .lx-scroll-cue:hover {
+  :is(.lx-look-a, .lx-look-c) .lx-scroll-cue:hover {
     color: var(--ish-ginkgo);
   }
 
-  .lx-look-a .lx-scroll-cue-line {
+  :is(.lx-look-a, .lx-look-c) .lx-scroll-cue-line {
     border-color: rgba(42, 31, 35, 0.22);
   }
 
-  .lx-look-a .lx-hero :focus-visible {
+  :is(.lx-look-a, .lx-look-c) .lx-hero :focus-visible {
     outline: 3px solid var(--ish-ginkgo);
     outline-offset: 3px;
   }
 
-  .lx-look-a .lx-demo,
-  .lx-look-a .lx-access {
+  :is(.lx-look-a, .lx-look-c) .lx-demo,
+  :is(.lx-look-a, .lx-look-c) .lx-access {
     background: var(--lx-ivory);
   }
 
-  .lx-look-a .lx-start {
+  :is(.lx-look-a, .lx-look-c) .lx-start {
     background: #efe6d4;
   }
 
-  .lx-look-a .ds-landing-header.is-scrolled {
+  :is(.lx-look-a, .lx-look-c) .ds-landing-header.is-scrolled {
     background-color: rgba(247, 241, 229, 0.9);
   }
 
@@ -375,5 +381,395 @@
 
   .lx-look-b .lx-footer {
     border-block-start: 1px solid rgba(243, 237, 230, 0.08);
+  }
+
+  /* =========================================================
+     Variation C — Botanical
+     A's layout on warm cream. Sage green stages replace every
+     dark panel; coral marks live / record moments and key
+     details; golden amber carries glows and highlights.
+     No black or plum sections.
+     ========================================================= */
+  .lx-look-c {
+    --lx-cream: #f8f1e3;
+    --lx-cream-deep: #efe4cf;
+    --lx-sage-light: #7c9a7b;
+    --lx-sage: #557458;
+    --lx-sage-card: #4a6950;
+    --lx-sage-deep: #3e5c45;
+    --lx-sage-ink: #2c4532;
+    --lx-coral: #e8553f;
+    --lx-coral-deep: #c93c26;
+    --lx-coral-ink: #b02a1e;
+    --lx-amber: #e9a93a;
+    --lx-amber-bright: #f2b53a;
+    --lx-amber-soft: #fbe7b8;
+    --lx-amber-ink: #8a5a0b;
+    --lx-on-sage: #fbf3e2;
+    --lx-sage-stage:
+      radial-gradient(70% 60% at 80% 12%, rgba(242, 181, 58, 0.38), transparent 65%),
+      radial-gradient(60% 55% at 10% 95%, rgba(232, 85, 63, 0.16), transparent 70%),
+      linear-gradient(160deg, var(--lx-sage-light) 0%, var(--lx-sage) 48%, var(--lx-sage-deep) 100%);
+    background-color: var(--lx-cream);
+  }
+
+  /* ---------- Shared accents ---------- */
+  .lx-look-c .lx-eyebrow {
+    color: var(--lx-coral-ink);
+  }
+
+  .lx-look-c .lx-live-dot {
+    background: var(--lx-coral);
+    color: rgba(232, 85, 63, 0.55);
+  }
+
+  .lx-look-c .ds-landing-scroll-progress {
+    background: linear-gradient(90deg, var(--lx-amber), var(--lx-coral));
+  }
+
+  .lx-look-c .ds-landing-header.is-scrolled {
+    background-color: rgba(248, 241, 227, 0.9);
+  }
+
+  .lx-look-c .lx-title em {
+    color: var(--ish-ginkgo);
+    text-decoration: underline;
+    text-decoration-color: var(--lx-amber);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.12em;
+  }
+
+  /* ---------- Hero: cream page, sage stage ---------- */
+  .lx-look-c .lx-hero {
+    background:
+      var(--ds-grain),
+      radial-gradient(50% 60% at 92% 18%, rgba(242, 181, 58, 0.42), transparent 70%),
+      radial-gradient(40% 50% at 55% 108%, rgba(232, 85, 63, 0.1), transparent 70%),
+      radial-gradient(45% 55% at 0% 100%, rgba(85, 116, 88, 0.2), transparent 70%),
+      var(--lx-cream);
+  }
+
+  .lx-look-c .lx-hero-word {
+    -webkit-text-stroke-color: rgba(201, 120, 20, 0.16);
+  }
+
+  .lx-look-c .lx-hero-title-accent {
+    color: var(--lx-sage-deep);
+  }
+
+  .lx-look-c .lx-hero-flow-index {
+    color: var(--lx-coral-ink);
+  }
+
+  .lx-look-c .lx-hero-flow .lx-soon {
+    background: var(--lx-amber-soft);
+    color: var(--lx-amber-ink);
+  }
+
+  .lx-look-c .lx-hero-visual {
+    background: var(--ds-grain), var(--lx-sage-stage);
+    box-shadow:
+      0 40px 80px -30px rgba(62, 92, 69, 0.55),
+      0 0 0 10px rgba(255, 255, 255, 0.55),
+      0 0 0 11px rgba(85, 116, 88, 0.18);
+  }
+
+  .lx-look-c .lx-hero-urdu {
+    color: rgba(251, 243, 226, 0.16);
+  }
+
+  .lx-look-c .lx-hero-orbit {
+    border-color: rgba(251, 243, 226, 0.45);
+    background: radial-gradient(circle at 50% 55%, rgba(242, 181, 58, 0.22), transparent 62%);
+  }
+
+  .lx-look-c .lx-hero-orbit::after {
+    background: var(--lx-coral);
+    box-shadow: 0 0 0 3px var(--lx-on-sage), 0 0 18px rgba(232, 85, 63, 0.7);
+  }
+
+  .lx-look-c .lx-hero-caption {
+    color: rgba(251, 243, 226, 0.92);
+  }
+
+  .lx-look-c .lx-hero-caption span[lang="ur"] {
+    color: var(--lx-amber-soft);
+  }
+
+  /* ---------- Botanical hand (stage tone on sage) ---------- */
+  .lx-look-c .ish-hand--stage .ish-hand-svg {
+    filter: drop-shadow(0 6px 14px rgba(44, 69, 50, 0.35));
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-bones line {
+    stroke: rgba(251, 243, 226, 0.85);
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-joints circle {
+    fill: var(--lx-sage-ink);
+    stroke: var(--lx-on-sage);
+    stroke-width: 2.5;
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-joints .is-knuckle {
+    fill: var(--lx-amber-bright);
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-joints .is-tip {
+    fill: var(--lx-coral);
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-joints .is-wrist {
+    fill: var(--lx-amber-bright);
+  }
+
+  .lx-look-c .ish-hand--stage .ish-hand-halos circle {
+    stroke: var(--lx-amber-soft);
+  }
+
+  .lx-look-c .ish-hand-label {
+    background: rgba(251, 243, 226, 0.94);
+    border-color: rgba(62, 92, 69, 0.2);
+    color: var(--lx-sage-ink);
+    box-shadow: 0 8px 20px -10px rgba(44, 69, 50, 0.5);
+  }
+
+  .lx-look-c .ish-hand-label-dot {
+    background: var(--lx-coral);
+    color: rgba(232, 85, 63, 0.6);
+  }
+
+  /* ---------- How it works: cream page, sage device ---------- */
+  .lx-look-c .lx-demo-rail span {
+    background: linear-gradient(180deg, var(--lx-amber), var(--ish-ginkgo));
+  }
+
+  .lx-look-c .lx-demo .lx-soon {
+    background: var(--lx-amber-soft);
+    color: var(--lx-amber-ink);
+  }
+
+  .lx-look-c .lx-device {
+    background: var(--lx-cream-deep);
+    border-color: rgba(62, 92, 69, 0.16);
+    box-shadow: 0 40px 80px -36px rgba(62, 92, 69, 0.5), 0 2px 0 rgba(255, 255, 255, 0.7) inset;
+  }
+
+  .lx-look-c .lx-device-bar span {
+    background: rgba(62, 92, 69, 0.25);
+  }
+
+  .lx-look-c .lx-device-bar span:first-child {
+    background: var(--lx-coral);
+  }
+
+  .lx-look-c .lx-device-bar span:nth-child(2) {
+    background: var(--lx-amber);
+  }
+
+  .lx-look-c .lx-device-bar p {
+    color: var(--ds-text-secondary);
+  }
+
+  .lx-look-c .lx-device-stage {
+    background: var(--lx-sage-stage);
+  }
+
+  .lx-look-c .lx-device-signer {
+    fill: rgba(44, 69, 50, 0.55);
+  }
+
+  .lx-look-c .lx-device-guide path {
+    stroke: rgba(251, 231, 184, 0.9);
+  }
+
+  .lx-look-c .lx-device-chip {
+    background: rgba(44, 69, 50, 0.78);
+    border-color: rgba(251, 243, 226, 0.25);
+    color: var(--lx-on-sage);
+  }
+
+  .lx-look-c .lx-device.is-stage-0 .lx-device-chip-dot {
+    background: var(--lx-coral);
+    box-shadow: 0 0 0 2px rgba(251, 243, 226, 0.8);
+  }
+
+  .lx-look-c .lx-device.is-stage-1 .lx-device-chip-dot {
+    background: var(--lx-amber-bright);
+    color: rgba(242, 181, 58, 0.7);
+  }
+
+  .lx-look-c .lx-device.is-stage-2 .lx-device-stage,
+  .lx-look-c .lx-device.is-stage-3 .lx-device-stage {
+    box-shadow: inset 0 0 0 3px var(--lx-amber-bright), inset 0 0 48px rgba(242, 181, 58, 0.25);
+  }
+
+  .lx-look-c .lx-device.is-stage-2 .lx-device-guide path,
+  .lx-look-c .lx-device.is-stage-3 .lx-device-guide path {
+    stroke: var(--lx-amber-bright);
+  }
+
+  .lx-look-c .lx-device.is-stage-2 .lx-device-chip {
+    background: var(--lx-amber-bright);
+    color: var(--ish-plum-ink);
+  }
+
+  .lx-look-c .lx-device.is-stage-3 .lx-device-chip {
+    background: var(--lx-on-sage);
+    color: var(--lx-sage-ink);
+  }
+
+  .lx-look-c .lx-device-scan {
+    background: linear-gradient(90deg, transparent, var(--lx-amber-bright), transparent);
+    box-shadow: 0 0 18px rgba(242, 181, 58, 0.8);
+  }
+
+  .lx-look-c .lx-device-result {
+    background: var(--lx-cream);
+    border-inline-start: 4px solid var(--lx-coral);
+  }
+
+  .lx-look-c .lx-device-result-en {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-c .lx-device-caption {
+    color: var(--ds-text-muted);
+  }
+
+  /* ---------- Get started: sage camera card ---------- */
+  .lx-look-c .lx-start {
+    background:
+      radial-gradient(40% 60% at 100% 0%, rgba(242, 181, 58, 0.18), transparent 70%),
+      var(--lx-cream-deep);
+  }
+
+  .lx-look-c .lx-start-card--camera {
+    background:
+      var(--ds-grain),
+      radial-gradient(60% 50% at 85% 8%, rgba(242, 181, 58, 0.32), transparent 70%),
+      linear-gradient(165deg, var(--lx-sage) 0%, var(--lx-sage-card) 55%, var(--lx-sage-deep) 100%);
+    color: var(--lx-on-sage);
+  }
+
+  .lx-look-c .lx-start-card--camera .lx-start-num {
+    -webkit-text-stroke-color: rgba(251, 231, 184, 0.4);
+  }
+
+  .lx-look-c .lx-start-card--camera .lx-icon-chip {
+    background: rgba(251, 243, 226, 0.16);
+    color: var(--lx-amber-soft);
+  }
+
+  .lx-look-c .lx-start-card--camera .lx-start-text {
+    color: rgba(251, 243, 226, 0.9);
+  }
+
+  .lx-look-c .lx-start-card--camera .lx-check-list svg {
+    color: var(--lx-amber-soft);
+  }
+
+  .lx-look-c .lx-start-card--upload {
+    background: #fffaf0;
+    border-color: rgba(62, 92, 69, 0.14);
+  }
+
+  .lx-look-c .lx-start-card--upload .lx-icon-chip {
+    background: var(--lx-amber-soft);
+    color: var(--lx-amber-ink);
+  }
+
+  .lx-look-c .lx-start-card--upload .lx-start-num {
+    -webkit-text-stroke-color: rgba(201, 60, 38, 0.2);
+  }
+
+  /* ---------- Accessibility + coral marquee ---------- */
+  .lx-look-c .lx-access-num {
+    color: var(--lx-coral-ink);
+  }
+
+  .lx-look-c .lx-marquee {
+    background: var(--ds-grain), var(--lx-coral-deep);
+    color: #ffffff;
+  }
+
+  .lx-look-c .lx-marquee-track li::before {
+    background: var(--lx-amber-soft);
+  }
+
+  /* ---------- Closing: deep sage with amber ---------- */
+  .lx-look-c .lx-closing {
+    background:
+      var(--ds-grain),
+      radial-gradient(55% 75% at 88% 25%, rgba(242, 181, 58, 0.3), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, rgba(232, 85, 63, 0.18), transparent 70%),
+      var(--lx-sage-deep);
+  }
+
+  .lx-look-c .ds-btn.lx-btn-ink {
+    background: var(--lx-amber);
+    border-color: var(--lx-amber);
+    color: var(--ish-plum-ink);
+  }
+
+  .lx-look-c .ds-btn.lx-btn-ink:hover:not(:disabled) {
+    background: var(--lx-amber-bright);
+    border-color: var(--lx-amber-bright);
+    color: var(--ish-plum-ink);
+  }
+
+  .lx-look-c .lx-closing :focus-visible {
+    outline-color: var(--lx-amber-soft);
+  }
+
+  .lx-look-c .ish-hand--live .ish-hand-joints .is-tip {
+    fill: var(--lx-coral);
+    stroke: #ffffff;
+    stroke-width: 2.5;
+  }
+
+  .lx-look-c .ish-hand--live .ish-hand-joints .is-knuckle,
+  .lx-look-c .ish-hand--live .ish-hand-joints .is-wrist {
+    fill: var(--lx-amber-bright);
+  }
+
+  /* ---------- Light footer ---------- */
+  .lx-look-c .lx-footer {
+    background: var(--lx-cream-deep);
+    color: var(--ds-text-primary);
+    border-block-start: 1px solid rgba(62, 92, 69, 0.14);
+  }
+
+  .lx-look-c .lx-footer-brand p,
+  .lx-look-c .lx-footer-bottom {
+    color: var(--ds-text-secondary);
+  }
+
+  .lx-look-c .lx-footer-links a {
+    color: var(--ds-text-primary);
+  }
+
+  .lx-look-c .lx-footer-links a:hover {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-c .lx-footer a:focus-visible {
+    outline-color: var(--ish-ginkgo);
+  }
+
+  .lx-look-c .lx-footer-word {
+    color: var(--lx-sage-deep);
+  }
+
+  .lx-look-c .lx-footer-word span {
+    color: var(--lx-coral-deep);
+  }
+
+  .lx-look-c .lx-footer-bottom {
+    border-block-start-color: rgba(62, 92, 69, 0.18);
+  }
+
+  .lx-look-c .lx-footer-urdu {
+    color: var(--lx-amber-ink);
   }
 }

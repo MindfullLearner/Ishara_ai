@@ -17,6 +17,7 @@ export const HAND_BONES = [
 ];
 
 const TIPS = new Set([4, 8, 12, 16, 20]);
+const KNUCKLES = new Set([5, 9, 13, 17]);
 
 /* Handshapes in a 400 × 400 box, wrist at the bottom centre. */
 export const HAND_POSES = {
@@ -250,7 +251,7 @@ export default function HandConstellation({
               cx={p[0]}
               cy={p[1]}
               r={i === 0 ? 9 : TIPS.has(i) ? 7.5 : 5.5}
-              className={i === 0 ? "is-wrist" : TIPS.has(i) ? "is-tip" : undefined}
+              className={i === 0 ? "is-wrist" : TIPS.has(i) ? "is-tip" : KNUCKLES.has(i) ? "is-knuckle" : undefined}
               style={{ "--i": i }}
             />
           ))}
