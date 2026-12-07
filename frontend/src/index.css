@@ -1,0 +1,16 @@
+/* Explicit cascade-layer order. Declared before any import so Tailwind's
+   layers cannot push the reset layer above our components. */
+@layer theme, base, reset, tokens, components, utilities, pages;
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/system.css";
+@import "./styles/pages.css";
+@import "./styles/landing.css";
+@import "./styles/auth.css";
+@import "./styles/app.css";
+@import "./styles/quality.css";
+@import "./styles/admin.css";
+@import "./styles/splash.css";
+@import "./styles/utilities.css";

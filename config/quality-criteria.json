@@ -1,0 +1,107 @@
+{
+  "_comment": "ISHARA AI video quality gate. ONE source of truth for the live camera feedback, the browser clip check and the backend check. Tune numbers here only.",
+  "version": 1,
+  "sampling": {
+    "framesPerSecond": 6,
+    "maxSampledFrames": 360
+  },
+  "clip": {
+    "minDurationSeconds": 1.5,
+    "maxDurationSeconds": 60,
+    "minShortSidePixels": 480,
+    "minPassRatio": 0.7,
+    "handGapToleranceSeconds": 0.5,
+    "reasonMinRatio": 0.15
+  },
+  "frame": {
+    "edgeMargin": 0.01,
+    "minLandmarkVisibility": 0.5,
+    "minHandConfidence": 0.5,
+    "requiredHands": 2,
+    "upperBodyLandmarks": [
+      0,
+      11,
+      12,
+      13,
+      14
+    ],
+    "minBrightness": 45,
+    "maxBrightness": 235,
+    "minSharpness": 18,
+    "analysisWidth": 160,
+    "duplicatePoseDistance": 0.15,
+    "secondPersonMinScale": 0.5,
+    "secondPersonMaxOverlap": 0.6
+  },
+  "live": {
+    "windowSeconds": 1.0,
+    "minWindowPassRatio": 0.7,
+    "detectionFpsDesktop": 20,
+    "detectionFpsMobile": 10,
+    "smoothing": 0.55,
+    "trailLength": 12
+  },
+  "upload": {
+    "maxSizeMB": 100,
+    "allowedExtensions": [
+      "mp4",
+      "webm",
+      "mov"
+    ],
+    "maxUploadsPerHour": 20
+  },
+  "reasons": {
+    "HANDS_NOT_VISIBLE": {
+      "message": "We couldn’t see both of your hands for most of the video.",
+      "tip": "Keep both hands in front of your chest, inside the frame, while you sign."
+    },
+    "HANDS_CUT_OFF": {
+      "message": "Your hands went outside the frame too often.",
+      "tip": "Step back a little so your hands stay inside the frame."
+    },
+    "UPPER_BODY_CUT_OFF": {
+      "message": "Your head, shoulders or elbows were cut off.",
+      "tip": "Move back until your head, both shoulders and elbows are visible."
+    },
+    "NO_PERSON": {
+      "message": "We couldn’t find a person in the video.",
+      "tip": "Sit facing the camera with your upper body in view."
+    },
+    "MULTIPLE_PEOPLE": {
+      "message": "More than one person was in the frame.",
+      "tip": "Record with only the signer in view."
+    },
+    "TOO_DARK": {
+      "message": "The video is too dark.",
+      "tip": "Face a window or lamp so light falls on your hands and face."
+    },
+    "TOO_BRIGHT": {
+      "message": "The video is overexposed.",
+      "tip": "Avoid strong light shining into the camera."
+    },
+    "TOO_BLURRY": {
+      "message": "The video is too blurry.",
+      "tip": "Keep the camera steady and make sure it is in focus."
+    },
+    "TOO_SHORT": {
+      "message": "The video is too short.",
+      "tip": "Record at least 1.5 seconds of signing."
+    },
+    "TOO_LONG": {
+      "message": "The video is too long.",
+      "tip": "Keep each recording under 60 seconds — one phrase at a time."
+    },
+    "LOW_RESOLUTION": {
+      "message": "The video resolution is too low.",
+      "tip": "Record at 480p or higher."
+    },
+    "UNREADABLE": {
+      "message": "We couldn’t read this video file.",
+      "tip": "Try exporting it again as MP4 or WebM."
+    },
+    "CHECK_UNAVAILABLE": {
+      "message": "The quality check isn’t available right now.",
+      "tip": "Please try again in a few minutes."
+    }
+  }
+}

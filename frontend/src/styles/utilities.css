@@ -1,0 +1,45 @@
+/* =========================================================
+   ISHARA AI — Layout utilities
+   Small, composable helpers that replace one-off inline styles.
+   ========================================================= */
+@layer utilities {
+  .ish-shell {
+    inline-size: 100%;
+    max-inline-size: var(--ds-container-app);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .ish-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+  }
+  .ish-stack--1 { gap: var(--ds-space-1); }
+  .ish-stack--2 { gap: var(--ds-space-2); }
+  .ish-stack--3 { gap: var(--ds-space-3); }
+  .ish-stack--6 { gap: var(--ds-space-6); }
+  .ish-stack--8 { gap: var(--ds-space-8); }
+
+  .ish-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-3);
+  }
+  .ish-cluster--between { justify-content: space-between; }
+  .ish-cluster--center { justify-content: center; }
+
+  .ish-divider {
+    border: 0;
+    border-block-start: 1px solid var(--ds-border-divider);
+    margin-block: var(--ds-space-2);
+  }
+
+  .ish-text-center { text-align: center; }
+  .ish-text-muted { color: var(--ds-text-muted); }
+  .ish-text-secondary { color: var(--ds-text-secondary); }
+  .ish-mt-4 { margin-block-start: var(--ds-space-4); }
+  .ish-mt-6 { margin-block-start: var(--ds-space-6); }
+  .ish-maxw-reading { max-inline-size: 60ch; }
+}

@@ -1,0 +1,290 @@
+"""End-to-end auth/email flows against an in-memory SQLite DB.
+
+No real email is sent: main.send_email is replaced by a recorder.
+"""
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from urllib.parse import unquote
+
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-not-for-production")
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+import main
+from main import EmailDeliveryError, app, get_db
+from models import Base, User
+
+PASSWORD = "SecurePass1"
+
+
+@pytest.fixture
+def ctx(monkeypatch):
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    session = sessionmaker(bind=engine, expire_on_commit=False)()
+
+    def override_get_db():
+        yield session
+
+    outbox = []
+
+    def fake_send_email(recipient, subject, text_body, html_body=None):
+        outbox.append({"to": recipient, "subject": subject, "text": text_body})
+
+    monkeypatch.setattr(main, "send_email", fake_send_email)
+    app.dependency_overrides[get_db] = override_get_db
+    yield {"db": session, "outbox": outbox, "client": TestClient(app)}
+    app.dependency_overrides.clear()
+    session.close()
+    engine.dispose()
+
+
+def token_from(mail) -> str:
+    match = re.search(r"token=([A-Za-z0-9_\-%]+)", mail["text"])
+    assert match, "email has no token link"
+    return unquote(match.group(1))
+
+
+def signup(client, email="new@example.com"):
+    return client.post(
+        "/api/auth/signup",
+        json={"full_name": "New User", "email": email, "password": PASSWORD},
+    )
+
+
+def login(client, email="new@example.com", password=PASSWORD):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def make_old(user):
+    """Pretend the last verification link was issued long ago (skip cooldown)."""
+    user.verification_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
+
+
+def test_signup_rejects_invalid_email(ctx):
+    response = ctx["client"].post(
+        "/api/auth/signup",
+        json={"full_name": "A User", "email": "not-an-email", "password": PASSWORD},
+    )
+    assert response.status_code == 422
+
+
+def test_signup_stores_hashed_password_unverified_and_sends_email(ctx):
+    response = signup(ctx["client"])
+    assert response.status_code == 201
+    assert response.json()["email_sent"] is True
+
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    assert user.is_verified is False
+    assert user.password_hash and PASSWORD not in user.password_hash
+    assert user.password_hash.startswith("$argon2")
+    assert len(ctx["outbox"]) == 1 and ctx["outbox"][0]["to"] == "new@example.com"
+
+
+def test_login_blocked_until_verified_then_allowed(ctx):
+    signup(ctx["client"])
+    blocked = login(ctx["client"])
+    assert blocked.status_code == 403
+    assert "verify" in blocked.json()["detail"].lower()
+
+    verify = ctx["client"].post(
+        "/api/auth/verify-email", json={"token": token_from(ctx["outbox"][0])}
+    )
+    assert verify.status_code == 200
+
+    allowed = login(ctx["client"])
+    assert allowed.status_code == 200 and allowed.json()["access_token"]
+
+
+def test_verification_link_cannot_be_reused(ctx):
+    signup(ctx["client"])
+    token = token_from(ctx["outbox"][0])
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": token}).status_code == 200
+    again = ctx["client"].post("/api/auth/verify-email", json={"token": token})
+    assert again.status_code == 400
+
+
+def test_expired_verification_link_is_rejected(ctx):
+    signup(ctx["client"])
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    user.verification_token_expires = datetime.now(timezone.utc) - timedelta(minutes=1)
+    ctx["db"].commit()
+    response = ctx["client"].post(
+        "/api/auth/verify-email", json={"token": token_from(ctx["outbox"][0])}
+    )
+    assert response.status_code == 400
+    assert "expired" in response.json()["detail"].lower()
+
+
+def test_smtp_failure_does_not_dead_end_signup(ctx, monkeypatch):
+    def broken(*args, **kwargs):
+        raise EmailDeliveryError("login rejected", ["SMTP_EMAIL", "SMTP_APP_PASSWORD"])
+
+    monkeypatch.setattr(main, "send_email", broken)
+    response = signup(ctx["client"])
+    assert response.status_code == 201
+    body = response.json()
+    assert body["email_sent"] is False
+    assert "resend" in body["message"].lower()
+    assert ctx["db"].query(User).filter_by(email="new@example.com").count() == 1
+
+
+def test_signup_again_with_unverified_email_resends_link(ctx):
+    signup(ctx["client"])
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    make_old(user)
+    ctx["db"].commit()
+
+    response = signup(ctx["client"])
+    assert response.status_code == 200
+    assert response.json()["status"] == "pending_verification"
+    assert response.json()["email_sent"] is True
+    assert len(ctx["outbox"]) == 2
+
+
+def test_signup_with_verified_email_is_conflict(ctx):
+    signup(ctx["client"])
+    ctx["client"].post("/api/auth/verify-email", json={"token": token_from(ctx["outbox"][0])})
+    assert signup(ctx["client"]).status_code == 409
+
+
+def test_resend_verification_generic_and_cooldown(ctx):
+    unknown = ctx["client"].post("/api/auth/resend-verification", json={"email": "nobody@example.com"})
+    assert unknown.status_code == 200
+    assert ctx["outbox"] == []
+
+    signup(ctx["client"])
+    # Immediately after signup the cooldown applies: no second email.
+    ctx["client"].post("/api/auth/resend-verification", json={"email": "new@example.com"})
+    assert len(ctx["outbox"]) == 1
+
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    make_old(user)
+    ctx["db"].commit()
+    response = ctx["client"].post("/api/auth/resend-verification", json={"email": "new@example.com"})
+    assert response.status_code == 200
+    assert len(ctx["outbox"]) == 2
+
+    # Only the newest link works.
+    old_token = token_from(ctx["outbox"][0])
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": old_token}).status_code == 400
+    new_token = token_from(ctx["outbox"][1])
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": new_token}).status_code == 200
+
+
+def verified_client(ctx, email="new@example.com"):
+    signup(ctx["client"], email)
+    ctx["client"].post("/api/auth/verify-email", json={"token": token_from(ctx["outbox"][-1])})
+    token = login(ctx["client"], email).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_wrong_password_and_lockout(ctx):
+    verified_client(ctx)
+    assert login(ctx["client"], password="WrongPass1").status_code == 401
+    assert login(ctx["client"], password="WrongPass1").status_code == 401
+    assert login(ctx["client"], password="WrongPass1").status_code == 423
+
+
+def test_forgot_and_reset_password(ctx):
+    verified_client(ctx)
+    response = ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    assert response.status_code == 200
+    reset_token = token_from(ctx["outbox"][-1])
+
+    done = ctx["client"].post(
+        "/api/auth/reset-password",
+        json={"token": reset_token, "new_password": "BrandNew2Pass"},
+    )
+    assert done.status_code == 200
+    assert login(ctx["client"]).status_code == 401
+    assert login(ctx["client"], password="BrandNew2Pass").status_code == 200
+    reused = ctx["client"].post(
+        "/api/auth/reset-password",
+        json={"token": reset_token, "new_password": "Another3Pass"},
+    )
+    assert reused.status_code == 400
+
+
+def test_change_password(ctx):
+    headers = verified_client(ctx)
+    wrong = ctx["client"].patch(
+        "/api/auth/me/password",
+        json={"current_password": "Nope1234", "new_password": "BrandNew2Pass"},
+        headers=headers,
+    )
+    assert wrong.status_code == 400
+    ok = ctx["client"].patch(
+        "/api/auth/me/password",
+        json={"current_password": PASSWORD, "new_password": "BrandNew2Pass"},
+        headers=headers,
+    )
+    assert ok.status_code == 200
+    assert login(ctx["client"], password="BrandNew2Pass").status_code == 200
+
+
+def test_email_change_stays_pending_until_confirmed(ctx):
+    headers = verified_client(ctx)
+    response = ctx["client"].put(
+        "/api/auth/me",
+        json={"full_name": "Renamed User", "email": "changed@example.com"},
+        headers=headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["email"] == "new@example.com"
+    assert body["pending_email"] == "changed@example.com"
+    assert body["full_name"] == "Renamed User"
+    assert ctx["outbox"][-1]["to"] == "changed@example.com"
+
+    # Old email still signs in while the change is pending.
+    assert login(ctx["client"]).status_code == 200
+
+    confirm = ctx["client"].post(
+        "/api/auth/verify-email", json={"token": token_from(ctx["outbox"][-1])}
+    )
+    assert confirm.status_code == 200
+    assert confirm.json()["type"] == "email_change"
+    me = ctx["client"].get("/api/auth/me", headers=headers).json()
+    assert me["email"] == "changed@example.com" and me["pending_email"] is None
+    assert login(ctx["client"], email="changed@example.com").status_code == 200
+
+
+def test_cancel_pending_email_change(ctx):
+    headers = verified_client(ctx)
+    ctx["client"].put(
+        "/api/auth/me",
+        json={"full_name": "New User", "email": "changed@example.com"},
+        headers=headers,
+    )
+    cancelled = ctx["client"].delete("/api/auth/me/pending-email", headers=headers)
+    assert cancelled.status_code == 200
+    assert cancelled.json()["pending_email"] is None
+    token = token_from(ctx["outbox"][-1])
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": token}).status_code == 400
+
+
+def test_email_change_to_taken_address_is_conflict(ctx):
+    verified_client(ctx, "other@example.com")
+    headers = verified_client(ctx)
+    response = ctx["client"].put(
+        "/api/auth/me",
+        json={"full_name": "New User", "email": "other@example.com"},
+        headers=headers,
+    )
+    assert response.status_code == 409
+
+
+def test_email_error_never_contains_setting_values():
+    error = EmailDeliveryError("rejected", ["SMTP_EMAIL", "SMTP_APP_PASSWORD"])
+    assert error.describe() == "rejected Check these .env settings: SMTP_EMAIL, SMTP_APP_PASSWORD."

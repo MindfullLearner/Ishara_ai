@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "pauseSeconds": 1.0,
+  "note": "Captions show the MEANING of each line. PSL has its own grammar; the signs are not a word-for-word transcription.",
+  "lines": [
+    {
+      "id": "line1",
+      "short": "Hello",
+      "placeholderMotion": true,
+      "motion": "/avatar/motion/line1-psl.json",
+      "placeholderVariant": "wave",
+      "placeholderDurationSeconds": 3.2,
+      "captions": {
+        "ur": "السلام علیکم، آپ کیسے ہیں",
+        "roman": "Assalam-o-Alaikum, aap kaise hain",
+        "en": "Hello, how are you?"
+      }
+    },
+    {
+      "id": "line2",
+      "short": "Welcome",
+      "placeholderMotion": true,
+      "motion": "/avatar/motion/line2-psl.json",
+      "placeholderVariant": "welcome",
+      "placeholderDurationSeconds": 3.8,
+      "captions": {
+        "ur": "خوش آمدید، اس پلیٹ فارم پر آپ کو خوش آمدید کہا جاتا ہے",
+        "roman": "Khush amdeed, is platform par aapko welcome kiya jata hai",
+        "en": "Welcome, you are welcome on this platform"
+      }
+    }
+  ]
+}

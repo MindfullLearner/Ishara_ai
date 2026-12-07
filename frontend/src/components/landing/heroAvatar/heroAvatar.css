@@ -1,0 +1,183 @@
+/* Hero avatar layer: fills the existing glass box exactly (absolute), so the
+   box and the page keep their size. No text is shown. */
+@layer pages {
+  .hero-avatar {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: inherit;
+    --ha-glow-x: 0%;
+    --ha-glow-y: 0%;
+  }
+
+  .hero-avatar-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(165deg, rgba(11, 132, 180, 0.55) 0%, rgba(25, 160, 170, 0.42) 55%, rgba(47, 199, 163, 0.38) 100%);
+  }
+
+  .hero-avatar-glow {
+    position: absolute;
+    inset: 4% 8% 10%;
+    background: radial-gradient(closest-side, rgba(255, 246, 220, 0.5), rgba(196, 243, 231, 0.22) 55%, transparent 100%);
+    transform: translate(var(--ha-glow-x), var(--ha-glow-y));
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+    opacity: 0.8;
+  }
+  .hero-avatar.is-alive .hero-avatar-glow { animation: ha-glow 5.5s ease-in-out infinite; }
+  .hero-avatar.is-hover .hero-avatar-glow { opacity: 1; }
+
+  .hero-avatar-shadow {
+    position: absolute;
+    inset-inline: 22%;
+    inset-block-end: 2%;
+    block-size: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(4, 40, 56, 0.35), transparent);
+    filter: blur(4px);
+  }
+
+  .hero-avatar-figure {
+    all: unset;
+    position: absolute;
+    inset: 4% 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hero-avatar-figure:focus-visible {
+    outline: 3px solid rgba(255, 216, 77, 0.9);
+    outline-offset: -6px;
+  }
+
+  .hero-avatar-body {
+    position: relative;
+    display: block;
+    block-size: 100%;
+    inline-size: 100%;
+    transform-origin: 50% 100%;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-avatar.is-alive .hero-avatar-body { animation: ha-breathe 4.6s ease-in-out infinite; }
+  .hero-avatar.is-hover .hero-avatar-body { transform: scale(1.015); }
+
+  .hero-avatar-img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: 50% 100%;
+    user-select: none;
+    pointer-events: none;
+  }
+  .hero-avatar-blink,
+  .hero-avatar-wave { opacity: 0; }
+  .hero-avatar-blink.is-on,
+  .hero-avatar-wave.is-on { opacity: 1; }
+  .hero-avatar-wave { transition: opacity 120ms linear; }
+  /* While waving, the wave layer replaces the still pose. */
+  .hero-avatar.is-waving .hero-avatar-img:not(.hero-avatar-wave) { opacity: 0; transition: opacity 120ms linear 80ms; }
+
+  .hero-avatar-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Original illustration is hidden (not removed) while the character shows,
+     so the box keeps exactly the same size. */
+  .ds-hero-glass-panel.has-hero-avatar .ds-hero-trace-depth,
+  .ds-hero-glass-panel.has-hero-avatar .ds-hero-glass-caption-depth {
+    visibility: hidden;
+  }
+
+  @keyframes ha-breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.006); }
+  }
+  @keyframes ha-glow {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 0.95; }
+  }
+
+  @media (max-width: 640px) {
+    .hero-avatar.is-alive .hero-avatar-glow { animation-duration: 7s; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-avatar-glow,
+    .hero-avatar-body,
+    .hero-avatar-wave { transition: none; }
+    .hero-avatar.is-alive .hero-avatar-body,
+    .hero-avatar.is-alive .hero-avatar-glow { animation: none; }
+  }
+}
+
+/* Built-in vector character */
+@layer pages {
+  .hero-char {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+  .hero-avatar.is-builtin .hero-avatar-figure { inset: 3% 2% 0; }
+
+  .hc-head { transform-box: view-box; }
+  .hero-avatar.is-alive .hc-head { animation: hc-float 3.8s ease-in-out infinite; }
+
+  .hc-lid {
+    transform: translateY(-46px);
+    transition: transform 55ms linear;
+  }
+  .hero-char.is-blinking .hc-lid { transform: translateY(0); }
+
+  .hc-smile-open { opacity: 0; }
+  .hero-char.is-waving .hc-smile { opacity: 0; }
+  .hero-char.is-waving .hc-smile-open { opacity: 1; }
+
+  .hc-arm-raised { opacity: 0; transform-box: view-box; transform-origin: 100px 336px; }
+  .hc-forearm { transform-box: view-box; transform-origin: 100px 407px; }
+  .hero-char.is-waving .hc-arm-rest { opacity: 0; }
+  .hero-char.is-waving .hc-arm-raised {
+    opacity: 1;
+    animation: hc-shoulder 2.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+  .hero-char.is-waving .hc-forearm { animation: hc-elbow 2.8s ease-in-out both; }
+
+  @keyframes hc-shoulder {
+    0% { transform: rotate(12deg); }
+    18%, 80% { transform: rotate(140deg); }
+    100% { transform: rotate(12deg); }
+  }
+  @keyframes hc-elbow {
+    0% { transform: rotate(-6deg); }
+    18% { transform: rotate(40deg); }
+    30% { transform: rotate(22deg); }
+    42% { transform: rotate(56deg); }
+    54% { transform: rotate(22deg); }
+    66% { transform: rotate(56deg); }
+    80% { transform: rotate(40deg); }
+    100% { transform: rotate(-6deg); }
+  }
+  @keyframes hc-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-avatar.is-alive .hc-head { animation: none; }
+    .hc-lid { transition: none; }
+    /* the wave still plays when the visitor explicitly clicks */
+  }
+}
