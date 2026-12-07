@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
@@ -488,21 +487,25 @@ export default function Landing() {
           <div className="lx-footer-top">
             <div className="lx-footer-brand">
               <Logo surface={lightFooter ? "light" : "dark"} />
-              <p>Learning and practical guidance through Pakistan Sign Language.</p>
+              <p>A learning and information platform for Deaf users, built around Pakistan Sign Language.</p>
             </div>
             <nav className="lx-footer-links" aria-label="Footer navigation">
-              <Link to="/login">Sign in</Link>
-              <Link to="/signup">Create account</Link>
-              <Link to="/forgot-password">Forgot password</Link>
+              {NAV_SECTIONS.map((item) => (
+                <a key={item.id} href={`#${item.id}`} onClick={(event) => handleNavClick(event, item.id)}>
+                  {item.label}
+                </a>
+              ))}
             </nav>
           </div>
-          <p className="lx-footer-word" aria-hidden="true">
-            ISHARA<span>.ai</span>
-          </p>
           <div className="lx-footer-bottom">
-            <p>© 2026 ISHARA AI</p>
-            <p lang="ur" dir="rtl" className="lx-footer-urdu">
-              اشارہ
+            <p>© 2026 ISHARA AI. All rights reserved.</p>
+            <p className="lx-footer-sign">
+              <span lang="ur" dir="rtl" className="lx-footer-urdu">
+                اشارہ
+              </span>
+              <span>
+                <em>ishārā</em>, Urdu for “sign”
+              </span>
             </p>
           </div>
         </div>

@@ -612,4 +612,32 @@
   .lx-look-c .lx-footer-urdu {
     color: var(--lx-amber-ink);
   }
+
+  /* Footer structure: brand + section links, then copyright and signature. */
+  .lx-look-c .lx-footer {
+    padding-block-end: 1.75rem;
+  }
+
+  .lx-look-c .lx-footer-brand p {
+    max-inline-size: 36ch;
+    line-height: 1.6;
+  }
+
+  .lx-look-c .lx-footer-links {
+    padding-block-start: 0.35rem;
+  }
+
+  .lx-look-c .lx-footer-bottom {
+    margin-block-start: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  .lx-look-c .lx-footer-sign {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .lx-look-c .lx-footer-sign .lx-footer-urdu {
+    line-height: 1;
+  }
 }
