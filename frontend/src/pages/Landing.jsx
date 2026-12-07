@@ -87,8 +87,50 @@ const COMMITMENTS = [
   "Reduced-motion aware",
 ];
 
+const LOOKS = [
+  { key: "current", label: "Current" },
+  { key: "a", label: "A · Ivory-led" },
+  { key: "b", label: "B · Plum-led" },
+];
+
+function readLook() {
+  if (typeof window === "undefined") return "current";
+  const value = new URLSearchParams(window.location.search).get("look");
+  return LOOKS.some((item) => item.key === value) ? value : "current";
+}
+
+/** Design-review only: flips the landing between palette variations. */
+function LookSwitcher({ look, onChange }) {
+  return (
+    <div className="lx-look-switcher" role="group" aria-label="Design preview: palette variation">
+      <span className="lx-look-switcher-label">Design preview</span>
+      {LOOKS.map((item) => (
+        <button
+          key={item.key}
+          type="button"
+          className={look === item.key ? "is-active" : undefined}
+          aria-pressed={look === item.key}
+          onClick={() => onChange(item.key)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Landing() {
   const heroRef = useRef(null);
+  const [look, setLookState] = useState(readLook);
+  const lightHero = look === "a";
+
+  function setLook(next) {
+    setLookState(next);
+    const url = new URL(window.location.href);
+    if (next === "current") url.searchParams.delete("look");
+    else url.searchParams.set("look", next);
+    window.history.replaceState(null, "", url);
+  }
   const reduced = usePrefersReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -180,12 +222,12 @@ export default function Landing() {
         };
 
   return (
-    <div className="ds-landing ds-landing-page lx-page">
+    <div className={`ds-landing ds-landing-page lx-page lx-look-${look}`}>
       <a className="ds-skip-link" href="#landing-main">
         Skip to main content
       </a>
 
-      <header className={`ds-landing-header ${isScrolled ? "is-scrolled" : "ds-on-dark"}`.trim()}>
+      <header className={`ds-landing-header ${isScrolled || lightHero ? "is-scrolled" : "ds-on-dark"}`.trim()}>
         <div className="ds-landing-header-inner">
           <a
             href="#hero-panel"
@@ -193,7 +235,7 @@ export default function Landing() {
             className="ds-landing-logo-anchor"
             aria-label="ISHARA AI home"
           >
-            <Logo surface={isScrolled ? "light" : "dark"} />
+            <Logo surface={isScrolled || lightHero ? "light" : "dark"} />
           </a>
 
           <nav className="ds-landing-nav-desktop" aria-label="Landing navigation">
@@ -217,17 +259,17 @@ export default function Landing() {
           </nav>
 
           <div className="ds-landing-header-actions">
-            <Button variant={isScrolled ? "tertiary" : "on-dark-tertiary"} size="sm" to="/login">
+            <Button variant={isScrolled || lightHero ? "tertiary" : "on-dark-tertiary"} size="sm" to="/login">
               Sign in
             </Button>
-            <Button variant={isScrolled ? "primary" : "yellow"} size="sm" to="/signup">
+            <Button variant={isScrolled || lightHero ? "primary" : "yellow"} size="sm" to="/signup">
               Create account
             </Button>
           </div>
 
           <button
             type="button"
-            className={`ds-icon-btn ${isScrolled ? "" : "ds-icon-btn--on-dark"} ds-landing-menu-btn`.trim()}
+            className={`ds-icon-btn ${isScrolled || lightHero ? "" : "ds-icon-btn--on-dark"} ds-landing-menu-btn`.trim()}
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileMenuOpen}
@@ -246,7 +288,12 @@ export default function Landing() {
 
       <main id="landing-main" className="ds-landing-main" tabIndex={-1}>
         {/* ============ HERO ============ */}
-        <section id="hero-panel" ref={heroRef} className="lx-hero ds-on-dark" aria-labelledby="hero-title">
+        <section
+          id="hero-panel"
+          ref={heroRef}
+          className={`lx-hero ${lightHero ? "" : "ds-on-dark"}`.trim()}
+          aria-labelledby="hero-title"
+        >
           <motion.p
             className="lx-hero-word"
             aria-hidden="true"
@@ -283,12 +330,12 @@ export default function Landing() {
 
               <motion.div className="lx-hero-ctas" {...heroIn(0.36)}>
                 <MagneticHover strength={0.18} radius={90}>
-                  <Button variant="yellow" size="hero" to="/signup">
+                  <Button variant={lightHero ? "primary" : "yellow"} size="hero" to="/signup">
                     <span>Create account</span>
                     <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                   </Button>
                 </MagneticHover>
-                <Button variant="on-dark-secondary" size="hero" onClick={goToHowItWorks}>
+                <Button variant={lightHero ? "secondary" : "on-dark-secondary"} size="hero" onClick={goToHowItWorks}>
                   See how it works
                 </Button>
               </motion.div>
@@ -515,6 +562,8 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+
+      <LookSwitcher look={look} onChange={setLook} />
 
       <BottomSheet
         open={mobileMenuOpen}

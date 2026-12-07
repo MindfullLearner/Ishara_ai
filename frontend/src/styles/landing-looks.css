@@ -1,0 +1,379 @@
+/* =========================================================
+   Landing palette variations for design review (A / B).
+   Scoped to .lx-look-a / .lx-look-b, so "Current" is untouched.
+   Shared rule: vermilion is reserved for recording / live states.
+   ========================================================= */
+
+@layer pages {
+  /* ---------- Preview switcher (design review only) ---------- */
+  .lx-look-switcher {
+    position: fixed;
+    z-index: 200;
+    inset-block-end: 1rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    border-radius: var(--ds-radius-full);
+    background: rgba(252, 251, 248, 0.96);
+    border: 1px solid var(--ds-border-subtle);
+    box-shadow: var(--ds-shadow-3);
+    font-size: 0.8125rem;
+  }
+
+  .lx-look-switcher-label {
+    padding-inline: 0.75rem 0.4rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    color: var(--ds-text-muted);
+  }
+
+  .lx-look-switcher button {
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-text-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lx-look-switcher button:hover {
+    background: var(--ish-ginkgo-tint);
+  }
+
+  .lx-look-switcher button.is-active {
+    background: var(--ish-ginkgo);
+    color: #ffffff;
+  }
+
+  .lx-look-switcher button:focus-visible {
+    outline: 3px solid var(--ish-ginkgo);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .lx-look-switcher-label {
+      display: none;
+    }
+  }
+
+  /* =========================================================
+     Shared by A and B — vermilion only for live / record
+     ========================================================= */
+  :is(.lx-look-a, .lx-look-b) .lx-eyebrow {
+    color: var(--ish-ginkgo);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-live-dot {
+    background: var(--ish-sprout);
+    color: rgba(143, 196, 162, 0.6);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-hero-orbit {
+    background: radial-gradient(circle at 50% 55%, rgba(143, 196, 162, 0.14), transparent 62%);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-hero-orbit::after {
+    background: var(--ish-popcorn);
+    box-shadow: 0 0 16px rgba(246, 220, 138, 0.8);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .ish-hand-joints .is-wrist {
+    fill: var(--ish-sprout);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .ds-landing-scroll-progress {
+    background: var(--ish-ginkgo);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-demo-rail span {
+    background: var(--ish-ginkgo);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-demo-step.is-active .lx-demo-step-num {
+    color: var(--ish-ginkgo);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-demo-step.is-done .lx-demo-step-num {
+    color: var(--ds-text-secondary);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-access-num,
+  :is(.lx-look-a, .lx-look-b) .lx-access-statement em {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-a .lx-marquee {
+    background: var(--ish-plum-stage);
+  }
+
+  .lx-look-b .lx-marquee {
+    background: var(--ish-ginkgo-deep);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-marquee-track li::before {
+    background: var(--ish-popcorn);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-footer-word span {
+    color: var(--ish-popcorn);
+  }
+
+  /* The record dot is the one legitimate vermilion moment on the page */
+  :is(.lx-look-a, .lx-look-b) .lx-device.is-stage-0 .lx-device-chip-dot {
+    background: var(--ish-vermilion);
+  }
+
+  /* Closing CTA: green "go" band with a popcorn action */
+  :is(.lx-look-a, .lx-look-b) .lx-closing {
+    background:
+      var(--ds-grain),
+      radial-gradient(60% 80% at 90% 20%, rgba(246, 220, 138, 0.18), transparent 70%),
+      var(--ish-ginkgo);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .ds-btn.lx-btn-ink {
+    background: var(--ish-popcorn);
+    border-color: var(--ish-popcorn);
+    color: var(--ish-plum-stage);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .ds-btn.lx-btn-ink:hover:not(:disabled) {
+    background: var(--ish-popcorn-bright);
+    border-color: var(--ish-popcorn-bright);
+    color: var(--ish-plum-stage);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .lx-closing :focus-visible {
+    outline-color: var(--ish-popcorn);
+  }
+
+  :is(.lx-look-a, .lx-look-b) .ish-hand--live .ish-hand-joints .is-wrist {
+    fill: var(--ish-popcorn);
+  }
+
+  /* =========================================================
+     Variation A — predominantly warm ivory
+     Plum only for the hero visual, camera card and device;
+     green for actions; popcorn for highlights.
+     ========================================================= */
+  .lx-look-a {
+    --lx-ivory: #f7f1e5;
+    background-color: var(--lx-ivory);
+  }
+
+  .lx-look-a .lx-hero {
+    background:
+      var(--ds-grain),
+      radial-gradient(55% 65% at 88% 28%, rgba(246, 220, 138, 0.45), transparent 70%),
+      radial-gradient(45% 55% at 0% 100%, rgba(47, 93, 70, 0.12), transparent 70%),
+      var(--lx-ivory);
+    color: var(--ds-text-primary);
+  }
+
+  .lx-look-a .lx-hero::before {
+    display: none;
+  }
+
+  .lx-look-a .lx-hero-word {
+    -webkit-text-stroke-color: rgba(42, 31, 35, 0.08);
+  }
+
+  .lx-look-a .lx-pill {
+    border-color: rgba(42, 31, 35, 0.14);
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--ds-text-primary);
+  }
+
+  .lx-look-a a.lx-pill:hover {
+    border-color: var(--ish-ginkgo);
+    background: #ffffff;
+  }
+
+  .lx-look-a .lx-hero-title {
+    font-size: clamp(2.5rem, 0.9rem + 5.4vw, 5.75rem);
+    color: var(--ish-plum-ink);
+  }
+
+  .lx-look-a .lx-hero-copy {
+    z-index: 2;
+  }
+
+  .lx-look-a .lx-hero-title-accent {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-a .lx-hero-lead {
+    color: var(--ds-text-secondary);
+  }
+
+  .lx-look-a .lx-hero-flow li {
+    color: var(--ds-text-primary);
+  }
+
+  .lx-look-a .lx-hero-flow li:not(:last-child)::after {
+    background: rgba(42, 31, 35, 0.25);
+  }
+
+  .lx-look-a .lx-hero-flow-index {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-a .lx-hero-flow li.is-upcoming {
+    color: var(--ds-text-muted);
+  }
+
+  .lx-look-a .lx-hero-flow .lx-soon {
+    background: var(--ish-popcorn-soft);
+    color: var(--ish-popcorn-ink);
+  }
+
+  /* Hero visual becomes a plum "camera window" on the ivory page */
+  .lx-look-a .lx-hero-visual {
+    overflow: hidden;
+    border-radius: 36px;
+    background: var(--ds-grain), var(--ish-stage-gradient);
+    box-shadow: var(--ds-shadow-4), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  .lx-look-a .lx-hero-hand {
+    inline-size: 74%;
+    margin-block-start: -12%;
+  }
+
+  .lx-look-a .lx-hero-caption {
+    inset-block-end: 1.1rem;
+  }
+
+  .lx-look-a .lx-scroll-cue {
+    color: var(--ds-text-muted);
+  }
+
+  .lx-look-a .lx-scroll-cue:hover {
+    color: var(--ish-ginkgo);
+  }
+
+  .lx-look-a .lx-scroll-cue-line {
+    border-color: rgba(42, 31, 35, 0.22);
+  }
+
+  .lx-look-a .lx-hero :focus-visible {
+    outline: 3px solid var(--ish-ginkgo);
+    outline-offset: 3px;
+  }
+
+  .lx-look-a .lx-demo,
+  .lx-look-a .lx-access {
+    background: var(--lx-ivory);
+  }
+
+  .lx-look-a .lx-start {
+    background: #efe6d4;
+  }
+
+  .lx-look-a .ds-landing-header.is-scrolled {
+    background-color: rgba(247, 241, 229, 0.9);
+  }
+
+  /* =========================================================
+     Variation B — predominantly deep plum
+     Hero, demo, closing and footer on plum; ivory for the
+     "get started" and accessibility sections.
+     ========================================================= */
+  .lx-look-b .lx-hero::before {
+    background:
+      radial-gradient(40% 45% at 78% 42%, rgba(143, 196, 162, 0.16), transparent 70%),
+      radial-gradient(35% 40% at 8% 100%, rgba(47, 93, 70, 0.5), transparent 70%);
+  }
+
+  .lx-look-b .lx-demo {
+    background: var(--ds-grain), var(--ish-stage-gradient);
+    color: var(--ds-text-on-stage);
+  }
+
+  .lx-look-b .lx-demo .lx-eyebrow {
+    color: var(--ish-popcorn);
+  }
+
+  .lx-look-b .lx-demo .lx-title {
+    color: #f8f3ec;
+  }
+
+  .lx-look-b .lx-demo .lx-title em {
+    color: var(--ish-sprout);
+  }
+
+  .lx-look-b .lx-demo .lx-lead,
+  .lx-look-b .lx-demo .lx-demo-step-text,
+  .lx-look-b .lx-demo .lx-demo-next {
+    color: rgba(243, 237, 230, 0.78);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-step-title {
+    color: rgba(243, 237, 230, 0.7);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-step.is-active .lx-demo-step-title {
+    color: #ffffff;
+  }
+
+  .lx-look-b .lx-demo .lx-demo-step-num {
+    color: var(--ds-text-on-stage-muted);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-step.is-active .lx-demo-step-num {
+    color: var(--ish-popcorn);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-step.is-done .lx-demo-step-num {
+    color: var(--ish-sprout);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-rail {
+    background: rgba(243, 237, 230, 0.14);
+  }
+
+  .lx-look-b .lx-demo .lx-demo-rail span {
+    background: var(--ish-sprout);
+  }
+
+  .lx-look-b .lx-demo .lx-soon {
+    background: rgba(246, 220, 138, 0.14);
+    color: var(--ish-popcorn);
+  }
+
+  .lx-look-b .lx-demo .lx-device {
+    background: var(--ish-plum-stage-3);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .lx-look-b .lx-demo :focus-visible {
+    outline: 3px solid var(--ish-popcorn);
+    outline-offset: 3px;
+  }
+
+  .lx-look-b .lx-start {
+    background: var(--ds-bg-canvas);
+  }
+
+  .lx-look-b .lx-access {
+    background: var(--ds-bg-band);
+  }
+
+  .lx-look-b .lx-closing {
+    background:
+      var(--ds-grain),
+      radial-gradient(55% 70% at 85% 30%, rgba(143, 196, 162, 0.22), transparent 70%),
+      var(--ish-plum-stage-2);
+  }
+
+  .lx-look-b .lx-footer {
+    border-block-start: 1px solid rgba(243, 237, 230, 0.08);
+  }
+}
