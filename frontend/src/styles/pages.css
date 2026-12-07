@@ -27,7 +27,7 @@
     inset-block-start: 0;
     inset-inline: 0;
     z-index: 120;
-    background: linear-gradient(180deg, rgba(28, 20, 23, 0.55) 0%, rgba(28, 20, 23, 0) 100%);
+    background: linear-gradient(180deg, rgba(44, 69, 50, 0.55) 0%, rgba(44, 69, 50, 0) 100%);
     border-block-end: 1px solid transparent;
     color: #ffffff;
     transition:
@@ -384,7 +384,7 @@
     backdrop-filter: blur(22px) saturate(118%);
     -webkit-backdrop-filter: blur(22px) saturate(118%);
     box-shadow:
-      0 28px 64px -18px rgba(28, 20, 23, 0.38),
+      0 28px 64px -18px rgba(44, 69, 50, 0.38),
       0 8px 22px -8px rgba(143, 196, 162, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.38),
       inset 0 -1px 0 rgba(201, 227, 209, 0.12);
@@ -1685,7 +1685,7 @@
 
   .ds-stage-viewport {
     position: relative;
-    background: linear-gradient(155deg, #2b2024 0%, #1c1417 100%);
+    background: var(--ds-grain), var(--ish-stage-gradient);
     color: var(--ds-text-on-brand);
     aspect-ratio: 16 / 9;
     display: flex;
@@ -1714,7 +1714,7 @@
 
   .ds-stage-video--contain {
     object-fit: contain;
-    background-color: #1c1417;
+    background-color: #2c4532;
   }
 
   .ds-stage-video.is-hidden {
@@ -1736,7 +1736,7 @@
   .ds-stage-timer-pill {
     padding: 0.25rem 0.625rem;
     border-radius: var(--ds-radius-full);
-    background-color: rgba(28, 20, 23, 0.86);
+    background-color: rgba(44, 69, 50, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1801,7 +1801,7 @@
     inset-inline: 0;
     inset-block-end: 0;
     padding: var(--ds-space-3) var(--ds-space-4);
-    background: linear-gradient(to top, rgba(28, 20, 23, 0.9), rgba(28, 20, 23, 0));
+    background: linear-gradient(to top, rgba(44, 69, 50, 0.9), rgba(44, 69, 50, 0));
     color: #ffffff;
     font-size: 0.875rem;
     text-align: center;

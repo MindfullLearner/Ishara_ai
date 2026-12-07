@@ -1754,8 +1754,8 @@
     border: 1px solid rgba(42, 31, 35, 0.09);
     border-radius: var(--ds-radius-xl);
     box-shadow:
-      0 26px 60px -16px rgba(28, 20, 23, 0.16),
-      0 6px 18px -4px rgba(28, 20, 23, 0.06);
+      0 26px 60px -16px rgba(44, 69, 50, 0.16),
+      0 6px 18px -4px rgba(44, 69, 50, 0.06);
     overflow: hidden;
     display: grid;
     grid-template-columns: 1fr;

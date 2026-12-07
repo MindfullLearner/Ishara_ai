@@ -2,15 +2,15 @@
 const isCoarsePointer = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches ?? false);
 
-// Soft light washes over the ocean-blue brand gradient (hero, auth panel).
+// Soft amber / cream / coral washes over the sage stage (auth panel, dashboard).
 export function brandGlowPreset() {
   const coarse = isCoarsePointer();
   return {
     mode: "light",
     palette: [
-      [0.561, 0.769, 0.635], // sprout #8FC4A2
-      [0.965, 0.863, 0.541], // popcorn #F6DC8A
-      [0.851, 0.227, 0.169], // vermilion #D93A2B
+      [0.949, 0.71, 0.227], // amber #F2B53A
+      [0.984, 0.953, 0.886], // cream #FBF3E2
+      [0.91, 0.333, 0.247], // coral #E8553F
     ],
     maxPixelRatio: 1,
     simResolution: coarse ? 64 : 96,

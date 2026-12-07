@@ -1,74 +1,10 @@
 /* =========================================================
-   Landing palette variations for design review (A / B / C).
-   Scoped to .lx-look-a / .lx-look-b / .lx-look-c, so "Current" is untouched.
+   Landing look C ("Botanical"), the approved landing design.
+   Variation C builds on the Variation A layer below, so both stay.
    Shared rule: vermilion is reserved for recording / live states.
    ========================================================= */
 
 @layer pages {
-  /* ---------- Preview switcher (design review only) ---------- */
-  .lx-look-switcher {
-    position: fixed;
-    z-index: 200;
-    inset-block-end: 1rem;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.35rem;
-    border-radius: var(--ds-radius-full);
-    background: rgba(252, 251, 248, 0.96);
-    border: 1px solid var(--ds-border-subtle);
-    box-shadow: var(--ds-shadow-3);
-    font-size: 0.8125rem;
-  }
-
-  .lx-look-switcher-label {
-    padding-inline: 0.75rem 0.4rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
-    color: var(--ds-text-muted);
-  }
-
-  .lx-look-switcher button {
-    padding: 0.5rem 0.9rem;
-    border: 0;
-    border-radius: var(--ds-radius-full);
-    background: transparent;
-    color: var(--ds-text-primary);
-    font: inherit;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .lx-look-switcher button:hover {
-    background: var(--ish-ginkgo-tint);
-  }
-
-  .lx-look-switcher button.is-active {
-    background: var(--ish-ginkgo);
-    color: #ffffff;
-  }
-
-  .lx-look-switcher button:focus-visible {
-    outline: 3px solid var(--ish-ginkgo);
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 600px) {
-    .lx-look-switcher-label {
-      display: none;
-    }
-
-    .lx-look-switcher button {
-      padding: 0.45rem 0.6rem;
-      font-size: 0.75rem;
-    }
-  }
-
   /* =========================================================
      Shared by A, B and C — vermilion only for live / record
      ========================================================= */
@@ -285,102 +221,6 @@
 
   :is(.lx-look-a, .lx-look-c) .ds-landing-header.is-scrolled {
     background-color: rgba(247, 241, 229, 0.9);
-  }
-
-  /* =========================================================
-     Variation B — predominantly deep plum
-     Hero, demo, closing and footer on plum; ivory for the
-     "get started" and accessibility sections.
-     ========================================================= */
-  .lx-look-b .lx-hero::before {
-    background:
-      radial-gradient(40% 45% at 78% 42%, rgba(143, 196, 162, 0.16), transparent 70%),
-      radial-gradient(35% 40% at 8% 100%, rgba(47, 93, 70, 0.5), transparent 70%);
-  }
-
-  .lx-look-b .lx-demo {
-    background: var(--ds-grain), var(--ish-stage-gradient);
-    color: var(--ds-text-on-stage);
-  }
-
-  .lx-look-b .lx-demo .lx-eyebrow {
-    color: var(--ish-popcorn);
-  }
-
-  .lx-look-b .lx-demo .lx-title {
-    color: #f8f3ec;
-  }
-
-  .lx-look-b .lx-demo .lx-title em {
-    color: var(--ish-sprout);
-  }
-
-  .lx-look-b .lx-demo .lx-lead,
-  .lx-look-b .lx-demo .lx-demo-step-text,
-  .lx-look-b .lx-demo .lx-demo-next {
-    color: rgba(243, 237, 230, 0.78);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-step-title {
-    color: rgba(243, 237, 230, 0.7);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-step.is-active .lx-demo-step-title {
-    color: #ffffff;
-  }
-
-  .lx-look-b .lx-demo .lx-demo-step-num {
-    color: var(--ds-text-on-stage-muted);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-step.is-active .lx-demo-step-num {
-    color: var(--ish-popcorn);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-step.is-done .lx-demo-step-num {
-    color: var(--ish-sprout);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-rail {
-    background: rgba(243, 237, 230, 0.14);
-  }
-
-  .lx-look-b .lx-demo .lx-demo-rail span {
-    background: var(--ish-sprout);
-  }
-
-  .lx-look-b .lx-demo .lx-soon {
-    background: rgba(246, 220, 138, 0.14);
-    color: var(--ish-popcorn);
-  }
-
-  .lx-look-b .lx-demo .lx-device {
-    background: var(--ish-plum-stage-3);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .lx-look-b .lx-demo :focus-visible {
-    outline: 3px solid var(--ish-popcorn);
-    outline-offset: 3px;
-  }
-
-  .lx-look-b .lx-start {
-    background: var(--ds-bg-canvas);
-  }
-
-  .lx-look-b .lx-access {
-    background: var(--ds-bg-band);
-  }
-
-  .lx-look-b .lx-closing {
-    background:
-      var(--ds-grain),
-      radial-gradient(55% 70% at 85% 30%, rgba(143, 196, 162, 0.22), transparent 70%),
-      var(--ish-plum-stage-2);
-  }
-
-  .lx-look-b .lx-footer {
-    border-block-start: 1px solid rgba(243, 237, 230, 0.08);
   }
 
   /* =========================================================

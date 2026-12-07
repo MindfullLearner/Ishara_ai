@@ -87,52 +87,11 @@ const COMMITMENTS = [
   "Reduced-motion aware",
 ];
 
-const LOOKS = [
-  { key: "current", label: "Current" },
-  { key: "a", label: "A · Ivory-led" },
-  { key: "b", label: "B · Plum-led" },
-  { key: "c", label: "C · Botanical" },
-];
-
-function readLook() {
-  if (typeof window === "undefined") return "current";
-  const value = new URLSearchParams(window.location.search).get("look");
-  return LOOKS.some((item) => item.key === value) ? value : "current";
-}
-
-/** Design-review only: flips the landing between palette variations. */
-function LookSwitcher({ look, onChange }) {
-  return (
-    <div className="lx-look-switcher" role="group" aria-label="Design preview: palette variation">
-      <span className="lx-look-switcher-label">Design preview</span>
-      {LOOKS.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          className={look === item.key ? "is-active" : undefined}
-          aria-pressed={look === item.key}
-          onClick={() => onChange(item.key)}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function Landing() {
   const heroRef = useRef(null);
-  const [look, setLookState] = useState(readLook);
-  const lightHero = look === "a" || look === "c";
-  const lightFooter = look === "c";
-
-  function setLook(next) {
-    setLookState(next);
-    const url = new URL(window.location.href);
-    if (next === "current") url.searchParams.delete("look");
-    else url.searchParams.set("look", next);
-    window.history.replaceState(null, "", url);
-  }
+  /* Botanical look ("look C"): light hero and light footer throughout. */
+  const lightHero = true;
+  const lightFooter = true;
   const reduced = usePrefersReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -224,7 +183,7 @@ export default function Landing() {
         };
 
   return (
-    <div className={`ds-landing ds-landing-page lx-page lx-look-${look}`}>
+    <div className={`ds-landing ds-landing-page lx-page lx-look-c`}>
       <a className="ds-skip-link" href="#landing-main">
         Skip to main content
       </a>
@@ -565,7 +524,6 @@ export default function Landing() {
         </div>
       </footer>
 
-      <LookSwitcher look={look} onChange={setLook} />
 
       <BottomSheet
         open={mobileMenuOpen}

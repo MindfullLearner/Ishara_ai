@@ -706,11 +706,9 @@
     max-block-size: 70vh;
     inline-size: 100%;
     border-radius: 1.5rem;
-    background:
-      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(47, 93, 70, 0.35), transparent 70%),
-      #1c1417;
+    background: var(--ds-grain), var(--ish-stage-gradient);
     color: #ffffff;
-    box-shadow: 0 24px 50px -30px rgba(28, 20, 23, 0.8);
+    box-shadow: 0 30px 60px -32px rgba(62, 92, 69, 0.6);
   }
 
   @media (min-width: 768px) {
@@ -727,7 +725,7 @@
   }
 
   .ish-stage.is-recording {
-    box-shadow: 0 0 0 3px rgba(142, 29, 53, 0.85), 0 24px 50px -30px rgba(28, 20, 23, 0.8);
+    box-shadow: 0 0 0 3px rgba(142, 29, 53, 0.85), 0 24px 50px -30px rgba(44, 69, 50, 0.8);
   }
 
   .ish-stage-video {
@@ -736,7 +734,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    background: #1c1417;
+    background: #2c4532;
   }
 
   .ish-stage-video.is-contain {
@@ -820,7 +818,7 @@
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
     border-radius: var(--ds-radius-full);
-    background: rgba(28, 20, 23, 0.6);
+    background: rgba(44, 69, 50, 0.6);
     backdrop-filter: blur(8px);
     font-size: var(--fs-label);
     font-weight: 700;
@@ -1278,7 +1276,7 @@
     color: #ffffff;
     font-size: var(--fs-sm);
     font-weight: 600;
-    box-shadow: 0 16px 40px -16px rgba(28, 20, 23, 0.7);
+    box-shadow: 0 16px 40px -16px rgba(44, 69, 50, 0.7);
     pointer-events: auto;
   }
 
@@ -1700,7 +1698,7 @@
     display: grid;
     place-items: center;
     padding: var(--ds-space-4);
-    background: rgba(28, 20, 23, 0.45);
+    background: rgba(44, 69, 50, 0.45);
     backdrop-filter: blur(4px);
   }
 
@@ -1710,7 +1708,7 @@
     padding: var(--ds-space-6);
     border-radius: 1.25rem;
     background: var(--ds-bg-surface);
-    box-shadow: 0 30px 80px -30px rgba(28, 20, 23, 0.6);
+    box-shadow: 0 30px 80px -30px rgba(44, 69, 50, 0.6);
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-3);

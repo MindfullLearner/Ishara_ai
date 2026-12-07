@@ -12,19 +12,27 @@
        ========================================================= */
 
     /* Paper (light canvas) */
-    --ish-paper: #f4f1ea;
-    --ish-paper-deep: #e9e3d6;
-    --ish-paper-raised: #fcfbf8;
-    --ish-paper-sunken: #efebe2;
+    --ish-paper: #f8f1e3;            /* look C cream */
+    --ish-paper-deep: #efe4cf;
+    --ish-paper-raised: #fffaf0;
+    --ish-paper-sunken: #f3ead8;
 
     /* Plum (ink + dark stage) */
     --ish-plum-ink: #2a1f23;          /* 14.1:1 on paper */
     --ish-plum-ink-2: #54464a;        /* 7.9:1 on paper */
     --ish-plum-ink-3: #6e6064;        /* 5.3:1 on paper */
-    --ish-plum-stage: #1c1417;
-    --ish-plum-stage-2: #2b2024;
-    --ish-plum-stage-3: #3a2c31;
-    --ish-plum-line: #4a3a40;
+    /* Stage surfaces now use look C's botanical sage, never black/plum */
+    --ish-plum-stage: #2c4532;
+    --ish-plum-stage-2: #3e5c45;
+    --ish-plum-stage-3: #4a6950;
+    --ish-plum-line: #557458;
+    --ish-sage-light: #7c9a7b;
+    --ish-sage: #557458;
+    --ish-sage-deep: #3e5c45;
+    --ish-amber: #e9a93a;
+    --ish-amber-bright: #f2b53a;
+    --ish-coral: #e8553f;
+    --ish-cream: #f8f1e3;
 
     /* Ginkgo (primary) */
     --ish-ginkgo: #2f5d46;            /* white text 7.6:1 */
@@ -125,7 +133,7 @@
     --ds-bg-panel-dark: var(--ish-plum-stage-2);
     --ds-bg-selected: var(--ish-ginkgo-tint);
     --ds-bg-disabled: #ece7de;
-    --ds-bg-scrim: rgba(28, 20, 23, 0.55);
+    --ds-bg-scrim: rgba(44, 69, 50, 0.5);
 
     --ds-live: var(--ish-vermilion);
     --ds-live-strong: var(--ish-vermilion-strong);
@@ -138,8 +146,8 @@
 
     --ds-text-on-brand: #ffffff;
     --ds-text-on-brand-secondary: rgba(255, 255, 255, 0.86);
-    --ds-text-on-stage: #f3ede6;
-    --ds-text-on-stage-muted: #b5a9ac;
+    --ds-text-on-stage: #fbf3e2;
+    --ds-text-on-stage-muted: rgba(251, 243, 226, 0.84);
     --ds-text-on-brand-accent: var(--ish-sprout);
     --ds-text-on-brand-terra: var(--ish-popcorn);
 
@@ -231,7 +239,9 @@
        Brand surfaces & depth
        (legacy gradient names now resolve to the plum stage)
        ========================= */
-    --ish-stage-gradient: radial-gradient(120% 90% at 85% 0%, #33252a 0%, #1c1417 55%, #150f11 100%);
+    --ish-stage-gradient:
+      radial-gradient(70% 60% at 85% 8%, rgba(242, 181, 58, 0.32), transparent 65%),
+      linear-gradient(160deg, #557458 0%, #4a6950 50%, #3e5c45 100%);
     --ish-brand-gradient: linear-gradient(135deg, #2f5d46 0%, #264f3b 100%);
     --ish-brand-gradient-ocean: linear-gradient(135deg, #2f5d46 0%, #1f4232 100%);
     --ish-brand-gradient-hero: var(--ish-stage-gradient);
@@ -251,14 +261,14 @@
 
     --ds-surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     --ds-dark-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --ds-glass-header: rgba(244, 241, 234, 0.88);
-    --ds-glass-brand: rgba(28, 20, 23, 0.9);
-    --ds-glass-canvas: rgba(244, 241, 234, 0.9);
+    --ds-glass-header: rgba(248, 241, 227, 0.9);
+    --ds-glass-brand: rgba(62, 92, 69, 0.94);
+    --ds-glass-canvas: rgba(248, 241, 227, 0.9);
     --ds-glass-surface: rgba(252, 251, 248, 0.96);
 
     --ds-hero-mesh:
-      radial-gradient(ellipse 60% 55% at 88% 12%, rgba(217, 58, 43, 0.16), transparent 62%),
-      radial-gradient(ellipse 50% 45% at 8% 92%, rgba(47, 93, 70, 0.32), transparent 64%);
+      radial-gradient(ellipse 60% 55% at 88% 12%, rgba(242, 181, 58, 0.3), transparent 62%),
+      radial-gradient(ellipse 50% 45% at 8% 92%, rgba(232, 85, 63, 0.14), transparent 64%);
     --ds-surface-sheen: linear-gradient(180deg, #fcfbf8 0%, #f8f5ef 100%);
 
     /* Paper grain (very subtle, adds print-like warmth) */
