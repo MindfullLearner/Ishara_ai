@@ -13,20 +13,19 @@ import {
   Upload,
   Video,
 } from "lucide-react";
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import BottomSheet from "../components/ds/BottomSheet";
 import Button from "../components/ds/Button";
 import Logo from "../components/ds/Logo";
 import Reveal from "../components/ds/Reveal";
 import {
   ISHARA_CINEMATIC_EASE,
+  MagneticHover,
   NavActiveIndicator,
   usePrefersReducedMotion,
 } from "../components/ds/MotionPrimitives";
-import HeroMotionStage from "../components/landing/HeroMotionStage";
-import HowItWorks from "../components/landing/HowItWorks";
-import FluidCanvas from "../components/fx/FluidCanvas";
-import { brandGlowPreset } from "../components/fx/fluidPresets";
+import HandConstellation from "../components/brand/HandConstellation";
+import SigningDemo from "../components/landing/SigningDemo";
 
 const NAV_SECTIONS = [
   { id: "how-it-works", label: "How it works" },
@@ -34,7 +33,7 @@ const NAV_SECTIONS = [
   { id: "accessibility", label: "Accessibility" },
 ];
 
-const HERO_FLOW = ["Sign", "Recognise", "Answer", "Avatar"];
+const HERO_FLOW = ["Sign", "Track", "Translate", "Avatar"];
 
 const START_OPTIONS = [
   {
@@ -43,7 +42,7 @@ const START_OPTIONS = [
     title: "Use the live camera",
     text: "Sign in front of your webcam with live framing guides, then review the recording before you submit it.",
     points: ["Unmirrored preview", "Framing guides for hands & upper body", "Review before sending"],
-    cta: { label: "Start with the camera", to: "/signup", variant: "primary" },
+    cta: { label: "Start with the camera", to: "/signup", variant: "yellow" },
   },
   {
     key: "upload",
@@ -51,7 +50,7 @@ const START_OPTIONS = [
     title: "Upload a video",
     text: "Already have a recording? Upload an MP4, WebM or AVI clip and check playback before it is processed.",
     points: ["MP4 · WebM · AVI", "Up to 250 MB", "Playback check first"],
-    cta: { label: "Sign in to upload", to: "/login", variant: "secondary" },
+    cta: { label: "Sign in to upload", to: "/login", variant: "primary" },
   },
 ];
 
@@ -78,6 +77,16 @@ const QUALITIES = [
   },
 ];
 
+const COMMITMENTS = [
+  "No sound needed",
+  "English & اردو",
+  "Works on any device",
+  "Private by default",
+  "Keyboard friendly",
+  "Visible focus everywhere",
+  "Reduced-motion aware",
+];
+
 export default function Landing() {
   const heroRef = useRef(null);
   const reduced = usePrefersReducedMotion();
@@ -85,29 +94,14 @@ export default function Landing() {
   const [activeSection, setActiveSection] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const heroPointerX = useMotionValue(0);
-  const heroPointerY = useMotionValue(0);
-
   const { scrollY, scrollYProgress } = useScroll();
   const { scrollYProgress: heroScrollProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const heroCopyY = useTransform(heroScrollProgress, [0, 1], [0, -36]);
-
-  function handleHeroPointerMove(event) {
-    if (reduced || !heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-    const ny = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
-    heroPointerX.set(Math.max(-1, Math.min(1, nx)));
-    heroPointerY.set(Math.max(-1, Math.min(1, ny)));
-  }
-
-  function handleHeroPointerLeave() {
-    heroPointerX.set(0);
-    heroPointerY.set(0);
-  }
+  const heroCopyY = useTransform(heroScrollProgress, [0, 1], [0, -60]);
+  const heroVisualY = useTransform(heroScrollProgress, [0, 1], [0, 80]);
+  const heroWordX = useTransform(heroScrollProgress, [0, 1], ["0%", "-12%"]);
 
   const updateScrollState = useCallback(() => {
     const heroHeight = heroRef.current?.offsetHeight || 560;
@@ -171,17 +165,22 @@ export default function Landing() {
     scrollToSection(sectionId);
   }
 
-  const heroIn = (delay) =>
+  function goToHowItWorks() {
+    scrollToSection("how-it-works");
+    document.getElementById("how-it-works-title")?.focus({ preventScroll: true });
+  }
+
+  const heroIn = (delay, y = 22) =>
     reduced
       ? {}
       : {
-          initial: { opacity: 0, y: 16 },
+          initial: { opacity: 0, y },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: ISHARA_CINEMATIC_EASE },
+          transition: { duration: 0.8, delay, ease: ISHARA_CINEMATIC_EASE },
         };
 
   return (
-    <div className="ds-landing ds-landing-page ish-landing">
+    <div className="ds-landing ds-landing-page lx-page">
       <a className="ds-skip-link" href="#landing-main">
         Skip to main content
       </a>
@@ -246,147 +245,156 @@ export default function Landing() {
       </header>
 
       <main id="landing-main" className="ds-landing-main" tabIndex={-1}>
-        {/* HERO */}
-        <section
-          id="hero-panel"
-          ref={heroRef}
-          className="ds-hero-band ds-on-dark ish-hero"
-          aria-labelledby="hero-title"
-          onPointerMove={handleHeroPointerMove}
-          onPointerLeave={handleHeroPointerLeave}
-        >
-          {!reduced && (
-            <FluidCanvas
-              className="ish-fluid--passive ish-hero-fluid"
-              options={brandGlowPreset()}
-              eventTargetRef={heroRef}
-            />
-          )}
-          <div className="ds-landing-shell ds-hero-shell">
-            <div className="ds-hero-grid">
-              <motion.div className="ish-hero-copy" style={reduced ? undefined : { y: heroCopyY }}>
-                <motion.a
-                  href="#how-it-works"
-                  className="ish-pill ish-pill--on-dark ish-pill--link"
-                  aria-label="Pakistan Sign Language AI assistant: see how it works"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    scrollToSection("how-it-works");
-                    document.getElementById("how-it-works-title")?.focus({ preventScroll: true });
-                  }}
-                  {...heroIn(0.04)}
-                  whileHover={reduced ? undefined : { y: -1.5, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
-                  whileTap={reduced ? undefined : { scale: 0.975, transition: { duration: 0.08, ease: [0.16, 1, 0.3, 1] } }}
-                >
-                  <span className="ish-pill-dot" aria-hidden="true" />
-                  Pakistan Sign Language · AI assistant
-                </motion.a>
+        {/* ============ HERO ============ */}
+        <section id="hero-panel" ref={heroRef} className="lx-hero ds-on-dark" aria-labelledby="hero-title">
+          <motion.p
+            className="lx-hero-word"
+            aria-hidden="true"
+            style={reduced ? undefined : { x: heroWordX }}
+          >
+            ISHARA
+          </motion.p>
 
-                <motion.h1 id="hero-title" className="ish-hero-title" {...heroIn(0.12)}>
-                  Communication <span className="ish-hero-accent">without barriers.</span>
-                </motion.h1>
+          <div className="lx-shell lx-hero-grid">
+            <motion.div className="lx-hero-copy" style={reduced ? undefined : { y: heroCopyY }}>
+              <motion.a
+                href="#how-it-works"
+                className="lx-pill"
+                aria-label="Pakistan Sign Language AI: see how it works"
+                onClick={(event) => {
+                  event.preventDefault();
+                  goToHowItWorks();
+                }}
+                {...heroIn(0.05, 12)}
+              >
+                <span className="lx-live-dot" aria-hidden="true" />
+                Pakistan Sign Language · AI translation
+              </motion.a>
 
-                <motion.p className="ish-hero-lead" {...heroIn(0.22)}>
-                  Sign in front of your camera or upload a clip. ISHARA AI
-                  recognises your Pakistan Sign Language, understands what you
-                  mean and replies — with a PSL avatar to sign the answer back
-                  coming soon.
-                </motion.p>
+              <motion.h1 id="hero-title" className="lx-hero-title" {...heroIn(0.14)}>
+                <span className="lx-hero-title-line">Communication</span>{" "}
+                <em className="lx-hero-title-accent">without barriers.</em>
+              </motion.h1>
 
-                <motion.div className="ish-hero-ctas" {...heroIn(0.32)}>
+              <motion.p className="lx-hero-lead" {...heroIn(0.26)}>
+                Sign in front of your camera or upload a clip. ISHARA AI tracks your hands, checks
+                the recording and turns your Pakistan Sign Language into English and Urdu text.
+              </motion.p>
+
+              <motion.div className="lx-hero-ctas" {...heroIn(0.36)}>
+                <MagneticHover strength={0.18} radius={90}>
                   <Button variant="yellow" size="hero" to="/signup">
                     <span>Create account</span>
                     <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                   </Button>
-                  <Button
-                    variant="on-dark-secondary"
-                    size="hero"
-                    onClick={() => scrollToSection("how-it-works")}
-                  >
-                    See how it works
-                  </Button>
-                </motion.div>
-
-                <motion.ol className="ish-hero-flow" aria-label="The ISHARA AI flow" {...heroIn(0.42)}>
-                  {HERO_FLOW.map((item, index) => (
-                    <li key={item} className={index === HERO_FLOW.length - 1 ? "is-upcoming" : undefined}>
-                      <span className="ish-hero-flow-index">{index + 1}</span>
-                      {item}
-                    </li>
-                  ))}
-                </motion.ol>
+                </MagneticHover>
+                <Button variant="on-dark-secondary" size="hero" onClick={goToHowItWorks}>
+                  See how it works
+                </Button>
               </motion.div>
 
-              <div className="ds-hero-visual-col">
-                <HeroMotionStage
-                  scrollProgress={heroScrollProgress}
-                  pointerX={heroPointerX}
-                  pointerY={heroPointerY}
-                />
-              </div>
-            </div>
-
-            <motion.div className="ish-hero-bottom" {...heroIn(0.56)}>
-              <button
-                type="button"
-                className="ds-hero-scroll-link"
-                onClick={() => scrollToSection("how-it-works")}
-              >
-                <span>Scroll to explore</span>
-                <span className="ds-hero-scroll-line" aria-hidden="true">
-                  <ArrowDown size={14} strokeWidth={2} />
-                </span>
-              </button>
+              <motion.ol className="lx-hero-flow" aria-label="The ISHARA AI flow" {...heroIn(0.46)}>
+                {HERO_FLOW.map((item, index) => {
+                  const upcoming = index === HERO_FLOW.length - 1;
+                  return (
+                    <li key={item} className={upcoming ? "is-upcoming" : undefined}>
+                      <span className="lx-hero-flow-index">0{index + 1}</span>
+                      {item}
+                      {upcoming && <span className="lx-soon">Soon</span>}
+                    </li>
+                  );
+                })}
+              </motion.ol>
             </motion.div>
+
+            <motion.div
+              className="lx-hero-visual"
+              style={reduced ? undefined : { y: heroVisualY }}
+              {...(reduced
+                ? {}
+                : {
+                    initial: { opacity: 0, scale: 0.94 },
+                    animate: { opacity: 1, scale: 1 },
+                    transition: { duration: 1.1, delay: 0.2, ease: ISHARA_CINEMATIC_EASE },
+                  })}
+            >
+              <p className="lx-hero-urdu" lang="ur" dir="rtl" aria-hidden="true">
+                اشارہ
+              </p>
+              <div className="lx-hero-orbit" aria-hidden="true" />
+              <HandConstellation className="lx-hero-hand" showLabel pointerTargetRef={heroRef} />
+              <p className="lx-hero-caption">
+                <span lang="ur">اشارہ</span> <em>ishārā</em> — Urdu for “sign” or “gesture”
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="lx-shell lx-hero-bottom">
+            <button type="button" className="lx-scroll-cue" onClick={goToHowItWorks}>
+              <span className="lx-scroll-cue-line" aria-hidden="true">
+                <ArrowDown size={14} strokeWidth={2} />
+              </span>
+              Scroll to see it work
+            </button>
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
-        <HowItWorks />
+        {/* ============ HOW IT WORKS (scroll-driven) ============ */}
+        <SigningDemo />
 
-        {/* GET STARTED */}
-        <section id="get-started" className="ish-section ish-start" aria-labelledby="get-started-title">
-          <div className="ish-shell">
-            <Reveal className="ish-section-head">
-              <span className="ish-eyebrow">Get started</span>
-              <h2 id="get-started-title" className="ish-section-title">
-                Two ways to share your signing
-              </h2>
-              <p className="ish-section-lead">
-                Choose whatever suits the moment — sign live in your browser or
-                send a video you have already recorded.
+        {/* ============ GET STARTED ============ */}
+        <section id="get-started" className="lx-section lx-start" aria-labelledby="get-started-title">
+          <div className="lx-shell">
+            <Reveal className="lx-section-head lx-section-head--split">
+              <div>
+                <span className="lx-eyebrow">Get started</span>
+                <h2 id="get-started-title" className="lx-title">
+                  Two ways to <em>share</em> your signing
+                </h2>
+              </div>
+              <p className="lx-lead">
+                Choose whatever suits the moment — sign live in your browser or send a video you
+                have already recorded.
               </p>
             </Reveal>
 
-            <div className="ish-start-grid">
+            <div className="lx-start-grid">
               {START_OPTIONS.map((option, index) => {
                 const Icon = option.icon;
+                const isCamera = option.key === "camera";
                 return (
                   <Reveal
                     as="article"
                     key={option.key}
-                    delay={index * 0.08}
-                    className={`ish-start-card ish-start-card--${option.key}`}
+                    delay={index * 0.1}
+                    className={`lx-start-card lx-start-card--${option.key} ${isCamera ? "ds-on-dark" : ""}`.trim()}
                   >
-                    <div className="ish-start-card-top">
-                      <span className="ish-icon-tile" aria-hidden="true">
-                        <Icon size={22} strokeWidth={1.9} />
+                    <span className="lx-start-num" aria-hidden="true">
+                      0{index + 1}
+                    </span>
+                    {isCamera && (
+                      <HandConstellation
+                        className="lx-start-hand"
+                        sequence={START_HAND_SEQUENCE}
+                        hold={2200}
+                        interactive={false}
+                        drawIn={false}
+                      />
+                    )}
+                    <div className="lx-start-body">
+                      <span className="lx-icon-chip" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.9} />
                       </span>
-                      <span className="ish-start-index" aria-hidden="true">
-                        0{index + 1}
-                      </span>
-                    </div>
-                    <h3 className="ish-card-title">{option.title}</h3>
-                    <p className="ish-card-text">{option.text}</p>
-                    <ul className="ish-check-list">
-                      {option.points.map((point) => (
-                        <li key={point}>
-                          <Check size={16} strokeWidth={2.4} aria-hidden="true" />
-                          {point}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="ish-start-card-action">
+                      <h3 className="lx-start-title">{option.title}</h3>
+                      <p className="lx-start-text">{option.text}</p>
+                      <ul className="lx-check-list">
+                        {option.points.map((point) => (
+                          <li key={point}>
+                            <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
                       <Button variant={option.cta.variant} size="lg" to={option.cta.to}>
                         <span>{option.cta.label}</span>
                         <ArrowRight size={17} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
@@ -399,83 +407,112 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ACCESSIBILITY */}
-        <section id="accessibility" className="ish-section ish-access" aria-labelledby="accessibility-title">
-          <div className="ish-shell ish-access-layout">
-            <Reveal className="ish-section-head ish-section-head--left">
-              <span className="ish-eyebrow">Accessibility</span>
-              <h2 id="accessibility-title" className="ish-section-title">
-                Built to be easy for everyone
+        {/* ============ ACCESSIBILITY ============ */}
+        <section id="accessibility" className="lx-section lx-access" aria-labelledby="accessibility-title">
+          <div className="lx-shell lx-access-grid">
+            <Reveal className="lx-access-intro">
+              <span className="lx-eyebrow">Accessibility</span>
+              <h2 id="accessibility-title" className="lx-title">
+                Built for Deaf &amp; <em>hard-of-hearing</em> people
               </h2>
-              <p className="ish-section-lead">
-                ISHARA AI is made for the Deaf and hard-of-hearing community and
-                the people they talk with. Accessibility is part of the design,
-                not an afterthought.
+              <p className="lx-access-statement">
+                No sound needed. Every step is <em>shown</em>, never only heard.
               </p>
-              <p className="ish-access-quote">
-                “Every gesture carries meaning. Every conversation deserves
-                clear space.”
+              <p className="lx-lead">
+                ISHARA AI is made for the Deaf and hard-of-hearing community and the people they
+                talk with. Accessibility is part of the design, not an afterthought.
               </p>
             </Reveal>
 
-            <div className="ish-quality-grid">
+            <ol className="lx-access-list">
               {QUALITIES.map((item, index) => {
                 const Icon = item.icon;
                 return (
-                  <Reveal as="article" key={item.title} delay={index * 0.06} className="ish-quality-card">
-                    <span className="ish-icon-tile ish-icon-tile--soft" aria-hidden="true">
-                      <Icon size={20} strokeWidth={1.9} />
+                  <Reveal as="li" key={item.title} delay={index * 0.06} className="lx-access-row">
+                    <span className="lx-access-num" aria-hidden="true">
+                      0{index + 1}
                     </span>
-                    <h3 className="ish-card-title ish-card-title--sm">{item.title}</h3>
-                    <p className="ish-card-text">{item.text}</p>
+                    <div>
+                      <h3 className="lx-access-title">
+                        <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                        {item.title}
+                      </h3>
+                      <p className="lx-access-text">{item.text}</p>
+                    </div>
                   </Reveal>
                 );
               })}
-            </div>
+            </ol>
+          </div>
+
+          <div className={`lx-marquee ${reduced ? "is-static" : ""}`.trim()}>
+            <ul className="lx-marquee-track" aria-label="Our accessibility commitments">
+              {COMMITMENTS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {!reduced && (
+              <ul className="lx-marquee-track" aria-hidden="true">
+                {COMMITMENTS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
 
-        {/* CLOSING CTA */}
-        <section className="ish-closing ds-on-dark" aria-labelledby="closing-title">
-          <div className="ish-shell">
-            <Reveal className="ish-closing-inner">
-              <span className="ish-pill ish-pill--on-dark">
+        {/* ============ CLOSING CTA ============ */}
+        <section className="lx-closing" aria-labelledby="closing-title">
+          <div className="lx-shell lx-closing-inner">
+            <Reveal>
+              <span className="lx-pill lx-pill--on-live">
                 <Lock size={14} strokeWidth={2} aria-hidden="true" />
                 Private by default
               </span>
-              <h2 id="closing-title" className="ish-closing-title">
-                Ready to start the conversation?
+              <h2 id="closing-title" className="lx-closing-title">
+                Say it in PSL.
               </h2>
-              <p className="ish-closing-lead">
-                Create an account to open your signing workspace and keep a
-                history of your translations.
+              <p className="lx-closing-lead">
+                Create an account to open your signing workspace and keep a private history of your
+                translations.
               </p>
-              <div className="ish-hero-ctas ish-hero-ctas--center">
-                <Button variant="yellow" size="lg" to="/signup">
+              <div className="lx-closing-ctas">
+                <Button variant="primary" size="lg" to="/signup" className="lx-btn-ink">
                   <span>Create account</span>
                   <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                 </Button>
-                <Button variant="on-dark-secondary" size="lg" to="/login">
+                <Button variant="on-dark-secondary" size="lg" to="/login" className="lx-btn-outline-light">
                   Sign in
                 </Button>
               </div>
             </Reveal>
+            <HandConstellation className="lx-closing-hand" pose="open" interactive={false} tone="live" />
           </div>
         </section>
       </main>
 
-      <footer className="ish-footer">
-        <div className="ish-shell ish-footer-inner">
-          <div className="ish-footer-brand">
-            <Logo surface="light" />
-            <p>Pakistan Sign Language communication platform.</p>
+      <footer className="lx-footer ds-on-dark">
+        <div className="lx-shell">
+          <div className="lx-footer-top">
+            <div className="lx-footer-brand">
+              <Logo surface="dark" />
+              <p>Pakistan Sign Language communication platform.</p>
+            </div>
+            <nav className="lx-footer-links" aria-label="Footer navigation">
+              <Link to="/login">Sign in</Link>
+              <Link to="/signup">Create account</Link>
+              <Link to="/forgot-password">Forgot password</Link>
+            </nav>
           </div>
-          <nav className="ish-footer-links" aria-label="Footer navigation">
-            <Link to="/login">Sign in</Link>
-            <Link to="/signup">Create account</Link>
-            <Link to="/forgot-password">Forgot password</Link>
-          </nav>
-          <p className="ish-footer-copy">© 2026 ISHARA AI</p>
+          <p className="lx-footer-word" aria-hidden="true">
+            ISHARA<span>.ai</span>
+          </p>
+          <div className="lx-footer-bottom">
+            <p>© 2026 ISHARA AI</p>
+            <p lang="ur" dir="rtl" className="lx-footer-urdu">
+              اشارہ
+            </p>
+          </div>
         </div>
       </footer>
 
@@ -508,3 +545,5 @@ export default function Landing() {
     </div>
   );
 }
+
+const START_HAND_SEQUENCE = ["point", "two", "open"];

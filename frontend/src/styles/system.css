@@ -189,7 +189,7 @@
     border-radius: 0.875rem;
   }
 
-  /* Primary — ocean blue, white text (contrast 4.6:1 on #2F5D46 gradient end #264F3B ≥ 5.9:1) */
+  /* Primary — ginkgo green, white text (7.6:1 on #2F5D46, 8.9:1 on #264F3B) */
   .ds-btn--primary,
   .ds-btn--gold {
     background: linear-gradient(135deg, #2f5d46 0%, #264f3b 100%);

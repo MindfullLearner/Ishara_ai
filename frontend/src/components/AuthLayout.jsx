@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowLeft, Hand, MessagesSquare, PersonStanding, ScanFace } from "lucide-react";
+import { ArrowLeft, Hand, Languages, PersonStanding, ScanFace } from "lucide-react";
 import HandTrace from "./ds/HandTrace";
 import Logo from "./ds/Logo";
 import { ISHARA_CINEMATIC_EASE, usePrefersReducedMotion } from "./ds/MotionPrimitives";
@@ -11,8 +11,8 @@ import { brandGlowPreset } from "./fx/fluidPresets";
 const FLOW = [
   { icon: Hand, title: "Sign in PSL", text: "Live camera or video upload" },
   { icon: ScanFace, title: "Recognition", text: "Landmarks + PSL model" },
-  { icon: MessagesSquare, title: "Answer", text: "Knowledge base + AI reply" },
-  { icon: PersonStanding, title: "PSL Avatar", text: "Signs the reply back", soon: true },
+  { icon: Languages, title: "Translate", text: "English + Urdu text" },
+  { icon: PersonStanding, title: "PSL Avatar", text: "Signs replies back", soon: true },
 ];
 
 export default function AuthLayout({
@@ -74,8 +74,8 @@ export default function AuthLayout({
             Communication <span>without barriers.</span>
           </p>
           <p className="ish-auth-brand-lead">
-            Sign naturally. ISHARA AI recognises your PSL, understands what you
-            mean and replies clearly.
+            Sign naturally. ISHARA AI recognises your Pakistan Sign Language and
+            turns it into English and Urdu text.
           </p>
 
           <ol className="ish-auth-flow" aria-label="How ISHARA AI works">
