@@ -158,10 +158,8 @@ export default function Signup() {
     <AuthLayout pageClassName="ish-signup-page">
       <div className="ds-auth-form-inner ish-signup-card">
         <header className="ds-auth-heading">
-          <h1 className="ds-h2">Create your account</h1>
-          <p className="ds-body">
-            Join Ishara AI and make communication more accessible
-          </p>
+          <h1 className="ds-h2">Create your account.</h1>
+          <p className="ds-body">Start your ISHARA AI journey.</p>
         </header>
 
         {successMessage ? (

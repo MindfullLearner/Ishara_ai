@@ -162,8 +162,8 @@ export default function Login() {
     <AuthLayout pageClassName="ish-login-page">
       <div className="ds-auth-form-inner ish-login-card">
         <header className="ds-auth-heading">
-          <h1 className="ds-h2">Welcome back!</h1>
-          <p className="ds-body">Sign in to continue your Ishara AI journey</p>
+          <h1 className="ds-h2">Welcome back.</h1>
+          <p className="ds-body">Sign in to continue your ISHARA AI journey.</p>
         </header>
 
         <form
@@ -285,12 +285,12 @@ export default function Login() {
         )}
 
         <p className="ds-auth-footer-note">
-          Don’t have an account? <Link to="/signup">Create an account</Link>
+          Don’t have an account? <Link to="/signup">Create account</Link>
         </p>
 
         {IS_DEMO_MODE && (
           <p className="ds-auth-demo-inline">
-            <span>Demo preview:</span>
+            <span>Demo preview</span>
             <button
               type="button"
               className="ds-auth-demo-link"

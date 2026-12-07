@@ -1,0 +1,419 @@
+/* =========================================================
+   ISHARA AI — Sign in / Create account (final)
+   The form sits directly on the warm ivory canvas of the landing page;
+   the brand column is a framed green stage, like the landing hero card,
+   holding the approved two-person illustration and one short message.
+   Loaded after refine.css.
+   ========================================================= */
+
+@layer pages {
+  /* ---------- Canvas ---------- */
+  .ish-auth {
+    background:
+      radial-gradient(ellipse 55% 45% at 0% 0%, rgba(47, 93, 70, 0.06), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 40% 100%, rgba(232, 85, 63, 0.05), transparent 70%),
+      var(--ish-paper);
+  }
+
+  .ish-auth-main {
+    background: transparent;
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .ish-auth-back {
+    color: var(--ds-text-secondary);
+  }
+
+  .ish-auth-back:hover {
+    background: rgba(47, 93, 70, 0.08);
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ish-auth-content {
+    padding-block: clamp(2rem, 6vh, 4rem);
+  }
+
+  /* ---------- Form column: no card, just the form on the canvas ---------- */
+  .ish-auth .ds-auth-form-pane.ish-auth-panel {
+    max-inline-size: 25rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ish-auth .ds-auth-heading {
+    gap: var(--ds-space-2);
+    margin-block-end: var(--ds-space-8);
+  }
+
+  .ish-auth .ds-auth-heading .ds-h2 {
+    font-family: var(--ds-font-serif);
+    font-weight: 500;
+    font-size: clamp(2.25rem, 1.9rem + 1.2vw, 2.875rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--ds-text-primary);
+  }
+
+  .ish-auth .ds-auth-heading p {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--ds-text-secondary);
+  }
+
+  .ish-auth .ds-auth-form,
+  .ish-auth .ds-auth-form--compact {
+    gap: var(--ds-space-5);
+  }
+
+  .ish-auth .ds-field {
+    gap: var(--ds-space-2);
+  }
+
+  .ish-auth .ds-field-label {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--ds-text-primary);
+  }
+
+  /* ---------- Inputs: one height, one radius, clear states ---------- */
+  .ish-auth .ds-input {
+    min-block-size: 3rem;
+    block-size: 3rem;
+    padding-inline: 0.9375rem;
+    border: 1px solid #d6ccba;
+    border-radius: 0.75rem;
+    background: var(--ish-paper-raised);
+    color: var(--ds-text-primary);
+    font-size: var(--fs-base);
+    box-shadow: 0 1px 0 rgba(42, 31, 35, 0.03);
+    transition:
+      border-color var(--ds-dur-fast) var(--ds-ease-standard),
+      box-shadow var(--ds-dur-fast) var(--ds-ease-standard),
+      background-color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ish-auth .ds-input::placeholder {
+    color: #9b8f86;
+  }
+
+  .ish-auth .ds-input:hover:not(:disabled):not(:focus) {
+    border-color: #b9ad99;
+  }
+
+  .ish-auth .ds-input:focus,
+  .ish-auth .ds-input:focus-visible {
+    outline: none;
+    border-color: var(--ish-ginkgo);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(47, 93, 70, 0.14);
+  }
+
+  .ish-auth .ds-input[aria-invalid="true"] {
+    border-color: var(--ds-danger-fg);
+    background: #fffafa;
+  }
+
+  .ish-auth .ds-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px rgba(142, 29, 53, 0.12);
+  }
+
+  .ish-auth .ds-input:disabled {
+    background: var(--ds-bg-disabled);
+    color: var(--ds-text-muted);
+    cursor: not-allowed;
+  }
+
+  .ish-auth .ds-password-wrap .ds-input {
+    padding-inline-end: 5.25rem;
+  }
+
+  .ish-auth .ds-password-toggle {
+    color: var(--ish-ginkgo);
+    font-weight: 600;
+    border-radius: 0.5rem;
+  }
+
+  .ish-auth .ds-password-toggle:hover:not(:disabled) {
+    background: rgba(47, 93, 70, 0.08);
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ish-auth .ds-password-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(47, 93, 70, 0.3);
+  }
+
+  .ish-auth .ds-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: var(--fs-label);
+    line-height: 1.4;
+    color: var(--ds-danger-fg);
+  }
+
+  .ish-auth .ds-field-error svg {
+    flex-shrink: 0;
+    margin-block-start: 0.1rem;
+  }
+
+  /* Password requirements (Create account) */
+  .ish-auth .ds-password-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1rem;
+    margin: 0.125rem 0 0;
+    padding: 0;
+  }
+
+  .ish-auth .ds-password-rule {
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ish-auth .ds-password-rule.is-met {
+    color: var(--ds-success-fg);
+  }
+
+  /* Forgot password: tucked under the password field, right-aligned */
+  .ish-auth .ds-auth-password-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: calc(var(--ds-space-3) * -1);
+  }
+
+  .ish-auth .ds-auth-forgot-link {
+    padding: 0.25rem 0;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--ish-ginkgo);
+    text-decoration: none;
+    border-radius: 0.25rem;
+  }
+
+  .ish-auth .ds-auth-forgot-link:hover {
+    color: var(--ish-ginkgo-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ish-auth .ds-auth-forgot-link:focus-visible {
+    outline: 2px solid var(--ish-ginkgo);
+    outline-offset: 3px;
+  }
+
+  /* Primary action */
+  .ish-auth .ds-auth-form .ds-btn[type="submit"] {
+    min-block-size: 3.125rem;
+    margin-block-start: var(--ds-space-2);
+    border-radius: 0.75rem;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 12px 24px -14px rgba(31, 66, 50, 0.7);
+  }
+
+  .ish-auth .ds-auth-form .ds-btn[type="submit"]:hover:not(:disabled) {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 16px 28px -14px rgba(31, 66, 50, 0.75);
+  }
+
+  .ish-auth .ds-auth-form .ds-btn[type="submit"]:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* Switch between sign in and create account */
+  .ish-auth .ds-auth-footer-note {
+    margin-block-start: var(--ds-space-8);
+    padding-block-start: 0;
+    border: 0;
+    text-align: center;
+    font-size: var(--fs-sm);
+    color: var(--ds-text-secondary);
+  }
+
+  .ish-auth .ds-auth-footer-note a {
+    font-weight: 700;
+    color: var(--ish-ginkgo);
+    text-decoration: underline;
+    text-decoration-color: rgba(47, 93, 70, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .ish-auth .ds-auth-footer-note a:hover {
+    color: var(--ish-ginkgo-deep);
+    text-decoration-color: currentColor;
+  }
+
+  /* Demo-mode shortcuts: quiet, below everything else */
+  .ish-auth .ds-auth-demo-inline {
+    margin-block-start: var(--ds-space-5);
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ish-auth-footer {
+    color: var(--ds-text-muted);
+  }
+
+  /* ---------- Brand column (≥1024px) ---------- */
+  .ish-auth-brand {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ish-auth {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    }
+
+    .ish-auth-brand {
+      position: sticky;
+      inset-block-start: 1rem;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: clamp(1rem, 2.5vh, 1.75rem);
+      block-size: calc(100vh - 2rem);
+      block-size: calc(100dvh - 2rem);
+      margin: 1rem 1rem 1rem 0;
+      padding: clamp(1.75rem, 3vw, 3rem);
+      border-radius: var(--ds-radius-xl);
+      background-image:
+        radial-gradient(ellipse 70% 55% at 85% 0%, rgba(251, 243, 226, 0.1), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 0% 100%, rgba(232, 85, 63, 0.12), transparent 70%),
+        linear-gradient(160deg, #3b5f48 0%, #2f5d46 50%, #264f3b 100%);
+      color: #fbf3e2;
+      box-shadow:
+        0 0 0 1px rgba(31, 66, 50, 0.12),
+        0 34px 70px -36px rgba(31, 66, 50, 0.7);
+    }
+
+    /* Inner bezel, as on the landing hero card */
+    .ish-auth-brand::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0.625rem;
+      border: 1px solid rgba(251, 243, 226, 0.14);
+      border-radius: calc(var(--ds-radius-xl) - 0.5rem);
+      pointer-events: none;
+    }
+  }
+
+  /* Stage: the illustration on a quiet orbit */
+  .ish-auth-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .ish-auth-stage > :is(.ish-auth-stage-orbit, .ish-auth-stage-art) {
+    grid-area: 1 / 1;
+  }
+
+  .ish-auth-stage-orbit {
+    inline-size: min(82%, 46vh, 27rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px dashed rgba(251, 243, 226, 0.22);
+    background: radial-gradient(circle at 50% 55%, rgba(143, 196, 162, 0.14), transparent 64%);
+  }
+
+  /* The approved artwork keeps its own square proportions */
+  .ish-auth-stage-art {
+    position: relative;
+    inline-size: min(72%, 40vh, 23rem);
+    block-size: auto;
+    aspect-ratio: 1;
+    filter: drop-shadow(0 8px 18px rgba(15, 35, 25, 0.25));
+  }
+
+  .ish-auth-stage-caption {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: rgba(251, 243, 226, 0.72);
+  }
+
+  .ish-auth-stage-caption span[lang="ur"] {
+    font-family: var(--ds-font-urdu);
+    color: #f5b5a8;
+  }
+
+  .ish-auth-stage-caption em {
+    font-family: var(--ds-font-serif);
+  }
+
+  /* Message */
+  .ish-auth-message {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-space-3);
+    max-inline-size: 30rem;
+  }
+
+  .ish-auth-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3125rem 0.75rem;
+    border-radius: var(--ds-radius-full);
+    border: 1px solid rgba(251, 243, 226, 0.22);
+    background: rgba(251, 243, 226, 0.08);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgba(251, 243, 226, 0.92);
+  }
+
+  .ish-auth-eyebrow-dot {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: var(--ish-coral);
+    box-shadow: 0 0 0 3px rgba(232, 85, 63, 0.22);
+  }
+
+  .ish-auth-message-title {
+    margin: 0;
+    font-family: var(--ds-font-serif);
+    font-weight: 500;
+    font-size: clamp(2.125rem, 1.4rem + 1.6vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: #fbf3e2;
+    text-wrap: balance;
+  }
+
+  .ish-auth-message-title em {
+    display: block;
+    font-style: italic;
+    color: #c9e3d1;
+  }
+
+  .ish-auth-message-text {
+    margin: 0;
+    max-inline-size: 36ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: rgba(251, 243, 226, 0.82);
+  }
+
+  /* Short laptop screens: keep everything inside the frame */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .ish-auth-message-text {
+      font-size: 1rem;
+    }
+  }
+}
