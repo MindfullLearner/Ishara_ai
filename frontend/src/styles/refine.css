@@ -1,0 +1,485 @@
+/* =========================================================
+   ISHARA AI — Premium refinement layer
+   Brings the signed-in workspace, the auth screens, the admin console
+   and the 404 page onto the brand identity of the new logo:
+     ivory paper · deep forest green · restrained vermilion
+     Source Serif 4 headings (matching the wordmark) · DM Sans UI
+   The landing page keeps its own expressive look and is not scoped here.
+   Loaded last, so it refines the existing rules without replacing them.
+   ========================================================= */
+
+@layer pages {
+  /* ---------------------------------------------------------
+     1. Scoped tokens
+     --------------------------------------------------------- */
+  .ds-user-shell,
+  .ish-auth,
+  .ds-admin-layout,
+  .ds-notfound-page,
+  .ds-popover-menu,
+  .ds-drawer,
+  .ds-bottom-sheet,
+  .ds-modal {
+    /* Headings: the wordmark's serif, sentence case */
+    --ds-font-display: var(--ds-font-serif);
+    --ds-display-tracking: -0.018em;
+
+    /* Calm green stages: no golden glow */
+    --ds-hero-mesh:
+      radial-gradient(ellipse 55% 60% at 92% 0%, rgba(251, 243, 226, 0.12), transparent 62%),
+      radial-gradient(ellipse 45% 50% at 0% 100%, rgba(232, 85, 63, 0.1), transparent 66%);
+    --ish-stage-gradient:
+      radial-gradient(70% 60% at 85% 0%, rgba(251, 243, 226, 0.09), transparent 65%),
+      linear-gradient(160deg, #3b5f48 0%, #2f5d46 52%, #264f3b 100%);
+    --ish-brand-gradient-hero:
+      radial-gradient(70% 60% at 85% 0%, rgba(251, 243, 226, 0.09), transparent 65%),
+      linear-gradient(160deg, #3b5f48 0%, #2f5d46 52%, #264f3b 100%);
+
+    /* Focus on dark surfaces: ivory, not yellow */
+    --ds-focus-ring-dark: #fbf3e2;
+    --focus-ring-on-dark: 0 0 0 3px rgba(251, 243, 226, 0.85);
+    --ds-shadow-glow-signal: 0 0 0 4px rgba(251, 243, 226, 0.28);
+
+    /* One card language for user and admin */
+    --radius-card: 1.25rem;
+    --ish-card-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 14px 36px -26px rgba(42, 31, 35, 0.3);
+    --ish-card-shadow-hover: 0 2px 4px rgba(42, 31, 35, 0.05), 0 22px 44px -26px rgba(31, 66, 50, 0.38);
+  }
+
+  /* ---------------------------------------------------------
+     2. Typography
+     --------------------------------------------------------- */
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout, .ds-notfound-page) :is(.ds-h1, .ds-display-l, .ds-display-xl) {
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    font-optical-sizing: auto;
+  }
+
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout) .ds-h1--upper {
+    text-transform: none;
+  }
+
+  :is(.ds-user-shell, .ish-auth) .ds-auth-heading .ds-h2,
+  .ish-auth .ds-h2 {
+    font-family: var(--ds-font-serif);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .ds-user-shell .ish-page-head .ds-h1 {
+    font-size: clamp(2rem, 1.55rem + 1.6vw, 2.75rem);
+    line-height: 1.1;
+  }
+
+  .ds-user-shell .ish-page-lead {
+    color: var(--ds-text-muted);
+  }
+
+  .ds-admin-layout .ds-page-header-title {
+    font-weight: 500;
+  }
+
+  .ds-admin-layout .ds-page-header-eyebrow,
+  .ds-user-shell .ds-eyebrow {
+    color: var(--ish-vermilion-ink);
+    letter-spacing: 0.12em;
+  }
+
+  /* Numbers in stat tiles: serif lining figures */
+  .ds-user-shell .ish-stat dd,
+  .ds-admin-layout .ish-video-stat strong {
+    font-weight: 500;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* ---------------------------------------------------------
+     3. Buttons
+     The former yellow CTA on green becomes an ivory button with
+     green ink; the "accent" variant becomes the vermilion call.
+     --------------------------------------------------------- */
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout, .ds-notfound-page) .ds-btn--yellow {
+    background: #fbf3e2;
+    border-color: rgba(251, 243, 226, 0.9);
+    color: var(--ish-ginkgo-deep);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 10px 24px -12px rgba(15, 35, 25, 0.6);
+  }
+
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout, .ds-notfound-page) .ds-btn--yellow:hover:not(:disabled) {
+    background: #ffffff;
+    color: var(--ish-ginkgo-deep);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 14px 30px -12px rgba(15, 35, 25, 0.65);
+  }
+
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout) .ds-btn--accent {
+    background: var(--ish-coral);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgba(176, 42, 30, 0.55);
+  }
+
+  :is(.ds-user-shell, .ish-auth, .ds-admin-layout) .ds-btn--accent:hover:not(:disabled) {
+    background: var(--ish-vermilion-strong);
+    color: #ffffff;
+  }
+
+  /* ---------------------------------------------------------
+     4. Badges, avatar initials, demo pill
+     --------------------------------------------------------- */
+  :is(.ds-user-shell, .ds-admin-layout, .ish-auth) :is(.ds-badge--brand, .ds-badge--gold) {
+    background-color: var(--ish-ginkgo-tint);
+    border-color: #c4d8ca;
+    color: var(--ish-ginkgo-deep);
+  }
+
+  :is(.ds-user-shell, .ds-admin-layout, .ish-auth) .ds-on-dark :is(.ds-badge--brand, .ds-badge--gold) {
+    background-color: rgba(251, 243, 226, 0.16);
+    border-color: rgba(251, 243, 226, 0.4);
+    color: #fbf3e2;
+  }
+
+  .ds-avatar {
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo-deep);
+    border: 1px solid #c4d8ca;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .ish-demo-pill {
+    background: var(--ish-vermilion-soft);
+    border-color: #f3c9c1;
+    color: var(--ish-vermilion-ink);
+  }
+
+  .ish-demo-pill-dot {
+    background: var(--ish-coral);
+  }
+
+  .ds-demo-notice {
+    border-color: var(--ds-border-subtle);
+    background: var(--ds-bg-surface);
+    border-radius: var(--radius-card);
+  }
+
+  /* ---------------------------------------------------------
+     5. Cards and panels
+     --------------------------------------------------------- */
+  .ds-user-shell :is(.ish-panel, .ds-card),
+  .ds-admin-layout :is(.ds-card, .ds-table-card, .ds-settings-panel) {
+    border-radius: var(--radius-card);
+    border-color: var(--ds-border-subtle);
+    box-shadow: var(--ish-card-shadow);
+  }
+
+  .ds-user-shell .ish-panel-head .ds-h3,
+  .ds-user-shell .ish-panel-head .ds-h4 {
+    font-family: var(--ds-font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+
+  /* ---------------------------------------------------------
+     6. Dashboard
+     --------------------------------------------------------- */
+  .ds-user-shell .ish-start-hero {
+    border-radius: 1.5rem;
+    box-shadow: 0 30px 60px -34px rgba(31, 66, 50, 0.75);
+  }
+
+  .ds-user-shell .ish-start-hero-title {
+    font-weight: 500;
+    font-size: clamp(2rem, 1.55rem + 1.3vw, 2.625rem);
+  }
+
+  .ds-user-shell .ish-start-hero-icon {
+    background: rgba(251, 243, 226, 0.12);
+    border-color: rgba(251, 243, 226, 0.28);
+    color: #fbf3e2;
+  }
+
+  .ds-user-shell .ish-start-hero-text {
+    color: rgba(251, 243, 226, 0.86);
+  }
+
+  /* Quick tip: a calm green note, not a yellow sticky */
+  .ish-tip {
+    background: var(--ish-ginkgo-tint);
+    border: 1px solid #cfdfd4;
+  }
+
+  .ish-tip-icon {
+    background: var(--ish-ginkgo);
+    color: #fbf3e2;
+  }
+
+  .ish-tip-title,
+  .ish-tip-next {
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ish-tip-next:hover {
+    background: rgba(47, 93, 70, 0.1);
+  }
+
+  /* ---------------------------------------------------------
+     7. Signing workspace and avatar output
+     --------------------------------------------------------- */
+  .ds-user-shell .ish-stage {
+    border-radius: 1.5rem;
+    box-shadow:
+      0 0 0 1px rgba(31, 66, 50, 0.08),
+      0 34px 70px -40px rgba(31, 66, 50, 0.8);
+  }
+
+  .ish-avatar-panel {
+    border: 1px solid var(--ds-border-subtle);
+    box-shadow: var(--ish-card-shadow);
+  }
+
+  .ish-avatar-title {
+    font-family: var(--ds-font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+
+  .ish-avatar-badge {
+    background: var(--ish-vermilion-soft);
+    color: var(--ish-vermilion-ink);
+    border: 1px solid #f3c9c1;
+    font-weight: 700;
+  }
+
+  .ish-avatar-stage {
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 42%, rgba(47, 93, 70, 0.1), transparent 70%),
+      linear-gradient(180deg, #fffaf0 0%, #f3ead8 100%);
+    border: 1px solid var(--ds-border-divider);
+  }
+
+  .ish-avatar-placeholder {
+    color: rgba(47, 93, 70, 0.42);
+  }
+
+  /* ---------------------------------------------------------
+     8. Authentication
+     --------------------------------------------------------- */
+  .ish-auth-main {
+    background:
+      radial-gradient(ellipse 60% 40% at 0% 0%, rgba(47, 93, 70, 0.06), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(232, 85, 63, 0.05), transparent 70%),
+      var(--ish-paper);
+  }
+
+  .ish-auth .ds-auth-form-pane.ish-auth-panel {
+    background: var(--ish-paper-raised);
+    border-color: var(--ds-border-divider);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 2px rgba(42, 31, 35, 0.04),
+      0 28px 60px -34px rgba(42, 31, 35, 0.35);
+  }
+
+  .ish-auth-brand-title {
+    font-family: var(--ds-font-serif);
+    font-weight: 500;
+    text-transform: none;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-size: clamp(2.5rem, 1.8rem + 2vw, 3.75rem);
+    color: #fbf3e2;
+  }
+
+  .ish-auth-brand-title span {
+    display: block;
+    font-style: italic;
+    color: rgba(251, 243, 226, 0.78);
+  }
+
+  .ish-auth-brand-lead {
+    color: rgba(251, 243, 226, 0.84);
+  }
+
+  .ish-auth-flow {
+    background: rgba(251, 243, 226, 0.06);
+    border-color: rgba(251, 243, 226, 0.16);
+    backdrop-filter: none;
+  }
+
+  .ish-auth-flow-icon {
+    background: rgba(251, 243, 226, 0.12);
+    color: #fbf3e2;
+  }
+
+  .ish-auth-flow li.is-upcoming .ish-auth-flow-icon {
+    border-color: rgba(251, 243, 226, 0.55);
+    color: #fbf3e2;
+  }
+
+  .ish-auth-flow-copy em {
+    background: rgba(239, 106, 85, 0.18);
+    color: #ffd9d1;
+    border: 1px solid rgba(239, 106, 85, 0.45);
+    font-weight: 700;
+  }
+
+  /* ---------------------------------------------------------
+     9. Admin console
+     --------------------------------------------------------- */
+  .ds-admin-layout .ds-admin-content {
+    --ds-bg-selected: var(--ish-ginkgo-tint);
+  }
+
+  .ds-admin-layout table thead th {
+    letter-spacing: 0.06em;
+  }
+  /* ---------------------------------------------------------
+     10. Navigation
+     --------------------------------------------------------- */
+  @media (min-width: 768px) {
+    .ds-user-shell .ds-user-nav-link[aria-current="page"] {
+      background-color: var(--ish-ginkgo-tint);
+      color: var(--ish-ginkgo-deep);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     11. Brand illustration in hero surfaces
+     --------------------------------------------------------- */
+  .ish-start-hero-art {
+    position: absolute;
+    z-index: 0;
+    inset-inline-end: clamp(0.5rem, 2vw, 1.75rem);
+    inset-block-end: -0.5rem;
+    block-size: 88%;
+    inline-size: auto;
+    max-inline-size: 46%;
+    opacity: 0.95;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .ish-start-hero-body {
+      max-inline-size: 50%;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .ish-start-hero-art {
+      display: none;
+    }
+  }
+
+  .ish-auth-brand-art {
+    display: block;
+    inline-size: clamp(7.5rem, 10vw, 9.5rem);
+    block-size: auto;
+    margin-block-end: var(--ds-space-2);
+  }
+
+  .ish-auth-brand-trace {
+    opacity: 0.06;
+  }
+
+  /* Upload shortcut: a calm card that reads as a second way in */
+  .ds-user-shell .ds-btn.ish-start-alt-btn {
+    background: var(--ish-paper-raised);
+    box-shadow: var(--ish-card-shadow);
+  }
+
+  .ds-user-shell .ds-btn.ish-start-alt-btn:hover:not(:disabled) {
+    border-color: #c4d8ca;
+    box-shadow: var(--ish-card-shadow-hover);
+  }
+
+  .ds-user-shell .ish-start-alt-icon {
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-start-alt-copy strong {
+    font-family: var(--ds-font-serif);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
+  }
+  /* ---------------------------------------------------------
+     12. Section headings, workspace cards
+     --------------------------------------------------------- */
+  :is(.ds-user-shell, .ds-admin-content, .ds-notfound-page) :is(.ds-h2, .ds-h3, .ds-h4, .ish-stage-title, .ish-result-title, .ish-dropzone-title, .ish-section-title-sm) {
+    font-family: var(--ds-font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+
+  .ds-user-shell :is(.ish-checklist, .ish-result, .ish-file-card) {
+    border-color: var(--ds-border-subtle);
+    box-shadow: var(--ish-card-shadow);
+  }
+
+  .ds-user-shell .ish-checklist {
+    background: var(--ish-paper-raised);
+  }
+
+  .ds-user-shell .ish-dropzone {
+    border-color: #cdd9cf;
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 0%, rgba(47, 93, 70, 0.05), transparent 70%),
+      var(--ish-paper-raised);
+  }
+
+  .ds-user-shell .ish-dropzone:hover {
+    border-color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-dropzone.is-dragging {
+    border-color: var(--ish-ginkgo);
+    background: var(--ish-ginkgo-tint);
+  }
+
+  .ds-user-shell .ish-dropzone.is-error {
+    border-color: var(--ds-danger-border);
+  }
+
+  .ds-user-shell .ish-dropzone-icon {
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  /* History list rows */
+  .ds-user-shell .ish-history-item {
+    transition: background-color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ish-history-item:hover {
+    background-color: rgba(47, 93, 70, 0.035);
+  }
+  /* ---------------------------------------------------------
+     13. Profile: two columns on wide screens, no empty half-page
+     --------------------------------------------------------- */
+  @media (min-width: 1180px) {
+    .ds-user-shell .ish-profile {
+      max-inline-size: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .ds-user-shell .ish-profile > :not(.ish-panel) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .ds-user-shell .ish-identity {
+    background:
+      radial-gradient(ellipse 50% 140% at 100% 0%, rgba(47, 93, 70, 0.08), transparent 70%),
+      var(--ish-paper-raised);
+    box-shadow: var(--ish-card-shadow);
+  }
+
+  .ds-user-shell .ish-identity-name {
+    font-family: var(--ds-font-serif);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+}
+

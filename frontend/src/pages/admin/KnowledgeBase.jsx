@@ -30,6 +30,7 @@ import PageHeader from "../../components/ds/PageHeader";
 import Pagination from "../../components/ds/Pagination";
 import Skeleton from "../../components/ds/Skeleton";
 import StatusBadge from "../../components/ds/StatusBadge";
+import useConfirmDialog from "../../components/ds/useConfirmDialog";
 
 const CATEGORIES = [
   "All categories",
@@ -62,6 +63,7 @@ function displayStatus(status) {
 }
 
 export default function KnowledgeBase() {
+  const [confirm, confirmDialog] = useConfirmDialog();
   const navigate = useNavigate();
   const location = useLocation();
   const noticeFromState = location.state?.message || "";
@@ -198,9 +200,11 @@ export default function KnowledgeBase() {
 
   // Delete article through the backend.
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this article?"
-    );
+    const confirmed = await confirm({
+      title: "Delete this article?",
+      description: "The article is removed from the knowledge base. This can’t be undone.",
+      confirmLabel: "Delete article",
+    });
 
     if (!confirmed) return;
 
@@ -687,6 +691,7 @@ export default function KnowledgeBase() {
           </div>
         )}
       </BottomSheet>
+      {confirmDialog}
     </StaggerContainer>
   );
 }

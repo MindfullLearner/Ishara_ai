@@ -47,6 +47,8 @@ import Spinner from "./components/ds/Spinner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./App.css";
 
+const SPLASH_SEEN_KEY = "ishara_splash_seen";
+
 function ProtectedRoute({ children, requiredRole }) {
   // Reuse the session check the splash screen already made on start-up.
   const [bootSession] = useState(peekBootSession);
@@ -161,8 +163,23 @@ function AdminRoute({ children }) {
 }
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const handleSplashDone = useCallback(() => setShowSplash(false), []);
+  // The opening splash plays once per browser session; later reloads and
+  // deep links go straight to the page.
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const handleSplashDone = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+    } catch {
+      /* storage unavailable: the splash simply plays again next load */
+    }
+    setShowSplash(false);
+  }, []);
   const [adminReducedMotion, setAdminReducedMotion] = useState(() =>
     typeof document !== "undefined"
       ? document.body.classList.contains("ds-pref-reduce-motion")

@@ -20,6 +20,8 @@ import Button from "../components/ds/Button";
 import Skeleton from "../components/ds/Skeleton";
 import UserShell from "../components/ds/UserShell";
 import FluidCanvas from "../components/fx/FluidCanvas";
+import criteria from "../quality/criteria";
+import IsharaConversation from "../components/brand/IsharaConversation";
 import { brandGlowPreset } from "../components/fx/fluidPresets";
 import {
   AnimatedCounter,
@@ -129,6 +131,13 @@ export default function Dashboard({ user }) {
                   eventTargetRef={heroRef}
                 />
               )}
+              <IsharaConversation
+                tone="dark"
+                size={260}
+                stroke={1.4}
+                animate={!reduced}
+                className="ish-start-hero-art"
+              />
               <div className="ish-start-hero-body">
                 <span className="ish-start-hero-icon" aria-hidden="true">
                   <Video size={26} strokeWidth={1.8} />
@@ -152,7 +161,7 @@ export default function Dashboard({ user }) {
               </span>
               <span className="ish-start-alt-copy">
                 <strong>Upload a video</strong>
-                <small>MP4, WebM or AVI · up to 250 MB</small>
+                <small>MP4, WebM or MOV · up to {criteria.upload.maxSizeMB} MB</small>
               </span>
               <ChevronRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
             </Button>

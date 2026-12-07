@@ -28,6 +28,7 @@ import {
 import PageHeader from "../../components/ds/PageHeader";
 import Skeleton from "../../components/ds/Skeleton";
 import StatusBadge from "../../components/ds/StatusBadge";
+import useConfirmDialog from "../../components/ds/useConfirmDialog";
 
 const DEFAULT_PREFERENCES = {
   largerText: false,
@@ -51,6 +52,7 @@ function loadPreferences() {
 }
 
 function ProfileSettings() {
+  const [confirm, confirmDialog] = useConfirmDialog();
   const navigate = useNavigate();
   const currentUser = useOutletContext();
   const [account, setAccount] = useState(null);
@@ -243,9 +245,13 @@ function ProfileSettings() {
 
   async function handleCancelPendingEmail() {
     if (
-      !window.confirm(
-        "Cancel the pending email change? Your current email will remain active."
-      )
+      !(await confirm({
+        title: "Cancel the pending email change?",
+        description: "Your current email will remain active.",
+        confirmLabel: "Cancel change",
+        cancelLabel: "Keep it",
+        tone: "primary",
+      }))
     ) {
       return;
     }
@@ -672,6 +678,7 @@ function ProfileSettings() {
           </StaggerItem>
         </div>
       </form>
+      {confirmDialog}
     </StaggerContainer>
   );
 }

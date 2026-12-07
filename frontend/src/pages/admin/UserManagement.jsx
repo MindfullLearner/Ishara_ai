@@ -19,6 +19,7 @@ import PageHeader from "../../components/ds/PageHeader";
 import Pagination from "../../components/ds/Pagination";
 import Skeleton from "../../components/ds/Skeleton";
 import StatusBadge from "../../components/ds/StatusBadge";
+import useConfirmDialog from "../../components/ds/useConfirmDialog";
 
 const USERS_PER_PAGE = 8;
 
@@ -36,6 +37,7 @@ function formatDate(dateString) {
 }
 
 export default function UserManagement() {
+  const [confirm, confirmDialog] = useConfirmDialog();
   const navigate = useNavigate();
   const location = useLocation();
   const noticeFromState = location.state?.message || "";
@@ -136,9 +138,11 @@ export default function UserManagement() {
   }
 
   async function handleDelete(user) {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${user.name}? This action cannot be undone.`
-    );
+    const confirmed = await confirm({
+      title: `Delete ${user.name}?`,
+      description: "Their account and access are removed. This action cannot be undone.",
+      confirmLabel: "Delete user",
+    });
 
     if (!confirmed) return;
 
@@ -577,6 +581,7 @@ export default function UserManagement() {
           </div>
         </div>
       </BottomSheet>
+      {confirmDialog}
     </StaggerContainer>
   );
 }

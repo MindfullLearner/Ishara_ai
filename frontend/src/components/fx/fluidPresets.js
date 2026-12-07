@@ -2,13 +2,13 @@
 const isCoarsePointer = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches ?? false);
 
-// Soft amber / cream / coral washes over the sage stage (auth panel, dashboard).
+// Soft sage / cream / coral washes over the green stage (auth panel, dashboard).
 export function brandGlowPreset() {
   const coarse = isCoarsePointer();
   return {
     mode: "light",
     palette: [
-      [0.949, 0.71, 0.227], // amber #F2B53A
+      [0.561, 0.769, 0.635], // sprout #8FC4A2
       [0.984, 0.953, 0.886], // cream #FBF3E2
       [0.91, 0.333, 0.247], // coral #E8553F
     ],
@@ -41,7 +41,7 @@ export function splashFluidPreset() {
     palette: [
       [0.184, 0.365, 0.275], // ginkgo #2F5D46
       [0.561, 0.769, 0.635], // sprout #8FC4A2
-      [0.965, 0.863, 0.541], // popcorn #F6DC8A
+      [0.984, 0.953, 0.886], // cream #FBF3E2
       [0.184, 0.365, 0.275], // ginkgo #2F5D46
       [0.561, 0.769, 0.635], // sprout #8FC4A2
       [1.0, 0.94, 0.72, 0.45], // pale butter, low strength (1 in 6)

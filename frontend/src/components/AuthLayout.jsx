@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowLeft, Hand, Languages, PersonStanding, ScanFace } from "lucide-react";
 import HandTrace from "./ds/HandTrace";
+import IsharaConversation from "./brand/IsharaConversation";
 import Logo from "./ds/Logo";
 import { ISHARA_CINEMATIC_EASE, usePrefersReducedMotion } from "./ds/MotionPrimitives";
 import FluidCanvas from "./fx/FluidCanvas";
@@ -66,6 +67,13 @@ export default function AuthLayout({
         </div>
 
         <div className="ish-auth-brand-inner">
+          <IsharaConversation
+            tone="dark"
+            size={200}
+            stroke={1.3}
+            animate={!reduced}
+            className="ish-auth-brand-art"
+          />
           <span className="ish-pill ish-pill--on-dark">
             <span className="ish-pill-dot" aria-hidden="true" />
             Pakistan Sign Language · AI

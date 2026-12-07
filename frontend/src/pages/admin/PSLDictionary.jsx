@@ -21,6 +21,7 @@ import PageHeader from "../../components/ds/PageHeader";
 import Pagination from "../../components/ds/Pagination";
 import Skeleton from "../../components/ds/Skeleton";
 import StatusBadge from "../../components/ds/StatusBadge";
+import useConfirmDialog from "../../components/ds/useConfirmDialog";
 
 const CATEGORY_FILTERS = ["All", "Greetings", "Food", "Travel"];
 const STATUS_FILTERS = ["Draft", "Reviewed"];
@@ -36,6 +37,7 @@ function formatDate(dateValue) {
 }
 
 export default function PSLDictionary() {
+  const [confirm, confirmDialog] = useConfirmDialog();
   const navigate = useNavigate();
 
   const [signs, setSigns] = useState([]);
@@ -145,9 +147,11 @@ export default function PSLDictionary() {
   };
 
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this sign entry?"
-    );
+    const confirmed = await confirm({
+      title: "Delete this sign entry?",
+      description: "The sign is removed from the PSL dictionary. This can’t be undone.",
+      confirmLabel: "Delete sign",
+    });
 
     if (!confirmed) return;
 
@@ -263,7 +267,7 @@ export default function PSLDictionary() {
 
       <StaggerItem>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-3)" }}>
-        <div className="ds-search-wrap" style={{ maxInlineSize: "28rem" }}>
+        <div className="ds-search-wrap" style={{ maxInlineSize: "28rem", flex: "0 0 auto" }}>
           <Search
             size={18}
             strokeWidth={1.75}
@@ -499,6 +503,7 @@ export default function PSLDictionary() {
           </span>
         </p>
       </StaggerItem>
+      {confirmDialog}
     </StaggerContainer>
   );
 }

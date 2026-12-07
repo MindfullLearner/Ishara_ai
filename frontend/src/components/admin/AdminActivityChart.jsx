@@ -6,7 +6,7 @@ import { ISHARA_EASE, usePrefersReducedMotion } from "../ds/MotionPrimitives";
 const SERIES_CONFIG = [
   { key: "camera", label: "Camera captures", color: "#2f5d46" },
   { key: "upload", label: "Video uploads", color: "#8fc4a2" },
-  { key: "reviewed", label: "Reviewed signs", color: "#e9c14a" },
+  { key: "reviewed", label: "Reviewed signs", color: "#e8553f" },
 ];
 
 export default function AdminActivityChart({ data = [] }) {
