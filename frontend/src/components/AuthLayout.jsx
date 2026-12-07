@@ -59,22 +59,11 @@ export default function AuthLayout({
             title="Two people in conversation in sign language"
             className="ish-auth-stage-art"
           />
-          <figcaption className="ish-auth-stage-caption">
-            <span lang="ur">اشارہ</span> <em>ishārā</em> — Urdu for “sign” or “gesture”
-          </figcaption>
         </figure>
 
         <div className="ish-auth-message">
-          <span className="ish-auth-eyebrow">
-            <span className="ish-auth-eyebrow-dot" aria-hidden="true" />
-            Pakistan Sign Language
-          </span>
           <p className="ish-auth-message-title">
-            Ask in sign. <em>Learn in sign.</em>
-          </p>
-          <p className="ish-auth-message-text">
-            Sign your question to the camera, and ISHARA guides you through the
-            answer with a signing avatar, in the language you think in.
+            Learn it your way. <em>Understand through sign.</em>
           </p>
         </div>
       </aside>
