@@ -170,78 +170,39 @@
     block-size: 100%;
   }
 
-  /* hand */
-  .lx-story-skin,
-  .lx-story-skin-fill {
-    fill: url(#lx-skin);
-    stroke: url(#lx-skin);
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  /* footage: the video and the tracking canvas share one zoomed layer */
+  /* Sized up and offset (not CSS-scaled) so the tracking labels keep their real size:
+     160% wide crops to the person's head and upper body, centred. */
+  .lx-story-lens {
+    position: absolute;
+    inset-block-start: -11%;
+    inset-inline-start: -30%;
+    inline-size: 160%;
+    aspect-ratio: 16 / 9;
+    background: #e9e7e3;
   }
 
-  .lx-story-skin-fill {
-    stroke: none;
+  .lx-story-video,
+  .lx-story-overlay {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
   }
 
-  .lx-story-skin-edge {
-    fill: #93593a;
-    stroke: #93593a;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .lx-story-video {
+    object-fit: cover;
+    object-position: center;
   }
 
-  .lx-story-palm-light {
-    fill: url(#lx-palm-light);
-  }
-
-  .lx-story-crease {
-    fill: none;
-    stroke: rgba(112, 60, 34, 0.32);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-
-  /* landmarks: drawn in on the tracking stage only */
-  .lx-story-bone {
-    stroke: var(--lx-amber-bright);
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 0.45s var(--lx-story-ease) calc(var(--i) * 22ms);
-  }
-
-  .lx-story-joint {
-    fill: var(--lx-on-sage);
-    stroke: var(--lx-sage-ink);
-    stroke-width: 2;
-    opacity: 0;
-    transform: scale(0.3);
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      opacity 0.3s ease calc(var(--i) * 18ms + 120ms),
-      transform 0.45s var(--lx-story-ease) calc(var(--i) * 18ms + 120ms);
-  }
-
-  .lx-story-joint.is-tip {
-    fill: var(--lx-coral);
-    stroke: var(--lx-on-sage);
-  }
-
-  .lx-story-device.is-step-1 .lx-story-bone {
-    stroke-dashoffset: 0;
-  }
-
-  .lx-story-device.is-step-1 .lx-story-joint {
-    opacity: 1;
-    transform: none;
+  .lx-story-overlay {
+    pointer-events: none;
   }
 
   /* framing guides */
   .lx-story-guide path {
     fill: none;
-    stroke: rgba(251, 243, 226, 0.85);
+    stroke: rgba(44, 69, 50, 0.55);
     stroke-width: 3;
     stroke-dasharray: 6 6;
     stroke-linecap: round;
@@ -281,13 +242,29 @@
     color: var(--lx-on-sage);
   }
 
-  .lx-story-chip.is-ok {
+  .lx-story-chip.is-track {
+    background: rgba(44, 69, 50, 0.78);
+    border: 1px solid rgba(251, 243, 226, 0.25);
+    color: var(--lx-on-sage);
+    transition: opacity 0.35s ease, transform 0.45s var(--lx-story-ease), background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .lx-story-chip.is-track.is-ok {
+    border-color: transparent;
     background: var(--lx-amber-bright);
     color: var(--lx-sage-ink);
   }
 
+  .lx-story-wait-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--lx-amber-bright);
+    animation: lx-story-blink 1.2s ease-in-out infinite;
+  }
+
   .lx-story-device.is-step-0 .lx-story-chip.is-rec,
-  .lx-story-device.is-step-1 .lx-story-chip.is-ok {
+  .lx-story-device.is-step-1 .lx-story-chip.is-track {
     opacity: 1;
     transform: none;
   }
