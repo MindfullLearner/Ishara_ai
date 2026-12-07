@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import IsharaMark from "../brand/IsharaMark";
+import IsharaConversation from "../brand/IsharaConversation";
+import IsharaWordmark from "../brand/IsharaWordmark";
 
 export default function Logo({
   to,
@@ -11,12 +12,10 @@ export default function Logo({
 
   const inner = (
     <>
-      <span className="ds-logo-badge ds-logo-badge--mark" aria-hidden="true">
-        <IsharaMark size={30} tone={isLight ? "brand" : "inverse"} />
+      <span className="ds-logo-badge ds-logo-badge--convo" aria-hidden="true">
+        <IsharaConversation tone={isLight ? "light" : "dark"} size={44} stroke={1.15} />
       </span>
-      <span className="ds-logo-wordmark">
-        ishara<span className="ds-logo-dotai">.ai</span>
-      </span>
+      <IsharaWordmark className="ds-logo-wordmark" />
     </>
   );
 

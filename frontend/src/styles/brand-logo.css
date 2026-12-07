@@ -1,0 +1,150 @@
+/* =========================================================
+   ISHARA AI — brand identity: "Fine line" conversation
+   illustration, serif wordmark and the opening animation.
+   ========================================================= */
+@layer pages {
+  /* ---------- Wordmark ---------- */
+  .ish-wordmark,
+  .ds-logo .ish-wordmark.ds-logo-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    line-height: 1;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .ish-wordmark-type {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2em;
+  }
+
+  .ish-wordmark-name {
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-transform: none;
+  }
+
+  .ish-wordmark-i {
+    position: relative;
+    display: inline-block;
+  }
+
+  .ish-wordmark-i::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 0.16em;
+    inline-size: 0.15em;
+    block-size: 0.15em;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: #e8553f;
+  }
+
+  .ish-wordmark-ai {
+    font-family: "DM Sans", system-ui, sans-serif;
+    font-size: 0.36em;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #2f5d46;
+  }
+
+  /* ---------- Lockup inside the shared Logo component ---------- */
+  .ds-logo .ds-logo-badge.ds-logo-badge--convo,
+  .ds-logo:not(.ds-logo--on-light) .ds-logo-badge.ds-logo-badge--convo,
+  .ds-logo--on-light .ds-logo-badge.ds-logo-badge--convo {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .ds-logo:hover .ds-logo-badge.ds-logo-badge--convo {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .ds-logo-badge--convo .ish-convo {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .ds-logo {
+    gap: 0.375rem;
+  }
+
+  .ds-logo .ish-wordmark.ds-logo-wordmark {
+    color: #fbf3e2;
+  }
+
+  .ds-logo .ds-logo-wordmark .ish-wordmark-ai {
+    color: #f2b9ab;
+  }
+
+  .ds-logo--on-light .ish-wordmark.ds-logo-wordmark {
+    color: var(--ds-text-primary);
+  }
+
+  .ds-logo--on-light .ds-logo-wordmark .ish-wordmark-ai {
+    color: #2f5d46;
+  }
+
+  /* ---------- Opening animation (splash) ---------- */
+  .ish-convo.is-animated .ish-convo-person {
+    animation: ish-convo-appear 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ish-convo.is-animated .ish-convo-person--him {
+    animation-delay: 260ms;
+  }
+
+  @keyframes ish-convo-appear {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .ish-splash-convo {
+    display: block;
+    inline-size: clamp(9.5rem, 34vw, 12.5rem);
+    block-size: auto;
+    aspect-ratio: 1;
+  }
+
+  .ish-splash-wordmark.ish-wordmark {
+    font-size: 2.25rem;
+    color: var(--ds-text-primary);
+  }
+
+  .ish-splash:not(.is-reduced) .ish-splash-wordmark {
+    animation: ish-wordmark-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 2.9s both;
+  }
+
+  @keyframes ish-wordmark-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ish-convo.is-animated .ish-convo-person,
+    .ish-splash .ish-splash-wordmark {
+      animation: none;
+    }
+  }
+}

@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import IsharaMark from "./brand/IsharaMark";
+import { useReducedMotionConfig } from "motion/react";
+import IsharaConversation from "./brand/IsharaConversation";
+import IsharaWordmark from "./brand/IsharaWordmark";
 import FluidCanvas from "./fx/FluidCanvas";
 import { splashFluidPreset } from "./fx/fluidPresets";
 import { runBoot } from "../boot/bootProgress";
 
-const ORBIT_MS = 5600; // one full lap of the dot around the logo
-const MIN_VISIBLE_MS = ORBIT_MS; // at least one complete lap (~5.6 s)
+const ORBIT_MS = 5600; // one pacing cycle: covers the full opening sequence
+const MIN_VISIBLE_MS = ORBIT_MS; // at least one full cycle (~5.6 s)
 const MAX_VISIBLE_MS = 7000; // never block the app longer than this
 const FADE_MS = 700;
 
 /**
- * First-load splash: brand mark in gentle motion, a loading line driven by
+ * First-load splash: the brand illustration plays its opening sequence
+ * (figures appear, hands sign, wordmark follows), a loading line driven by
  * real start-up work, and an interactive fluid surface underneath.
  * Rendered once per page load (App root), then removed from the DOM.
  */
 const SPLASH_FLUID = splashFluidPreset();
 
 export default function SplashScreen({ onDone }) {
-  const prefersReduced = useReducedMotion();
+  // Honours both the OS setting and the in-app "reduce motion" preference.
+  const prefersReduced = useReducedMotionConfig();
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState("loading"); // loading → leaving → done
   const startedAt = useRef(performance.now());
@@ -36,7 +39,7 @@ export default function SplashScreen({ onDone }) {
       timers.push(setTimeout(() => !cancelled && setPhase("leaving"), 220));
     }
 
-    // The line follows the orbit lap but can never run ahead of the real
+    // The line follows the pacing cycle but can never run ahead of the real
     // start-up work, so it only reaches the end when loading is truly done.
     let realProgress = 0;
     const tick = setInterval(() => {
@@ -51,7 +54,7 @@ export default function SplashScreen({ onDone }) {
     }).then(() => {
       realProgress = 1;
       const elapsed = performance.now() - startedAt.current;
-      // Leave on a completed lap of the orbit.
+      // Leave at the end of a completed cycle.
       const laps = Math.max(1, Math.ceil(elapsed / ORBIT_MS));
       timers.push(setTimeout(leave, Math.max(0, laps * ORBIT_MS - elapsed)));
     });
@@ -94,7 +97,7 @@ export default function SplashScreen({ onDone }) {
   return (
     <div
       className={`ish-splash ${phase === "leaving" ? "is-leaving" : ""} ${prefersReduced ? "is-reduced" : ""}`.trim()}
-      style={{ "--ish-splash-fade": `${FADE_MS}ms`, "--ish-orbit-ms": `${ORBIT_MS}ms` }}
+      style={{ "--ish-splash-fade": `${FADE_MS}ms` }}
     >
       {prefersReduced ? (
         <div className="ish-fluid ish-fluid--fallback" aria-hidden="true" />
@@ -103,21 +106,18 @@ export default function SplashScreen({ onDone }) {
       )}
 
       <div className="ish-splash-center" role="status" aria-live="polite" aria-busy={phase === "loading"}>
-        <div className="ish-splash-mark-wrap" aria-hidden="true">
-          <svg className="ish-splash-orbit" viewBox="0 0 200 200">
-            <circle className="ish-splash-orbit-ring" cx="100" cy="100" r="86" />
-            <g className="ish-splash-orbit-spin">
-              <circle className="ish-splash-orbit-dot" cx="100" cy="14" r="4.5" />
-            </g>
-          </svg>
-          <div className="ish-splash-mark">
-            <IsharaMark size={84} />
-          </div>
+        <div className="ish-splash-mark" aria-hidden="true">
+          <IsharaConversation
+            className="ish-splash-convo"
+            size={200}
+            stroke={1.6}
+            animate={!prefersReduced}
+          />
         </div>
 
-        <p className="ish-splash-wordmark" aria-hidden="true">
-          ishara<span>.ai</span>
-        </p>
+        <div aria-hidden="true">
+          <IsharaWordmark className="ish-splash-wordmark" />
+        </div>
 
         <div className="ish-splash-line" aria-hidden="true">
           <span style={{ inlineSize: `${Math.max(0, Math.min(1, progress)) * 100}%` }} />
