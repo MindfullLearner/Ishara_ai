@@ -229,7 +229,7 @@
 }
 
 @layer pages {
-  .ish-panel-head { display: grid; gap: 0.25rem; margin-block-end: var(--ds-space-4); }
+  .ish-panel-head:has(.ish-panel-sub) { display: grid; gap: 0.25rem; margin-block-end: var(--ds-space-4); }
   .ish-panel-sub { color: var(--ds-text-muted, #6e6064); font-size: var(--fs-label); }
   .ish-video-item { flex-wrap: wrap; }
   .ish-video-player { flex-basis: 100%; }
