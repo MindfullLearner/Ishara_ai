@@ -1,35 +1,32 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Hand, MessageCircleQuestion, ScanLine, Video } from "lucide-react";
+import { Check, FileText, ScanLine, Video } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import HandConstellation from "../brand/HandConstellation";
 import Reveal from "../ds/Reveal";
 import { usePrefersReducedMotion } from "../ds/MotionPrimitives";
 
+/* Each step maps to one frame of the illustrated device (`stage`, 0–3). */
 export const DEMO_STEPS = [
   {
-    key: "ask",
+    key: "sign",
     icon: Video,
-    title: "Ask",
-    text: "Sign your question to the live camera or upload a clip you already have. On-screen guides help keep your hands and upper body in frame.",
-  },
-  {
-    key: "track",
-    icon: Hand,
-    title: "Track",
-    text: "Your hands and upper body are tracked in your browser, with 21 points on each hand. Nothing is uploaded at this stage.",
+    stage: 0,
+    title: "Sign your query",
+    text: "Sign live with your camera, or upload a video you have already recorded. Guides on screen help you keep your hands and upper body in view.",
   },
   {
     key: "check",
     icon: ScanLine,
-    title: "Check",
-    text: "A quality check looks at framing, lighting, sharpness and length. Only clips that pass are saved, privately, to your history.",
+    stage: 2,
+    title: "ISHARA checks the recording",
+    text: "The video is checked for framing, lighting and clarity. If something needs fixing, you are told what to change. Once it passes, it is saved to your history.",
   },
   {
-    key: "understand",
-    icon: MessageCircleQuestion,
-    title: "Understand",
-    status: "In development",
-    text: "ISHARA identifies what you are asking. This step is still in development, so any result you see for now is clearly marked as a sample.",
+    key: "result",
+    icon: FileText,
+    stage: 3,
+    title: "Review the result",
+    text: "The result appears beside your recording and stays in your history. Recognition is still being developed, so results are shown as clearly marked samples for now. Guidance signed by an avatar is the next stage of the project.",
   },
 ];
 
@@ -48,7 +45,7 @@ function useMediaQuery(query) {
   return matches;
 }
 
-const CHIPS = ["Frame yourself", "Tracking · 21 points", "Framing looks good", "Question received"];
+const CHIPS = ["Keep your hands in the frame", "Hands in view", "Recording looks clear", "Saved to your history"];
 
 /** Illustrated mock of the live-camera screen at one of four stages (0–3). */
 export function DemoDevice({ stage = 0, className = "" }) {
@@ -83,7 +80,7 @@ export function DemoDevice({ stage = 0, className = "" }) {
           <p className="lx-device-result-en">How do I use an ATM?</p>
         </div>
       </div>
-      <figcaption className="lx-device-caption">Illustration of how ISHARA is designed to work · not a live demo</figcaption>
+      <figcaption className="lx-device-caption">Illustration of the ISHARA camera screen, not a product recording</figcaption>
     </figure>
   );
 }
@@ -97,12 +94,10 @@ function StepList({ active, onSelect }) {
         return (
           <li key={step.key} className={`lx-demo-step ${state}`.trim()} aria-current={index === active ? "step" : undefined}>
             <button type="button" className="lx-demo-step-btn" onClick={() => onSelect?.(index)} tabIndex={onSelect ? 0 : -1}>
-              <span className="lx-demo-step-num">0{index + 1}</span>
               <span className="lx-demo-step-body">
                 <span className="lx-demo-step-title">
                   <Icon size={18} strokeWidth={2} aria-hidden="true" />
                   {step.title}
-                  {step.status && <span className="lx-soon">{step.status}</span>}
                 </span>
                 <span className="lx-demo-step-text">{step.text}</span>
               </span>
@@ -142,11 +137,11 @@ export default function SigningDemo() {
     <div className="lx-section-head">
       <span className="lx-eyebrow">How it works</span>
       <h2 id="how-it-works-title" tabIndex={-1} className="lx-title">
-        Start with a <em>question.</em>
+        From sign to <em>result.</em>
       </h2>
       <p className="lx-lead">
-        Every answer begins with a question you sign. Today, ISHARA records your question, tracks
-        your hands and checks the clip. Understanding the question is still in development.
+        You sign, ISHARA makes sure the recording is clear enough to use, and the result is kept
+        in your history so you can return to it later.
       </p>
     </div>
   );
@@ -157,27 +152,22 @@ export default function SigningDemo() {
         <div className="lx-shell">
           <Reveal>{head}</Reveal>
           <ol className="lx-demo-stack">
-            {DEMO_STEPS.map((step, index) => {
+            {DEMO_STEPS.map((step) => {
               const Icon = step.icon;
               return (
                 <Reveal as="li" key={step.key} className="lx-demo-stack-item" delay={0.04}>
                   <div className="lx-demo-stack-copy">
-                    <span className="lx-demo-step-num">0{index + 1}</span>
                     <h3 className="lx-demo-step-title">
                       <Icon size={18} strokeWidth={2} aria-hidden="true" />
                       {step.title}
-                      {step.status && <span className="lx-soon">{step.status}</span>}
                     </h3>
                     <p className="lx-demo-step-text">{step.text}</p>
                   </div>
-                  <DemoDevice stage={index} />
+                  <DemoDevice stage={step.stage} />
                 </Reveal>
               );
             })}
           </ol>
-          <p className="lx-demo-next">
-            <span className="lx-soon">Coming soon</span> Answers you can follow step by step, signed in PSL by an avatar.
-          </p>
         </div>
       </section>
     );
@@ -201,11 +191,8 @@ export default function SigningDemo() {
               </div>
               <StepList active={stage} onSelect={jumpTo} />
             </div>
-            <p className="lx-demo-next">
-              <span className="lx-soon">Coming soon</span> Answers you can follow step by step, signed in PSL by an avatar.
-            </p>
           </div>
-          <DemoDevice stage={stage} className="lx-demo-device" />
+          <DemoDevice stage={DEMO_STEPS[stage].stage} className="lx-demo-device" />
         </div>
       </div>
     </section>

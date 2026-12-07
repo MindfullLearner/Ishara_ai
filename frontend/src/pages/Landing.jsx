@@ -5,10 +5,9 @@ import {
   ArrowRight,
   Check,
   Eye,
-  Keyboard,
-  Lock,
   Menu,
   MonitorSmartphone,
+  Pause,
   ShieldCheck,
   Upload,
   Video,
@@ -33,28 +32,21 @@ const NAV_SECTIONS = [
   { id: "accessibility", label: "Accessibility" },
 ];
 
-const HERO_FLOW = [
-  { label: "Ask" },
-  { label: "Check" },
-  { label: "Understand", status: "In development" },
-  { label: "Answer in PSL", status: "Coming soon" },
-];
-
 const START_OPTIONS = [
   {
     key: "camera",
     icon: Video,
-    title: "Ask with your camera",
-    text: "Sign in front of your webcam with guides on screen, then watch the recording back before you send it.",
-    points: ["Live framing guides for hands and upper body", "Feedback on light, framing and visibility", "Watch it back before sending"],
+    title: "Sign with your camera",
+    text: "Sign in front of your webcam while guides on screen show you where to position yourself. When you finish, watch the recording back and send it when you are happy with it.",
+    points: ["Guides for your hands and upper body", "Feedback on lighting and framing", "Replay before you send"],
     cta: { label: "Start with the camera", to: "/signup", variant: "yellow" },
   },
   {
     key: "upload",
     icon: Upload,
-    title: "Upload a recording",
-    text: "Already have a clip of your question? Upload it, make sure it plays properly, then send it on.",
-    points: ["MP4 · WebM · MOV", "Up to 100 MB, 1.5–60 seconds", "Playback check first"],
+    title: "Upload a recorded video",
+    text: "Already filmed your signing, or had someone record it for you? Upload the video, make sure it plays correctly, and send it through the same checks.",
+    points: ["Preview the video before sending", "Same quality checks as a live recording", "Saved to your history once it passes"],
     cta: { label: "Sign in to upload", to: "/login", variant: "primary" },
   },
 ];
@@ -62,35 +54,28 @@ const START_OPTIONS = [
 const QUALITIES = [
   {
     icon: Eye,
-    title: "Easy to read",
-    text: "High-contrast text, generous spacing and large touch targets on every screen size.",
-  },
-  {
-    icon: Keyboard,
-    title: "Keyboard and screen reader support",
-    text: "Visible focus, a logical tab order and status updates that assistive technology can announce.",
-  },
-  {
-    icon: MonitorSmartphone,
-    title: "Phone or desktop",
-    text: "Every page adapts from a phone to a large monitor, with the same features on both.",
+    title: "Guides you can see",
+    text: "Outlines on the camera screen show where your hands and upper body should be, so you can check your position at a glance.",
   },
   {
     icon: ShieldCheck,
-    title: "Clear about what is ready",
-    text: "Your recordings stay in your account. Anything still in development is labelled, so you always know what works today.",
+    title: "Feedback you can act on",
+    text: "If a recording is too dark, blurred or your hands leave the frame, ISHARA tells you what to change before you try again.",
+  },
+  {
+    icon: MonitorSmartphone,
+    title: "Readable on phone and desktop",
+    text: "High-contrast text, generous spacing and layouts that adapt to the size of your screen.",
+  },
+  {
+    icon: Pause,
+    title: "Calmer motion on request",
+    text: "If your device is set to reduce motion, the animations on the site are turned down to match.",
   },
 ];
 
-const COMMITMENTS = [
-  "PSL first",
-  "No sound needed",
-  "Phone or desktop",
-  "Private by default",
-  "Keyboard friendly",
-  "Visible focus everywhere",
-  "Reduced-motion aware",
-];
+/* Brand line for the moving band, repeated so the track spans wide screens. */
+const BRAND_BAND = Array.from({ length: 4 }, () => ["Learn it your way", "Understand through sign"]).flat();
 
 export default function Landing() {
   const heroRef = useRef(null);
@@ -296,8 +281,8 @@ export default function Landing() {
               </motion.h1>
 
               <motion.p className="lx-hero-lead" {...heroIn(0.26)}>
-                Explore everyday topics, ask questions in Pakistan Sign Language, and access practical
-                guidance designed around the way you learn.
+                Sign what you want to learn in Pakistan Sign Language, from using an ATM to following an
+                everyday process. ISHARA is being built to answer you in sign.
               </motion.p>
 
               <motion.div className="lx-hero-ctas" {...heroIn(0.36)}>
@@ -312,15 +297,6 @@ export default function Landing() {
                 </Button>
               </motion.div>
 
-              <motion.ol className="lx-hero-flow" aria-label="The ISHARA AI flow" {...heroIn(0.46)}>
-                {HERO_FLOW.map((item, index) => (
-                  <li key={item.label} className={item.status ? "is-upcoming" : undefined}>
-                    <span className="lx-hero-flow-index">0{index + 1}</span>
-                    {item.label}
-                    {item.status && <span className="lx-soon">{item.status}</span>}
-                  </li>
-                ))}
-              </motion.ol>
             </motion.div>
 
             <motion.div
@@ -338,7 +314,7 @@ export default function Landing() {
                 اشارہ
               </p>
               <div className="lx-hero-orbit" aria-hidden="true" />
-              <HandConstellation className="lx-hero-hand" showLabel pointerTargetRef={heroRef} />
+              <HandConstellation className="lx-hero-hand" pointerTargetRef={heroRef} />
               <p className="lx-hero-caption">
                 <span lang="ur">اشارہ</span> <em>ishārā</em> — Urdu for “sign” or “gesture”
               </p>
@@ -365,12 +341,12 @@ export default function Landing() {
               <div>
                 <span className="lx-eyebrow">Get started</span>
                 <h2 id="get-started-title" className="lx-title">
-                  Ask the way that <em>suits you</em>
+                  Sign live or <em>upload a video</em>
                 </h2>
               </div>
               <p className="lx-lead">
-                Sign live in your browser, or upload a clip you recorded earlier. Either way, you see
-                your recording before anything is sent.
+                Use whichever suits the moment. Both go through the same checks, and you can watch
+                your recording before you send it.
               </p>
             </Reveal>
 
@@ -429,15 +405,14 @@ export default function Landing() {
             <Reveal className="lx-access-intro">
               <span className="lx-eyebrow">Accessibility</span>
               <h2 id="accessibility-title" className="lx-title">
-                Made for Deaf and <em>hard-of-hearing</em> users
+                Designed with Deaf and <em>hard-of-hearing</em> users
               </h2>
               <p className="lx-access-statement">
-                Nothing depends on sound. Every step is <em>shown</em>, never only heard.
+                Instructions, feedback and results are <em>written</em> on screen.
               </p>
               <p className="lx-lead">
-                ISHARA is designed around Pakistan Sign Language and visual information. Instructions,
-                progress and results always appear on screen, and you move through each page at your
-                own pace.
+                You sign your query, and everything ISHARA tells you appears as text or a visual cue.
+                Pages are kept uncluttered so your attention can stay on your signing.
               </p>
             </Reveal>
 
@@ -463,15 +438,15 @@ export default function Landing() {
           </div>
 
           <div className={`lx-marquee ${reduced ? "is-static" : ""}`.trim()}>
-            <ul className="lx-marquee-track" aria-label="Our accessibility commitments">
-              {COMMITMENTS.map((item) => (
-                <li key={item}>{item}</li>
+            <ul className="lx-marquee-track" aria-hidden="true">
+              {BRAND_BAND.map((item, index) => (
+                <li key={index}>{item}</li>
               ))}
             </ul>
             {!reduced && (
               <ul className="lx-marquee-track" aria-hidden="true">
-                {COMMITMENTS.map((item) => (
-                  <li key={item}>{item}</li>
+                {BRAND_BAND.map((item, index) => (
+                  <li key={index}>{item}</li>
                 ))}
               </ul>
             )}
@@ -483,15 +458,15 @@ export default function Landing() {
           <div className="lx-shell lx-closing-inner">
             <Reveal>
               <span className="lx-pill lx-pill--on-live">
-                <Lock size={14} strokeWidth={2} aria-hidden="true" />
-                Private by default
+                <Video size={14} strokeWidth={2} aria-hidden="true" />
+                Camera or upload
               </span>
               <h2 id="closing-title" className="lx-closing-title">
-                Ask in PSL.
+                Start signing today.
               </h2>
               <p className="lx-closing-lead">
-                Create an account to start asking your questions in PSL. Your recordings and results
-                are kept in a private history in your account.
+                Create an account to record or upload your first query. Each recording and its result
+                are kept in your history, so you can return to them whenever you need.
               </p>
               <div className="lx-closing-ctas">
                 <Button variant="primary" size="lg" to="/signup" className="lx-btn-ink">
@@ -513,7 +488,7 @@ export default function Landing() {
           <div className="lx-footer-top">
             <div className="lx-footer-brand">
               <Logo surface={lightFooter ? "light" : "dark"} />
-              <p>Everyday learning and guidance in Pakistan Sign Language.</p>
+              <p>Learning and practical guidance through Pakistan Sign Language.</p>
             </div>
             <nav className="lx-footer-links" aria-label="Footer navigation">
               <Link to="/login">Sign in</Link>
