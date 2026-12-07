@@ -33,23 +33,28 @@ const NAV_SECTIONS = [
   { id: "accessibility", label: "Accessibility" },
 ];
 
-const HERO_FLOW = ["Sign", "Track", "Translate", "Avatar"];
+const HERO_FLOW = [
+  { label: "Ask" },
+  { label: "Check" },
+  { label: "Understand", status: "In development" },
+  { label: "Answer in PSL", status: "Coming soon" },
+];
 
 const START_OPTIONS = [
   {
     key: "camera",
     icon: Video,
-    title: "Use the live camera",
-    text: "Sign in front of your webcam with live framing guides, then review the recording before you submit it.",
+    title: "Ask with the live camera",
+    text: "Sign your question in front of your webcam. Framing guides help you stay in view, and you can watch the recording back before sending it.",
     points: ["Unmirrored preview", "Framing guides for hands & upper body", "Review before sending"],
     cta: { label: "Start with the camera", to: "/signup", variant: "yellow" },
   },
   {
     key: "upload",
     icon: Upload,
-    title: "Upload a video",
-    text: "Already have a recording? Upload an MP4, WebM or AVI clip and check playback before it is processed.",
-    points: ["MP4 · WebM · AVI", "Up to 250 MB", "Playback check first"],
+    title: "Upload a recording",
+    text: "Already recorded your question? Upload the clip and check that it plays properly before it goes for processing.",
+    points: ["MP4 · WebM · MOV", "Up to 100 MB, 1.5–60 seconds", "Playback check first"],
     cta: { label: "Sign in to upload", to: "/login", variant: "primary" },
   },
 ];
@@ -57,30 +62,30 @@ const START_OPTIONS = [
 const QUALITIES = [
   {
     icon: Eye,
-    title: "Clear, readable interface",
-    text: "High-contrast text, generous spacing and large touch targets on every screen size.",
+    title: "Clear and readable",
+    text: "High-contrast text, generous spacing and large touch targets, on every screen size.",
   },
   {
     icon: Keyboard,
     title: "Keyboard & screen reader friendly",
-    text: "Visible focus states, logical tab order and live status announcements throughout.",
+    text: "Visible focus, a logical tab order and status updates that assistive technology can announce.",
   },
   {
     icon: MonitorSmartphone,
-    title: "Works on any device",
-    text: "Layouts adapt from phones to large desktop monitors without losing any feature.",
+    title: "Phone or desktop",
+    text: "Every screen adapts from a phone to a large monitor, with the same features on both.",
   },
   {
     icon: ShieldCheck,
     title: "Honest and private",
-    text: "Your videos stay private to your account, and every status message tells you what is really happening.",
+    text: "Your recordings stay private to your account, and features that are still being built are always labelled as such.",
   },
 ];
 
 const COMMITMENTS = [
+  "PSL first",
   "No sound needed",
-  "English & اردو",
-  "Works on any device",
+  "Phone or desktop",
   "Private by default",
   "Keyboard friendly",
   "Visible focus everywhere",
@@ -125,7 +130,7 @@ export default function Landing() {
   useMotionValueEvent(scrollY, "change", updateScrollState);
 
   useEffect(() => {
-    document.title = "ISHARA AI — Communication Without Barriers";
+    document.title = "ISHARA AI — Ask in Pakistan Sign Language";
     updateScrollState();
 
     const hash = window.location.hash.replace("#", "");
@@ -268,7 +273,7 @@ export default function Landing() {
               <motion.a
                 href="#how-it-works"
                 className="lx-pill"
-                aria-label="Pakistan Sign Language AI: see how it works"
+                aria-label="Learning and everyday help in Pakistan Sign Language: see how it works"
                 onClick={(event) => {
                   event.preventDefault();
                   goToHowItWorks();
@@ -276,17 +281,18 @@ export default function Landing() {
                 {...heroIn(0.05, 12)}
               >
                 <span className="lx-live-dot" aria-hidden="true" />
-                Pakistan Sign Language · AI translation
+                Learning &amp; everyday help in PSL
               </motion.a>
 
               <motion.h1 id="hero-title" className="lx-hero-title" {...heroIn(0.14)}>
-                <span className="lx-hero-title-line">Communication</span>{" "}
-                <em className="lx-hero-title-accent">without barriers.</em>
+                <span className="lx-hero-title-line">Ask in PSL.</span>{" "}
+                <em className="lx-hero-title-accent">Learn step by step.</em>
               </motion.h1>
 
               <motion.p className="lx-hero-lead" {...heroIn(0.26)}>
-                Sign in front of your camera or upload a clip. ISHARA AI tracks your hands, checks
-                the recording and turns your Pakistan Sign Language into English and Urdu text.
+                ISHARA AI is a learning and everyday-support space for Deaf people. Sign a question,
+                such as how to use an ATM, and ISHARA is being built to answer it step by step, signed
+                in Pakistan Sign Language.
               </motion.p>
 
               <motion.div className="lx-hero-ctas" {...heroIn(0.36)}>
@@ -302,16 +308,13 @@ export default function Landing() {
               </motion.div>
 
               <motion.ol className="lx-hero-flow" aria-label="The ISHARA AI flow" {...heroIn(0.46)}>
-                {HERO_FLOW.map((item, index) => {
-                  const upcoming = index === HERO_FLOW.length - 1;
-                  return (
-                    <li key={item} className={upcoming ? "is-upcoming" : undefined}>
-                      <span className="lx-hero-flow-index">0{index + 1}</span>
-                      {item}
-                      {upcoming && <span className="lx-soon">Soon</span>}
-                    </li>
-                  );
-                })}
+                {HERO_FLOW.map((item, index) => (
+                  <li key={item.label} className={item.status ? "is-upcoming" : undefined}>
+                    <span className="lx-hero-flow-index">0{index + 1}</span>
+                    {item.label}
+                    {item.status && <span className="lx-soon">{item.status}</span>}
+                  </li>
+                ))}
               </motion.ol>
             </motion.div>
 
@@ -342,7 +345,7 @@ export default function Landing() {
               <span className="lx-scroll-cue-line" aria-hidden="true">
                 <ArrowDown size={14} strokeWidth={2} />
               </span>
-              Scroll to see it work
+              Scroll to see how it works
             </button>
           </div>
         </section>
@@ -357,12 +360,12 @@ export default function Landing() {
               <div>
                 <span className="lx-eyebrow">Get started</span>
                 <h2 id="get-started-title" className="lx-title">
-                  Two ways to <em>share</em> your signing
+                  Two ways to <em>ask</em> a question
                 </h2>
               </div>
               <p className="lx-lead">
-                Choose whatever suits the moment — sign live in your browser or send a video you
-                have already recorded.
+                Sign live in your browser or upload a clip you have already recorded. Either way,
+                you see the recording before it is sent.
               </p>
             </Reveal>
 
@@ -427,8 +430,8 @@ export default function Landing() {
                 No sound needed. Every step is <em>shown</em>, never only heard.
               </p>
               <p className="lx-lead">
-                ISHARA AI is made for the Deaf and hard-of-hearing community and the people they
-                talk with. Accessibility is part of the design, not an afterthought.
+                ISHARA is designed around Pakistan Sign Language and visual communication. Every
+                instruction, status and result appears on screen, so nothing depends on hearing.
               </p>
             </Reveal>
 
@@ -481,8 +484,8 @@ export default function Landing() {
                 Say it in PSL.
               </h2>
               <p className="lx-closing-lead">
-                Create an account to open your signing workspace and keep a private history of your
-                translations.
+                Create an account to start asking in PSL and keep your recordings and results in a
+                private history.
               </p>
               <div className="lx-closing-ctas">
                 <Button variant="primary" size="lg" to="/signup" className="lx-btn-ink">
@@ -504,7 +507,7 @@ export default function Landing() {
           <div className="lx-footer-top">
             <div className="lx-footer-brand">
               <Logo surface={lightFooter ? "light" : "dark"} />
-              <p>Pakistan Sign Language communication platform.</p>
+              <p>Learning and everyday support in Pakistan Sign Language.</p>
             </div>
             <nav className="lx-footer-links" aria-label="Footer navigation">
               <Link to="/login">Sign in</Link>

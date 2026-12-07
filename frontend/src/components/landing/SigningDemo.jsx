@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Hand, ScanLine, Languages, Video } from "lucide-react";
+import { Check, Hand, MessageCircleQuestion, ScanLine, Video } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import HandConstellation from "../brand/HandConstellation";
 import Reveal from "../ds/Reveal";
@@ -7,28 +7,29 @@ import { usePrefersReducedMotion } from "../ds/MotionPrimitives";
 
 export const DEMO_STEPS = [
   {
-    key: "sign",
+    key: "ask",
     icon: Video,
-    title: "Sign",
-    text: "Record with the live camera or upload a clip. Framing guides keep your hands and upper body in view.",
+    title: "Ask",
+    text: "Sign your question to the live camera, or upload a clip you already have. Framing guides keep your hands and upper body in view.",
   },
   {
     key: "track",
     icon: Hand,
     title: "Track",
-    text: "21 points on each hand and your upper body are tracked right in your browser. Nothing is uploaded yet.",
+    text: "21 points on each hand, plus your upper body, are tracked right in your browser. Nothing is uploaded at this stage.",
   },
   {
     key: "check",
     icon: ScanLine,
     title: "Check",
-    text: "A quality check confirms the clip is clear and well framed before you choose to submit it.",
+    text: "A quality check confirms the clip is clear and well framed. Only recordings that pass are saved, privately, to your history.",
   },
   {
-    key: "translate",
-    icon: Languages,
-    title: "Translate",
-    text: "Your signing comes back as English and Urdu text, saved privately to your history.",
+    key: "understand",
+    icon: MessageCircleQuestion,
+    title: "Understand",
+    status: "In development",
+    text: "ISHARA works out what you are asking. This step is still being built, so for now any result is clearly marked as a sample.",
   },
 ];
 
@@ -47,7 +48,7 @@ function useMediaQuery(query) {
   return matches;
 }
 
-const CHIPS = ["Frame yourself", "Tracking · 21 points", "Framing looks good", "Translated"];
+const CHIPS = ["Frame yourself", "Tracking · 21 points", "Framing looks good", "Question received"];
 
 /** Illustrated mock of the live-camera screen at one of four stages (0–3). */
 export function DemoDevice({ stage = 0, className = "" }) {
@@ -77,12 +78,12 @@ export function DemoDevice({ stage = 0, className = "" }) {
         <span className="lx-device-scan" />
         <div className="lx-device-result">
           <p className="lx-device-result-ur" lang="ur" dir="rtl">
-            السلام علیکم، آپ کیسے ہیں؟
+            اے ٹی ایم کیسے استعمال کریں؟
           </p>
-          <p className="lx-device-result-en">Hello, how are you?</p>
+          <p className="lx-device-result-en">How do I use an ATM?</p>
         </div>
       </div>
-      <figcaption className="lx-device-caption">Illustration of the live-camera flow · not a live demo</figcaption>
+      <figcaption className="lx-device-caption">Illustration of how ISHARA is designed to work · not a live demo</figcaption>
     </figure>
   );
 }
@@ -101,6 +102,7 @@ function StepList({ active, onSelect }) {
                 <span className="lx-demo-step-title">
                   <Icon size={18} strokeWidth={2} aria-hidden="true" />
                   {step.title}
+                  {step.status && <span className="lx-soon">{step.status}</span>}
                 </span>
                 <span className="lx-demo-step-text">{step.text}</span>
               </span>
@@ -140,11 +142,11 @@ export default function SigningDemo() {
     <div className="lx-section-head">
       <span className="lx-eyebrow">How it works</span>
       <h2 id="how-it-works-title" tabIndex={-1} className="lx-title">
-        Watch it <em>understand.</em>
+        From question <em>to answer.</em>
       </h2>
       <p className="lx-lead">
-        From the moment you sign to the moment you read your words, in four clear steps. Nothing
-        depends on sound.
+        Here is the journey ISHARA is built around. Asking, tracking and checking work today;
+        understanding your question is in development.
       </p>
     </div>
   );
@@ -164,6 +166,7 @@ export default function SigningDemo() {
                     <h3 className="lx-demo-step-title">
                       <Icon size={18} strokeWidth={2} aria-hidden="true" />
                       {step.title}
+                      {step.status && <span className="lx-soon">{step.status}</span>}
                     </h3>
                     <p className="lx-demo-step-text">{step.text}</p>
                   </div>
@@ -173,7 +176,7 @@ export default function SigningDemo() {
             })}
           </ol>
           <p className="lx-demo-next">
-            <span className="lx-soon">Coming soon</span> A PSL avatar that signs replies back to you.
+            <span className="lx-soon">Coming soon</span> Step-by-step answers, signed back to you in PSL by an avatar.
           </p>
         </div>
       </section>
@@ -199,7 +202,7 @@ export default function SigningDemo() {
               <StepList active={stage} onSelect={jumpTo} />
             </div>
             <p className="lx-demo-next">
-              <span className="lx-soon">Coming soon</span> A PSL avatar that signs replies back to you.
+              <span className="lx-soon">Coming soon</span> Step-by-step answers, signed back to you in PSL by an avatar.
             </p>
           </div>
           <DemoDevice stage={stage} className="lx-demo-device" />
