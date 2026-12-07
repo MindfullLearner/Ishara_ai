@@ -75,9 +75,9 @@ export function DemoDevice({ stage = 0, className = "" }) {
         <span className="lx-device-scan" />
         <div className="lx-device-result">
           <p className="lx-device-result-ur" lang="ur" dir="rtl">
-            اے ٹی ایم کیسے استعمال کریں؟
+            آپ کا نتیجہ یہاں ظاہر ہوگا
           </p>
-          <p className="lx-device-result-en">How do I use an ATM?</p>
+          <p className="lx-device-result-en">Your result appears here</p>
         </div>
       </div>
       <figcaption className="lx-device-caption">Illustration of the ISHARA camera screen, not a product recording</figcaption>

@@ -258,7 +258,7 @@ export default function Landing() {
               <motion.a
                 href="#how-it-works"
                 className="lx-pill"
-                aria-label="Everyday learning in Pakistan Sign Language: see how it works"
+                aria-label="Learning in Pakistan Sign Language: see how it works"
                 onClick={(event) => {
                   event.preventDefault();
                   goToHowItWorks();
@@ -266,7 +266,7 @@ export default function Landing() {
                 {...heroIn(0.05, 12)}
               >
                 <span className="lx-live-dot" aria-hidden="true" />
-                Everyday learning in Pakistan Sign Language
+                Learning in Pakistan Sign Language
               </motion.a>
 
               <motion.h1 id="hero-title" className="lx-hero-title" {...heroIn(0.14)}>
@@ -281,8 +281,8 @@ export default function Landing() {
               </motion.h1>
 
               <motion.p className="lx-hero-lead" {...heroIn(0.26)}>
-                Sign what you want to learn in Pakistan Sign Language, from using an ATM to following an
-                everyday process. ISHARA is being built to answer you in sign.
+                Sign what you want to learn or find out in Pakistan Sign Language. ISHARA is being built
+                to answer you in sign, so information is easier to reach and to understand.
               </motion.p>
 
               <motion.div className="lx-hero-ctas" {...heroIn(0.36)}>
