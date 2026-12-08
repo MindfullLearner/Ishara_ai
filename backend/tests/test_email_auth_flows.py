@@ -216,6 +216,45 @@ def test_forgot_and_reset_password(ctx):
     assert reused.status_code == 400
 
 
+def test_forgot_password_on_unverified_account_sends_verification_link(ctx):
+    signup(ctx["client"])
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    make_old(user)
+    ctx["db"].commit()
+    before = len(ctx["outbox"])
+    response = ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    assert response.status_code == 200
+    assert len(ctx["outbox"]) == before + 1
+    mail = ctx["outbox"][-1]
+    assert "/verify-email?token=" in mail["text"]
+    verified = ctx["client"].post("/api/auth/verify-email", json={"token": token_from(mail)})
+    assert verified.status_code == 200
+
+
+def test_forgot_password_unknown_email_sends_nothing(ctx):
+    response = ctx["client"].post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
+    assert response.status_code == 200
+    assert ctx["outbox"] == []
+
+
+def test_forgot_password_reports_email_failure(ctx, monkeypatch):
+    verified_client(ctx)
+
+    def broken(*args, **kwargs):
+        raise EmailDeliveryError("The email server rejected the sign-in.", ["SMTP_APP_PASSWORD"])
+
+    monkeypatch.setattr(main, "send_email", broken)
+    response = ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    assert response.status_code == 503
+
+
+def test_reset_link_uses_frontend_url(ctx, monkeypatch):
+    monkeypatch.setattr(main, "FRONTEND_URL", "http://localhost:3000")
+    verified_client(ctx)
+    ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    assert "http://localhost:3000/reset-password?token=" in ctx["outbox"][-1]["text"]
+
+
 def test_change_password(ctx):
     headers = verified_client(ctx)
     wrong = ctx["client"].patch(

@@ -69,7 +69,8 @@ from schemas import (
 )
 
 
-load_dotenv()
+# Always read backend/.env, whatever folder the server is started from.
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
@@ -980,7 +981,44 @@ def forgot_password(
         .first()
     )
 
-    if user is None or (not user.is_verified and user.password_hash is not None):
+    if user is None:
+        record_system_log(
+            db=db,
+            severity="INFO",
+            event="Password reset requested",
+            source="auth.forgot_password",
+            details="No account matches the submitted address; no email sent.",
+        )
+        return generic_response
+
+    if not user.is_verified and user.password_hash is not None:
+        # The account was never verified, so a reset link would not help:
+        # send a fresh verification link instead (same reply, no enumeration).
+        if sent_recently(user.verification_token_expires, VERIFICATION_TOKEN_HOURS):
+            record_system_log(
+                db=db,
+                severity="INFO",
+                event="Password reset requested",
+                source="auth.forgot_password",
+                details=f"User ID {user.id} is not verified; a verification email was sent moments ago, so none was resent.",
+            )
+            return generic_response
+        token = issue_verification_token(user)
+        db.commit()
+        if not deliver_email(
+            db, "auth.forgot_password.verify", send_verification_email, user, token
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Unable to send the email right now. Please try again in a few minutes.",
+            )
+        record_system_log(
+            db=db,
+            severity="INFO",
+            event="Verification email sent",
+            source="auth.forgot_password",
+            details=f"User ID {user.id} is not verified yet; sent a new verification link instead of a reset link.",
+        )
         return generic_response
 
     token, token_hash = generate_secure_token()
@@ -1000,6 +1038,13 @@ def forgot_password(
             detail="Unable to send the password reset email right now. Please try again in a few minutes.",
         )
 
+    record_system_log(
+        db=db,
+        severity="INFO",
+        event="Password reset email sent",
+        source="auth.forgot_password",
+        details=f"Password reset link sent to User ID {user.id}.",
+    )
     return generic_response
 
 
