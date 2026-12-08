@@ -30,7 +30,7 @@ try:
         conn.execute(text("SET TRANSACTION READ ONLY"))
         print("Connection: OK (read-only transaction)")
         db_name = conn.execute(text("SELECT current_database()")).scalar()
-        print(f"Database name is 'ishara_ai': {db_name == 'ishara_ai'}")
+        print(f"Database name: {db_name}")
 
         insp = inspect(conn)
         tables = sorted(insp.get_table_names())
