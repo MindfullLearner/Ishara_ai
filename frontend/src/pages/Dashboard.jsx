@@ -6,6 +6,8 @@ import {
   Camera,
   CheckCircle2,
   Clock3,
+  FileVideo,
+  HardDrive,
   Languages,
   Lightbulb,
   Upload,
@@ -217,7 +219,16 @@ export default function Dashboard({ user }) {
               <p className="ish-upload-card-text">
                 Already recorded your question? Upload the clip and we’ll check it before translating.
               </p>
-              <p className="ish-upload-card-meta">MP4, WebM or MOV · up to {criteria.upload.maxSizeMB} MB</p>
+              <ul className="ish-upload-specs" aria-label="Accepted videos">
+                <li>
+                  <FileVideo size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <span>MP4, WebM or MOV</span>
+                </li>
+                <li>
+                  <HardDrive size={15} strokeWidth={1.9} aria-hidden="true" />
+                  <span>Up to {criteria.upload.maxSizeMB} MB</span>
+                </li>
+              </ul>
               <Button variant="secondary" size="lg" to="/dashboard/upload-video" className="ish-upload-card-btn">
                 <span>Choose a video</span>
                 <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
