@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight, FilePenLine, Plus, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import AdminVideoWidget from "../components/admin/AdminVideoWidget";
-import AdminNotice from "../components/admin/AdminNotice";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
 import EmptyState from "../components/ds/EmptyState";
@@ -164,12 +163,6 @@ export default function AdminDashboard() {
       stagger={0.055}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-6)" }}
     >
-      <StaggerItem>
-        <AdminNotice>
-          Every figure on this page comes from the ISHARA AI database. Service monitoring is not part of this release.
-        </AdminNotice>
-      </StaggerItem>
-
       <PageHeader
         eyebrow="Administration"
         title="System overview"

@@ -3,7 +3,6 @@ import { Activity, Download, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { getAllProcessingActivities } from "../../api/admin";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminNotice from "../../components/admin/AdminNotice";
 import Button from "../../components/ds/Button";
 import EmptyState from "../../components/ds/EmptyState";
 import {
@@ -289,12 +288,6 @@ function ProcessingActivity() {
       stagger={0.05}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      <StaggerItem>
-        <AdminNotice>
-          These records describe processing activity metadata only. A completed status does not mean that an AI/PSL translation result was produced.
-        </AdminNotice>
-      </StaggerItem>
-
       <PageHeader
         eyebrow="Monitoring"
         title="Translation & processing activity"

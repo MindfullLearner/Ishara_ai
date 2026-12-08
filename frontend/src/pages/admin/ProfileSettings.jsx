@@ -12,7 +12,6 @@ import {
 
 import AuthFeedback from "../../components/AuthFeedback";
 import FormField from "../../components/FormField";
-import AdminNotice from "../../components/admin/AdminNotice";
 import Avatar from "../../components/ds/Avatar";
 import Button from "../../components/ds/Button";
 import {
@@ -304,12 +303,6 @@ function ProfileSettings() {
       stagger={0.05}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      <StaggerItem>
-        <AdminNotice>
-          Profile details use the account API. Email changes remain pending until confirmed. Password changes use the existing password-reset flow; accessibility preferences are stored in this browser only.
-        </AdminNotice>
-      </StaggerItem>
-
       <PageHeader
         eyebrow="Account"
         title="Profile & settings"

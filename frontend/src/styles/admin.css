@@ -2,14 +2,23 @@
    pieces with the user-area standard (type scale, controls, cards, tables). */
 @layer pages {
   /* ---------- Shell ---------- */
-  /* Same calm canvas as the user area. */
-  .ds-admin-layout,
+  /* Same paper canvas, surfaces and borders as the user workspace. */
+  .ds-admin-layout {
+    --uw-border: #e2d9c8;
+    --uw-surface: #fffaf0;
+    --uw-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 12px 32px -24px rgba(42, 31, 35, 0.28);
+    background:
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(47, 93, 70, 0.045), transparent 70%),
+      var(--ish-paper, #f8f1e3);
+  }
   .ds-admin-main {
-    background: #fcfbf8;
+    background: transparent;
   }
   .ds-admin-header {
-    background-color: rgba(252, 251, 248, 0.86);
-    border-block-end: 1px solid var(--ds-border-subtle, #e4ddd0);
+    background-color: rgba(248, 241, 227, 0.86);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-block-end: 1px solid rgba(42, 31, 35, 0.08);
   }
   .ds-admin-content {
     inline-size: 100%;
@@ -18,8 +27,38 @@
     padding: clamp(1rem, 3vw, 2.25rem);
   }
   .ds-admin-sidebar-desktop {
-    background: #ffffff;
-    border-inline-end: 1px solid var(--ds-border-subtle, #e4ddd0);
+    background: var(--ish-paper-raised, #fffaf0);
+    border-inline-end: 1px solid var(--uw-border);
+  }
+  .ds-admin-layout .ds-drawer-panel {
+    background: var(--ish-paper-raised, #fffaf0);
+  }
+  /* Active item: forest-green tint with a vermilion tick, as in the user nav */
+  .ds-admin-nav-link.active,
+  .ds-admin-nav-link[aria-current="page"] {
+    color: var(--ish-ginkgo-deep, #1f4232);
+  }
+  .ds-admin-nav-active-pill {
+    background: var(--ish-ginkgo-tint, #ecf2ed);
+    border-color: rgba(47, 93, 70, 0.18);
+    box-shadow: none;
+  }
+  .ds-admin-nav-active-pill::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.6rem;
+    inset-inline-start: -0.125rem;
+    inline-size: 3px;
+    border-radius: 999px;
+    background: var(--ish-vermilion, #d93a2b);
+  }
+  .ds-admin-nav-link:hover {
+    background-color: rgba(47, 93, 70, 0.06);
+    color: var(--ish-ginkgo-deep, #1f4232);
+  }
+  .ds-admin-account-trigger:hover {
+    background-color: var(--uw-surface);
+    border-color: var(--uw-border);
   }
   .ds-admin-brand {
     padding-block: 1.25rem;
@@ -113,9 +152,25 @@
   .ds-admin-content .ds-card,
   .ds-admin-content .ds-table-card,
   .ds-admin-content .ds-settings-panel {
-    border-radius: var(--radius-card, 1.25rem);
-    border-color: var(--ds-border-subtle, #e4ddd0);
-    box-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 12px 32px -24px rgba(42, 31, 35, 0.35);
+    border-radius: 1.25rem;
+    border-color: var(--uw-border);
+    background-color: var(--uw-surface);
+    box-shadow: var(--uw-shadow);
+  }
+  .ds-admin-content .ds-input,
+  .ds-admin-content .ds-select,
+  .ds-admin-content .ds-textarea {
+    background-color: #fffdf8;
+    border-color: #d8ccb6;
+  }
+  .ds-admin-content .ds-input:focus-visible,
+  .ds-admin-content .ds-select:focus-visible,
+  .ds-admin-content .ds-textarea:focus-visible {
+    border-color: var(--ish-ginkgo, #2f5d46);
+    box-shadow: 0 0 0 3px rgba(47, 93, 70, 0.28);
+  }
+  .ds-admin-content .ds-table thead th {
+    background: rgba(239, 228, 207, 0.45);
   }
   .ds-admin-content .ds-input,
   .ds-admin-content .ds-select,
@@ -154,8 +209,8 @@
     overflow-x: auto;
     padding: 0.3rem;
     border-radius: 999px;
-    background: #fff;
-    border: 1px solid var(--ds-border-subtle, #e4ddd0);
+    background: var(--uw-surface);
+    border: 1px solid var(--uw-border);
     inline-size: fit-content;
     max-inline-size: 100%;
     scrollbar-width: none;
@@ -177,7 +232,7 @@
     cursor: pointer;
   }
   .ish-admin-tab:hover { background: rgba(47, 93, 70, 0.06); }
-  .ish-admin-tab.is-active { background: var(--ink, #2a1f23); color: #fff; }
+  .ish-admin-tab.is-active { background: var(--ish-ginkgo, #2f5d46); color: #fff; }
   .ish-admin-tab:focus-visible { outline: 3px solid var(--focus-ring-color, #2f5d46); outline-offset: 2px; }
   .ish-admin-tab-count {
     min-inline-size: 1.4rem;
@@ -277,6 +332,9 @@
   .ish-latest-list li:last-child { border-block-end: 0; }
 
   @media (max-width: 767px) {
+    /* Phones: the header shows only the current page, never wrapping */
+    .ds-admin-header .ds-breadcrumb > li:not(:last-child) { display: none; }
+    .ds-admin-header .ds-breadcrumb-current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ish-admin-dl > div { grid-template-columns: 1fr; gap: 0.15rem; }
     .ish-admin-tabs { border-radius: 1rem; }
     .ish-admin-actions > * { flex: 1 1 calc(50% - 0.5rem); }

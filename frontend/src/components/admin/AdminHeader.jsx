@@ -85,7 +85,7 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
   const popoverRef = useRef(null);
   const reduced = usePrefersReducedMotion();
 
-  const name = user?.full_name?.trim() || user?.email || "Administrator";
+  const name = user?.full_name?.trim() || "Administrator";
   const breadcrumbs = getAdminBreadcrumbs(location.pathname);
   const currentBreadcrumb = breadcrumbs[breadcrumbs.length - 1]?.label || "Administration";
 
@@ -162,7 +162,7 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
           <Avatar name={name} size="sm" fallback="AD" />
           <div className="ds-admin-account-text">
             <strong>{name}</strong>
-            {user?.email && <small>{user.email}</small>}
+            <small>Administrator</small>
           </div>
           <ChevronDown
             size={16}
@@ -190,7 +190,6 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
                 <Avatar name={name} size="md" fallback="AD" />
                 <div className="ds-popover-identity">
                   <strong>{name}</strong>
-                  {user?.email && <small>{user.email}</small>}
                   <div style={{ marginBlockStart: "0.25rem" }}>
                     <StatusBadge status="Admin" />
                   </div>
@@ -240,11 +239,9 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
               <Avatar name={name} size="md" fallback="AD" />
               <div style={{ minInlineSize: 0 }}>
                 <strong style={{ display: "block" }}>{name}</strong>
-                {user?.email && (
-                  <span style={{ display: "block", fontSize: "0.875rem", color: "var(--ds-text-muted)", wordBreak: "break-word" }}>
-                    {user.email}
-                  </span>
-                )}
+                <span style={{ display: "block", fontSize: "0.875rem", color: "var(--ds-text-muted)" }}>
+                  Administrator
+                </span>
               </div>
             </div>
 

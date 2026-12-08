@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   FileVideo,
+  FolderOpen,
   Hand,
   ScanFace,
   Scissors,
@@ -284,9 +285,11 @@ export default function UploadVideo({ user }) {
                   {isDragging ? "Drop your video here" : "Drag a video here, or browse"}
                 </span>
                 <span className="ish-dropzone-hint">MP4, WebM or MOV · up to {MAX_MB} MB · {criteria.clip.minDurationSeconds}–{criteria.clip.maxDurationSeconds} s</span>
-                <span className="ds-btn ds-btn--secondary ds-btn--sm ish-dropzone-btn" aria-hidden="true">
-                  Browse files
+                <span className="ds-btn ds-btn--primary ds-btn--md ish-dropzone-btn" aria-hidden="true">
+                  <FolderOpen size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>Browse files</span>
                 </span>
+                <span className="ish-dropzone-or">or drop the file anywhere in this box</span>
               </label>
             ) : (
               <div className={`ish-stage is-preview ${invalid ? "is-invalid" : ""}`.trim()}>

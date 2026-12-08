@@ -471,3 +471,39 @@
     margin-block-start: var(--ds-space-4, 1rem);
   }
 }
+
+@layer components {
+  /* Shown only while the server has no Google client ID: same shape and
+     branding as Google's own button, disabled, with an explanation. */
+  .ish-google__fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    inline-size: min(100%, 25rem);
+    min-block-size: 2.75rem;
+    margin-inline: auto;
+    padding: 0 1.25rem;
+    border: 1px solid #dadce0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1f1f1f;
+    font-family: "Roboto", "DM Sans", Arial, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .ish-google__fallback:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+  }
+
+  .ish-google__note {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--ds-text-muted);
+  }
+}
