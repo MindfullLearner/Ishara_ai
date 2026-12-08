@@ -140,7 +140,7 @@
   .ish-auth .ds-input {
     min-block-size: var(--ctl-h-md);
     padding-block: 0.6875rem;
-    font-size: var(--fs-base);
+    font-size: var(--text-input);
     border-radius: var(--ctl-radius);
     background: var(--ds-bg-surface);
   }

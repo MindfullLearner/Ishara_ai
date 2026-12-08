@@ -5,6 +5,7 @@ import {
   Hand,
   RotateCcw,
   ScanFace,
+  ShieldCheck,
   Sun,
   Timer,
   Video,
@@ -382,14 +383,19 @@ export default function LiveCamera({ user }) {
     <UserShell user={user} onLogout={handleLogout} pageTitle="Live Camera">
       <div className="ish-flow">
         <header className="ish-page-head">
+          <p className="ish-page-eyebrow">Sign to translate</p>
           <h1 className="ds-h1">Live camera</h1>
           <p className="ish-page-lead">Frame yourself, record one phrase, then translate.</p>
         </header>
 
-        <StepBar steps={["Allow", "Frame", "Record", "Check", "Translate"]} current={stepIndex} label="Recording steps" />
+        <StepBar
+          steps={["Allow camera", "Frame", "Record", "Quality check", "Translate"]}
+          current={stepIndex}
+          label="Recording steps"
+        />
 
         <div className="ish-capture-grid">
-          <section className="ish-capture" aria-label={reviewing ? "Recorded video review" : "Camera preview"}>
+          <section className="ish-capture ish-studio" aria-label={reviewing ? "Recorded video review" : "Camera preview"}>
             {live && (
               <div className="ish-track-bar">
                 <div className="ish-track-bar-group">
@@ -506,9 +512,7 @@ export default function LiveCamera({ user }) {
               <QualityFailure result={failure} actionLabel="Retake" actionIcon={RotateCcw} onAction={recordAgain} />
             )}
 
-            {live && <p className="ish-privacy-line">Hand tracking runs on your device. Nothing is uploaded until you submit.</p>}
-
-            <div className="ish-controls" aria-live="polite">
+            <div className="ish-controls ish-studio-dock" aria-live="polite">
               {phase === "ready" && (
                 <>
                   <button
@@ -588,30 +592,34 @@ export default function LiveCamera({ user }) {
             </div>
           </section>
 
-          <aside className="ish-checklist" aria-labelledby="ish-checklist-title">
+          <aside className="ish-checklist ish-guide" aria-labelledby="ish-checklist-title">
             <h2 id="ish-checklist-title" className="ds-h4">
               Before you record
             </h2>
             <ul>
               <li>
-                <ScanFace size={20} strokeWidth={1.8} aria-hidden="true" />
+                <ScanFace size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>Head, shoulders and elbows in the frame</span>
               </li>
               <li>
-                <Hand size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Hand size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>Both hands visible the whole time</span>
               </li>
               <li>
-                <Sun size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Sun size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>Even light in front of you</span>
               </li>
               <li>
-                <Timer size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Timer size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>
                   One phrase, {criteria.clip.minDurationSeconds}–{criteria.clip.maxDurationSeconds} seconds
                 </span>
               </li>
             </ul>
+            <p className="ish-guide-note">
+              <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
+              <span>Hand tracking runs on your device. Nothing is uploaded until you submit.</span>
+            </p>
           </aside>
         </div>
 

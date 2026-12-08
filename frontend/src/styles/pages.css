@@ -1440,7 +1440,7 @@
   }
 
   .ds-metric-tile-label {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 600;
     color: var(--ds-text-muted);
   }
@@ -1455,7 +1455,7 @@
   }
 
   .ds-metric-tile-note {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-secondary);
   }
 
@@ -1490,7 +1490,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--ds-space-3);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
   }
 
   .ds-progress-track {
@@ -1877,12 +1877,12 @@
 
   .ds-tip-item strong {
     display: block;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
   }
 
   .ds-tip-item span {
     display: block;
-    font-size: 0.875rem;
+    font-size: var(--text-support);
     color: var(--ds-text-secondary);
   }
 
@@ -1985,7 +1985,7 @@
 
   .ds-settings-row-copy p {
     color: var(--ds-text-secondary);
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
   }
 
   .ds-dl-grid {
@@ -2002,13 +2002,13 @@
   }
 
   .ds-dl-grid dt {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 600;
     color: var(--ds-text-muted);
   }
 
   .ds-dl-grid dd {
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 600;
     color: var(--ds-text-primary);
     word-break: break-word;
@@ -2190,7 +2190,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ds-space-2);
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2248,7 +2248,7 @@
     border-radius: var(--ds-radius-full);
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 600;
     cursor: pointer;
     transition: border-color var(--ds-dur-fast) var(--ds-ease-standard);

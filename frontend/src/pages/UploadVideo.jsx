@@ -2,14 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  CheckCircle2,
+  Clock,
   FileVideo,
   FolderOpen,
+  Loader2,
+  RefreshCw,
+  TriangleAlert,
   Hand,
   ScanFace,
   Scissors,
   ShieldCheck,
+  Trash2,
   UploadCloud,
-  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { logoutUser } from "../api/auth";
@@ -81,6 +86,7 @@ export default function UploadVideo({ user }) {
   const [file, setFile] = useState(null);
   const [videoUrl, setVideoUrl] = useState("");
   const [duration, setDuration] = useState(null);
+  const [dimensions, setDimensions] = useState(null);
   const [previewState, setPreviewState] = useState("idle");
   const [fileError, setFileError] = useState("");
   const [fileErrorName, setFileErrorName] = useState("");
@@ -112,6 +118,7 @@ export default function UploadVideo({ user }) {
     setVideoUrl("");
     setFile(null);
     setDuration(null);
+    setDimensions(null);
     setPreviewState("idle");
     setPreviewError("");
     setSubmissionNotice("");
@@ -235,6 +242,20 @@ export default function UploadVideo({ user }) {
   const hasSelection = Boolean(file && videoUrl);
   const hasValidPreview = Boolean(file && videoUrl && previewState === "ready" && !previewError);
   const stepIndex = result ? 2 : qualityPassed ? 2 : submitting || qualityFailure ? 1 : 0;
+  const formatLabel = file ? VIDEO_FORMATS[file.name.split(".").pop()?.toLowerCase()]?.label : "";
+  const fileStatus = invalid
+    ? { tone: "error", label: "Can’t preview", Icon: TriangleAlert }
+    : qualityFailure
+      ? qualityFailure.unavailable
+        ? { tone: "error", label: "Check unavailable", Icon: TriangleAlert }
+        : { tone: "error", label: "Didn’t pass", Icon: TriangleAlert }
+      : submitting
+        ? { tone: "busy", label: "Checking…", Icon: Loader2, spin: true }
+        : qualityPassed || result
+          ? { tone: "ok", label: "Passed check", Icon: CheckCircle2 }
+          : previewState === "loading"
+            ? { tone: "busy", label: "Reading video…", Icon: Loader2, spin: true }
+            : { tone: "ready", label: "Ready to check", Icon: Clock };
 
   function startOver() {
     removeVideo();
@@ -245,11 +266,12 @@ export default function UploadVideo({ user }) {
     <UserShell user={user} onLogout={handleLogout} pageTitle="Upload Video">
       <div className="ish-flow">
         <header className="ish-page-head">
+          <p className="ish-page-eyebrow">From your device</p>
           <h1 className="ds-h1">Upload a video</h1>
           <p className="ish-page-lead">Choose a recording of your signing and we’ll translate it.</p>
         </header>
 
-        <StepBar steps={["Choose", "Check", "Translate"]} current={stepIndex} label="Upload steps" />
+        <StepBar steps={["Choose video", "Quality check", "Translate"]} current={stepIndex} label="Upload steps" />
 
         <input
           ref={inputRef}
@@ -261,7 +283,7 @@ export default function UploadVideo({ user }) {
         />
 
         <div className="ish-capture-grid">
-          <section className="ish-capture" aria-label="Video">
+          <section className="ish-capture ish-studio" aria-label="Video">
             {!hasSelection ? (
               <label
                 htmlFor="ish-upload-input"
@@ -282,14 +304,22 @@ export default function UploadVideo({ user }) {
                   <UploadCloud size={30} strokeWidth={1.7} />
                 </span>
                 <span className="ish-dropzone-title">
-                  {isDragging ? "Drop your video here" : "Drag a video here, or browse"}
+                  {isDragging ? "Release to add your video" : "Drag your video here"}
                 </span>
-                <span className="ish-dropzone-hint">MP4, WebM or MOV · up to {MAX_MB} MB · {criteria.clip.minDurationSeconds}–{criteria.clip.maxDurationSeconds} s</span>
-                <span className="ds-btn ds-btn--primary ds-btn--md ish-dropzone-btn" aria-hidden="true">
+                <span className="ish-dropzone-hint">
+                  {isDragging ? "We’ll check it before anything is uploaded." : "or choose a file from your device"}
+                </span>
+                <span className="ds-btn ds-btn--primary ds-btn--lg ish-dropzone-btn" aria-hidden="true">
                   <FolderOpen size={18} strokeWidth={2} aria-hidden="true" />
                   <span>Browse files</span>
                 </span>
-                <span className="ish-dropzone-or">or drop the file anywhere in this box</span>
+                <span className="ish-dropzone-specs" aria-label="Accepted videos">
+                  <span>MP4 · WebM · MOV</span>
+                  <span>Up to {MAX_MB} MB</span>
+                  <span>
+                    {criteria.clip.minDurationSeconds}–{criteria.clip.maxDurationSeconds} seconds
+                  </span>
+                </span>
               </label>
             ) : (
               <div className={`ish-stage is-preview ${invalid ? "is-invalid" : ""}`.trim()}>
@@ -309,6 +339,7 @@ export default function UploadVideo({ user }) {
                       return;
                     }
                     setDuration(Number.isFinite(video.duration) && video.duration >= 0 ? video.duration : null);
+                    setDimensions({ width: video.videoWidth, height: video.videoHeight });
                     setPreviewError("");
                     setPreviewState("ready");
                   }}
@@ -318,7 +349,7 @@ export default function UploadVideo({ user }) {
             )}
 
             {hasSelection && (
-              <div className="ish-file-card">
+              <div className={`ish-file-card is-${fileStatus.tone}`}>
                 <span className="ish-file-icon" aria-hidden="true">
                   <FileVideo size={20} strokeWidth={1.8} />
                 </span>
@@ -326,22 +357,29 @@ export default function UploadVideo({ user }) {
                   <strong className="ish-truncate" title={file.name}>
                     {file.name}
                   </strong>
-                  <span>
-                    {formatFileSize(file.size)}
-                    {previewState === "loading"
-                      ? " · Checking…"
-                      : duration !== null
-                        ? ` · ${formatDuration(duration)}`
-                        : ""}
-                  </span>
+                  <ul className="ish-file-meta" aria-label="Video details">
+                    {formatLabel && <li>{formatLabel}</li>}
+                    <li>{formatFileSize(file.size)}</li>
+                    {duration !== null && <li>{formatDuration(duration)}</li>}
+                    {dimensions && (
+                      <li>
+                        {dimensions.width}×{dimensions.height}
+                      </li>
+                    )}
+                  </ul>
                 </div>
+                <span className={`ish-file-status is-${fileStatus.tone}`} role="status">
+                  <fileStatus.Icon size={14} strokeWidth={2.2} aria-hidden="true" className={fileStatus.spin ? "ish-spin" : undefined} />
+                  {fileStatus.label}
+                </span>
                 {!submitting && !result && (
                   <div className="ish-file-actions">
-                    <Button variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>
-                      Replace
+                    <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()}>
+                      <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
+                      <span>Replace</span>
                     </Button>
-                    <button type="button" className="ish-icon-toggle" onClick={removeVideo} aria-label="Remove video">
-                      <X size={18} strokeWidth={2} aria-hidden="true" />
+                    <button type="button" className="ish-icon-toggle ish-file-remove" onClick={removeVideo} aria-label="Remove video">
+                      <Trash2 size={17} strokeWidth={1.9} aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -399,28 +437,34 @@ export default function UploadVideo({ user }) {
             )}
           </section>
 
-          <aside className="ish-checklist" aria-labelledby="ish-upload-tips">
+          <aside className="ish-checklist ish-guide" aria-labelledby="ish-upload-tips">
             <h2 id="ish-upload-tips" className="ds-h4">
               For the best result
             </h2>
             <ul>
               <li>
-                <ScanFace size={20} strokeWidth={1.8} aria-hidden="true" />
+                <ScanFace size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>Face and upper body clearly visible</span>
               </li>
               <li>
-                <Hand size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Hand size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>Both hands stay in the frame</span>
               </li>
               <li>
-                <Scissors size={20} strokeWidth={1.8} aria-hidden="true" />
+                <Scissors size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>One phrase, at least 480p</span>
               </li>
               <li>
-                <ShieldCheck size={20} strokeWidth={1.8} aria-hidden="true" />
-                <span>Only videos that pass are stored, privately</span>
+                <FileVideo size={18} strokeWidth={1.8} aria-hidden="true" />
+                <span>
+                  MP4, WebM or MOV, up to {MAX_MB} MB
+                </span>
               </li>
             </ul>
+            <p className="ish-guide-note">
+              <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
+              <span>Only videos that pass the check are stored, privately.</span>
+            </p>
           </aside>
         </div>
 

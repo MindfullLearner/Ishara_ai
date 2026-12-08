@@ -173,7 +173,7 @@
   .ds-h1 {
     font-family: var(--ds-font-display);
     font-weight: 600;
-    font-size: clamp(1.75rem, 1.45rem + 1.25vw, 2.5rem);
+    font-size: var(--text-page);
     line-height: 1.15;
     letter-spacing: var(--ds-display-tracking);
     text-wrap: balance;
@@ -186,7 +186,7 @@
   .ds-h2 {
     font-family: var(--ds-font-heading);
     font-weight: 700;
-    font-size: clamp(1.375rem, 1.22rem + 0.7vw, 1.875rem);
+    font-size: var(--text-section);
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -195,7 +195,7 @@
   .ds-h3 {
     font-family: var(--ds-font-heading);
     font-weight: 700;
-    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    font-size: var(--text-card);
     line-height: 1.28;
     letter-spacing: -0.015em;
   }
@@ -203,7 +203,7 @@
   .ds-h4 {
     font-family: var(--ds-font-heading);
     font-weight: 700;
-    font-size: clamp(1.03125rem, 1rem + 0.15vw, 1.125rem);
+    font-size: var(--text-card-sm);
     line-height: 1.35;
   }
 
@@ -214,18 +214,18 @@
   }
 
   .ds-body {
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
 
   .ds-body-s,
   .ds-body-sm {
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     line-height: 1.5;
   }
 
   .ds-caption {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: 0.01em;
@@ -234,7 +234,7 @@
   .ds-eyebrow {
     font-family: var(--ds-font-ui);
     font-weight: 700;
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     line-height: 1.2;
     letter-spacing: 0.14em;
     text-transform: uppercase;

@@ -3,7 +3,22 @@
 @layer pages {
   /* ---------- Shell ---------- */
   /* Same paper canvas, surfaces and borders as the user workspace. */
+  /* Denser admin reading scale: same tokens, one step tighter. */
   .ds-admin-layout {
+    --text-page: clamp(1.625rem, 1.42rem + 0.65vw, 2rem);        /* 26–32 */
+    --text-section: clamp(1.25rem, 1.15rem + 0.35vw, 1.4375rem); /* 20–23 */
+    --text-card: clamp(1rem, 0.97rem + 0.12vw, 1.0625rem);       /* 16–17 */
+    --text-card-sm: 0.9375rem;
+    --text-lead: 0.9375rem;
+    --text-body: 0.9375rem;
+    --text-table: 0.875rem;
+    /* Re-resolve the older aliases against the admin values */
+    --fs-h1: var(--text-page);
+    --fs-h2: var(--text-section);
+    --fs-h3: var(--text-card);
+    --fs-h4: var(--text-card-sm);
+    --fs-lg: var(--text-lead);
+    --fs-base: var(--text-body);
     --uw-border: #e2d9c8;
     --uw-surface: #fffaf0;
     --uw-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 12px 32px -24px rgba(42, 31, 35, 0.28);
@@ -76,7 +91,7 @@
     letter-spacing: 0.08em;
   }
   .ds-admin-group-label {
-    font-size: 0.72rem;
+    font-size: var(--text-th);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -85,7 +100,7 @@
   .ds-admin-nav-link {
     min-block-size: var(--ctl-h-md, 48px);
     border-radius: var(--ctl-radius, 12px);
-    font-size: 0.95rem;
+    font-size: var(--text-nav);
     font-weight: 600;
   }
   .ds-admin-nav-link:focus-visible {
@@ -146,8 +161,8 @@
   }
   .ds-admin-content .ds-page-header h1,
   .ds-admin-content .ds-page-header .ds-h1 {
-    font-size: var(--fs-h1, 2rem);
-    letter-spacing: -0.02em;
+    font-size: var(--text-page);
+    letter-spacing: var(--tracking-heading);
   }
   .ds-admin-content .ds-card,
   .ds-admin-content .ds-table-card,
@@ -176,7 +191,7 @@
   .ds-admin-content .ds-select,
   .ds-admin-content .ds-textarea {
     border-radius: var(--ctl-radius, 12px);
-    font-size: 1rem;
+    font-size: var(--text-input);
   }
   .ds-admin-content .ds-input,
   .ds-admin-content .ds-select {
@@ -187,7 +202,7 @@
   }
   .ds-admin-content .ds-table th {
     text-align: start;
-    font-size: 0.75rem;
+    font-size: var(--text-th);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -335,7 +350,7 @@
     border-radius: 1rem;
     background: var(--ds-surface-2, #efebe2);
   }
-  .ish-video-stat strong { font-family: var(--ds-font-display); font-size: 1.6rem; line-height: 1.1; }
+  .ish-video-stat strong { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.1; }
   .ish-video-stat span { font-size: var(--fs-label, 14px); color: var(--ds-text-muted, #6e6064); }
   .ish-latest-list { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
   .ish-latest-list li {

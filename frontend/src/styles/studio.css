@@ -1,0 +1,553 @@
+/* =========================================================
+   Capture studio: the shared design for Live camera and Upload.
+   One centred head, one step track, one framed "studio" card that
+   holds the preview (or dropzone) with its controls docked beneath,
+   and a compact guidance card beside it. Built on tokens.css.
+   ========================================================= */
+@layer pages {
+  /* ---------- Page frame ---------- */
+  .ds-user-shell .ish-flow:has(> .ish-capture-grid) {
+    max-inline-size: 84rem;
+    margin-inline: auto;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-page-head {
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-page-head .ish-page-lead {
+    margin-inline: auto;
+  }
+
+  .ds-user-shell .ish-page-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--ish-vermilion-ink);
+  }
+
+  .ds-user-shell .ish-page-eyebrow::before,
+  .ds-user-shell .ish-page-eyebrow::after {
+    content: "";
+    inline-size: 1.25rem;
+    block-size: 1px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  /* ---------- Step track ---------- */
+  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-stepbar {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-inline: auto;
+    padding: 0.4375rem 1rem 0.4375rem 0.5rem;
+    gap: 0.625rem;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 250, 240, 0.8);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ds-user-shell .ish-stepbar-item {
+    flex: 0 0 auto;
+    gap: 0.5rem;
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-medium);
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-stepbar-item:not(:last-child)::after {
+    flex: 0 0 clamp(1rem, 2.4vw, 2rem);
+    min-inline-size: 0;
+    block-size: 1.5px;
+    margin-inline-start: 0.125rem;
+    background: var(--border-card-strong);
+  }
+
+  .ds-user-shell .ish-stepbar-item.is-done:not(:last-child)::after {
+    background: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-stepbar-dot {
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    border: 1.5px solid var(--border-card-strong);
+    background: var(--surface-card);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-stepbar-item.is-current {
+    color: var(--ish-ginkgo-deep);
+    font-weight: var(--weight-semibold);
+  }
+
+  .ds-user-shell .ish-stepbar-item.is-current .ish-stepbar-dot {
+    border-color: var(--ish-ginkgo);
+    background: var(--ish-ginkgo);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(47, 93, 70, 0.14);
+  }
+
+  .ds-user-shell .ish-stepbar-item.is-done {
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-stepbar-item.is-done .ish-stepbar-dot {
+    border-color: var(--ish-ginkgo);
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  /* ---------- Layout ---------- */
+  @media (min-width: 1024px) {
+    .ds-user-shell .ish-capture-grid {
+      grid-template-columns: minmax(0, 1fr) clamp(15.5rem, 19vw, 18rem);
+      gap: clamp(1rem, 1.6vw, 1.5rem);
+    }
+  }
+
+  /* ---------- Studio card ---------- */
+  .ds-user-shell .ish-studio {
+    gap: 0.75rem;
+    padding: clamp(0.5rem, 0.9vw, 0.75rem);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-panel);
+    background: linear-gradient(180deg, var(--surface-card), #fbf4e6);
+    box-shadow:
+      var(--shadow-card),
+      0 40px 80px -60px rgba(31, 66, 50, 0.45);
+  }
+
+  .ds-user-shell .ish-studio > .ish-track-bar {
+    padding: 0.25rem 0.5rem 0;
+  }
+
+  .ds-user-shell .ish-studio-dock:empty {
+    display: none;
+  }
+
+  .ds-user-shell .ish-studio-dock {
+    padding: 0.25rem 0.5rem 0.5rem;
+  }
+
+  /* ---------- Stage (camera, review and upload preview) ----------
+     16:9, capped to the viewport so controls stay visible. The video
+     uses object-fit, so the feed keeps its proportions. */
+  .ds-user-shell .ish-studio .ish-stage {
+    aspect-ratio: 16 / 9;
+    max-block-size: max(22rem, calc(100svh - 17rem));
+    border-radius: calc(var(--radius-panel) - 0.5rem);
+    background:
+      radial-gradient(70% 60% at 85% 0%, rgba(251, 243, 226, 0.08), transparent 65%),
+      linear-gradient(160deg, #3b5f48 0%, #2f5d46 52%, #264f3b 100%);
+    box-shadow: inset 0 0 0 1px rgba(31, 66, 50, 0.2);
+  }
+
+  .ds-user-shell .ish-studio .ish-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0.5rem;
+    border: 1px solid rgba(251, 243, 226, 0.12);
+    border-radius: calc(var(--radius-panel) - 0.875rem);
+    pointer-events: none;
+  }
+
+  /* Viewfinder corners while waiting for the camera */
+  .ds-user-shell .ish-studio .ish-stage.is-permission::before {
+    --c: rgba(251, 243, 226, 0.4);
+    content: "";
+    position: absolute;
+    inset: clamp(1.25rem, 3vw, 2rem);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 1.75rem 1.5px,
+      linear-gradient(var(--c), var(--c)) top left / 1.5px 1.75rem,
+      linear-gradient(var(--c), var(--c)) top right / 1.75rem 1.5px,
+      linear-gradient(var(--c), var(--c)) top right / 1.5px 1.75rem,
+      linear-gradient(var(--c), var(--c)) bottom left / 1.75rem 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1.5px 1.75rem,
+      linear-gradient(var(--c), var(--c)) bottom right / 1.75rem 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1.5px 1.75rem;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .ds-user-shell .ish-stage-message {
+    gap: 0.75rem;
+  }
+
+  .ds-user-shell .ish-stage-icon {
+    inline-size: 4.25rem;
+    block-size: 4.25rem;
+    margin-block-end: 0.25rem;
+    border-radius: 50%;
+    background: rgba(251, 243, 226, 0.1);
+    border: 1px solid rgba(251, 243, 226, 0.26);
+    color: #fbf3e2;
+    box-shadow:
+      0 0 0 12px rgba(251, 243, 226, 0.045),
+      0 0 0 26px rgba(251, 243, 226, 0.03);
+  }
+
+  .ds-user-shell .ish-stage-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-section);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-heading);
+    color: #fbf3e2;
+  }
+
+  .ds-user-shell .ish-stage-text {
+    max-inline-size: 36ch;
+    margin-block-end: 0.5rem;
+    font-size: var(--text-body-sm);
+    color: rgba(251, 243, 226, 0.8);
+  }
+
+  .ds-user-shell .ish-stage-chip.is-recording {
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 767px) {
+    .ds-user-shell .ish-studio .ish-stage {
+      aspect-ratio: 4 / 3;
+      max-block-size: none;
+    }
+
+    .ds-user-shell .ish-studio .ish-stage.is-permission {
+      aspect-ratio: auto;
+      min-block-size: 22rem;
+    }
+  }
+
+  /* ---------- Record controls ---------- */
+  .ds-user-shell .ish-record-btn {
+    inline-size: 4.75rem;
+    block-size: 4.75rem;
+    border: 3px solid var(--ish-coral);
+    background: var(--surface-card);
+    box-shadow:
+      0 0 0 6px rgba(232, 85, 63, 0.1),
+      0 14px 28px -14px rgba(176, 42, 30, 0.6);
+  }
+
+  .ds-user-shell .ish-record-btn-core {
+    background: var(--ish-coral);
+  }
+
+  .ds-user-shell .ish-record-btn:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 4px var(--surface-card),
+      0 0 0 7px var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-record-btn:disabled,
+  .ds-user-shell .ish-record-btn[aria-disabled="true"] {
+    border-color: var(--border-card-strong);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .ds-user-shell .ish-record-btn:disabled .ish-record-btn-core,
+  .ds-user-shell .ish-record-btn[aria-disabled="true"] .ish-record-btn-core {
+    background: var(--border-card-strong);
+  }
+
+  .ds-user-shell .ish-controls-hint {
+    font-size: var(--text-body-sm);
+    color: var(--ds-text-secondary);
+  }
+
+  /* ---------- Guidance card ---------- */
+  .ds-user-shell .ish-guide {
+    padding: 1.25rem;
+    border: 1px solid var(--border-card);
+    border-radius: var(--uw-radius);
+    background: rgba(255, 250, 240, 0.7);
+    box-shadow: none;
+  }
+
+  .ds-user-shell .ish-guide :is(.ds-h4, h2) {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-card-sm);
+    font-weight: var(--weight-semibold);
+  }
+
+  .ds-user-shell .ish-guide ul {
+    gap: 0;
+    margin-block-start: 0.5rem;
+  }
+
+  .ds-user-shell .ish-guide li {
+    align-items: center;
+    gap: 0.625rem;
+    padding-block: 0.5625rem;
+    font-size: var(--text-body-sm);
+    line-height: 1.4;
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-guide li + li {
+    border-block-start: 1px solid var(--border-card);
+  }
+
+  .ds-user-shell .ish-guide li svg {
+    flex-shrink: 0;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0.375rem;
+    border-radius: 0.5rem;
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-guide-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px dashed var(--border-card-strong);
+    font-size: var(--text-support);
+    line-height: 1.45;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-guide-note svg {
+    flex-shrink: 0;
+    margin-block-start: 0.0625rem;
+    color: var(--ish-ginkgo);
+  }
+
+  /* ---------- Dropzone ---------- */
+  .ds-user-shell .ish-studio .ish-dropzone {
+    aspect-ratio: 16 / 9;
+    min-block-size: 22rem;
+    max-block-size: max(22rem, calc(100svh - 17rem));
+    gap: 0.5rem;
+    border: 2px dashed #b9cdbd;
+    border-radius: calc(var(--radius-panel) - 0.5rem);
+    background:
+      radial-gradient(55% 60% at 50% 40%, rgba(236, 242, 237, 0.95), rgba(236, 242, 237, 0) 72%),
+      #fbf6ea;
+    cursor: pointer;
+    transition:
+      border-color var(--ds-dur-fast) var(--ds-ease-standard),
+      background-color var(--ds-dur-fast) var(--ds-ease-standard),
+      box-shadow var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone:hover {
+    border-color: #8fb19a;
+    background-color: #f7f1e2;
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone:focus-visible {
+    outline: none;
+    border-color: var(--ish-ginkgo);
+    box-shadow: var(--ring-focus);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone.is-dragging {
+    border-style: solid;
+    border-color: var(--ish-ginkgo);
+    background:
+      radial-gradient(60% 65% at 50% 40%, rgba(221, 232, 224, 0.95), rgba(221, 232, 224, 0.3) 75%),
+      var(--ish-ginkgo-tint);
+    box-shadow: inset 0 0 0 4px rgba(47, 93, 70, 0.08);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone.is-error {
+    border-color: rgba(176, 42, 30, 0.45);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    margin-block-end: 0.75rem;
+    border: 1px solid #cfdfd4;
+    border-radius: 50%;
+    background: var(--surface-card);
+    color: var(--ish-ginkgo);
+    box-shadow:
+      0 0 0 12px rgba(47, 93, 70, 0.05),
+      0 0 0 26px rgba(47, 93, 70, 0.03),
+      0 14px 26px -18px rgba(31, 66, 50, 0.55);
+    transition:
+      transform var(--ds-dur-base) var(--ds-ease-enter),
+      background-color var(--ds-dur-fast) var(--ds-ease-standard),
+      color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone:hover .ish-dropzone-icon {
+    transform: translateY(-2px);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone.is-dragging .ish-dropzone-icon {
+    transform: translateY(-4px) scale(1.05);
+    background: var(--ish-ginkgo);
+    border-color: var(--ish-ginkgo);
+    color: #fff;
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-section);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-heading);
+    color: var(--ds-text-primary);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone-hint {
+    font-size: var(--text-body-sm);
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-studio .ish-dropzone-btn {
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+    pointer-events: none; /* the whole box is the label */
+  }
+
+  .ds-user-shell .ish-dropzone-specs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+  }
+
+  .ds-user-shell .ish-dropzone-specs span {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 250, 240, 0.9);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--ds-text-secondary);
+  }
+
+  @media (max-width: 767px) {
+    .ds-user-shell .ish-studio .ish-dropzone {
+      aspect-ratio: auto;
+      min-block-size: 20rem;
+      max-block-size: none;
+      padding-block: 2rem;
+    }
+  }
+
+  /* ---------- Selected file ---------- */
+  .ds-user-shell .ish-studio .ish-file-card {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--border-card);
+    border-radius: 1rem;
+    background: var(--surface-card);
+  }
+
+  .ds-user-shell .ish-studio .ish-file-card.is-error {
+    border-color: var(--ds-danger-border);
+  }
+
+  .ds-user-shell .ish-studio .ish-file-copy {
+    flex: 1 1 14rem;
+    gap: 0.125rem;
+  }
+
+  .ds-user-shell .ish-studio .ish-file-copy strong {
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+  }
+
+  .ds-user-shell .ish-file-meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-support);
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-file-meta li + li::before {
+    content: "·";
+    margin-inline: 0.4375rem;
+    opacity: 0.7;
+  }
+
+  .ds-user-shell .ish-file-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .ds-user-shell .ish-file-status.is-ready { background: var(--ish-paper-sunken); color: var(--ds-text-secondary); }
+  .ds-user-shell .ish-file-status.is-busy { background: var(--ish-popcorn-soft); color: var(--ish-popcorn-ink); }
+  .ds-user-shell .ish-file-status.is-ok { background: var(--ish-ginkgo-tint); color: var(--ish-ginkgo-deep); }
+  .ds-user-shell .ish-file-status.is-error { background: var(--ds-danger-bg); color: var(--ds-danger-fg); }
+
+  .ds-user-shell .ish-file-actions {
+    gap: 0.375rem;
+  }
+
+  .ds-user-shell .ish-file-actions .ds-btn {
+    gap: 0.375rem;
+  }
+
+  .ds-user-shell .ish-file-remove {
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-file-remove:hover {
+    color: var(--ds-danger-fg);
+    background: var(--ds-danger-bg);
+  }
+
+  .ish-spin {
+    animation: ish-spin 0.9s linear infinite;
+  }
+
+  @keyframes ish-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ish-spin { animation: none; }
+    .ds-user-shell .ish-studio .ish-dropzone-icon { transition: none; }
+  }
+
+  @media (max-width: 560px) {
+    .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-stepbar {
+      gap: 0.3125rem;
+      padding: 0.375rem 0.625rem 0.375rem 0.375rem;
+    }
+
+    .ds-user-shell .ish-stepbar-item {
+      gap: 0.3125rem;
+    }
+
+    .ds-user-shell .ish-stepbar-item:not(:last-child)::after {
+      flex-basis: 0.625rem;
+    }
+  }
+}

@@ -67,7 +67,7 @@
   }
 
   .ds-user-shell .ish-page-head .ds-h1 {
-    font-size: clamp(2rem, 1.55rem + 1.6vw, 2.75rem);
+    font-size: var(--text-page);
     line-height: 1.1;
   }
 
@@ -180,7 +180,7 @@
 
   .ds-user-shell .ish-start-hero-title {
     font-weight: 500;
-    font-size: clamp(2rem, 1.55rem + 1.3vw, 2.625rem);
+    font-size: var(--text-page);
   }
 
   .ds-user-shell .ish-start-hero-icon {
@@ -320,7 +320,7 @@
   .ds-user-shell .ish-start-alt-copy strong {
     font-family: var(--ds-font-serif);
     font-weight: 600;
-    font-size: 1.1875rem;
+    font-size: var(--text-card);
     letter-spacing: -0.01em;
   }
   /* ---------------------------------------------------------

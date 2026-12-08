@@ -173,8 +173,8 @@
 
   .ish-empty-title {
     font-family: var(--ds-font-heading);
-    font-size: var(--fs-h4);
-    font-weight: 700;
+    font-size: var(--text-card);
+    font-weight: var(--weight-semibold);
     color: var(--ds-text-primary);
   }
 
@@ -535,8 +535,8 @@
 
   .ish-tip-title {
     flex: 1 1 auto;
-    font-size: var(--fs-base);
-    font-weight: 800;
+    font-size: var(--text-card-sm);
+    font-weight: var(--weight-semibold);
     color: var(--ish-yellow-ink);
   }
 

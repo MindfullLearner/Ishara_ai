@@ -8,16 +8,17 @@
 @layer tokens {
   :root {
     /* ---------- Type scale (1rem = 16px) ---------- */
-    --fs-label: 0.875rem;   /* 14px — small labels, captions, badges */
-    --fs-sm: 0.9375rem;     /* 15px — secondary text, table cells */
-    --fs-base: 1rem;        /* 16px — body, inputs, buttons */
-    --fs-nav: 1rem;         /* 16px — navigation */
-    --fs-lg: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);   /* 18–20px */
-    --fs-h4: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);    /* 18–20px */
-    --fs-h3: clamp(1.25rem, 1.16rem + 0.4vw, 1.5rem);      /* 20–24px */
-    --fs-h2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);          /* 24–32px */
-    --fs-h1: clamp(2rem, 1.6rem + 1.7vw, 2.75rem);         /* 32–44px */
-    --fs-display: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem); /* 44–76px */
+    /* Aliases of the central scale in tokens.css */
+    --fs-label: var(--text-label);
+    --fs-sm: var(--text-body-sm);
+    --fs-base: var(--text-body);
+    --fs-nav: var(--text-nav);
+    --fs-lg: var(--text-lead);
+    --fs-h4: var(--text-card-sm);
+    --fs-h3: var(--text-card);
+    --fs-h2: var(--text-section);
+    --fs-h1: var(--text-page);
+    --fs-display: var(--text-hero);
 
     --lh-tight: 1.1;
     --lh-heading: 1.2;
@@ -29,9 +30,9 @@
     --ls-eyebrow: 0.08em;
 
     /* ---------- Controls ---------- */
-    --ctl-h-sm: 2.5rem;    /* 40px */
-    --ctl-h-md: 3rem;      /* 48px */
-    --ctl-h-lg: 3.5rem;    /* 56px */
+    --ctl-h-sm: var(--control-h-sm);
+    --ctl-h-md: var(--control-h-md);
+    --ctl-h-lg: var(--control-h-lg);
     --ctl-radius: 0.75rem; /* 12px */
     --ctl-border: 1.5px;
     --ctl-transition:
@@ -49,6 +50,7 @@
     --ink-on-yellow: #2a1f23;
 
     --radius-card: 1.25rem;
+    --ctl-font: var(--text-button);
   }
 }
 
@@ -143,9 +145,9 @@
     padding-inline: 1.375rem;
     border: var(--ctl-border) solid transparent;
     border-radius: var(--ctl-radius);
-    font-family: var(--ds-font-ui);
-    font-size: var(--fs-base);
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: var(--text-button);
+    font-weight: var(--weight-semibold);
     line-height: 1.2;
     letter-spacing: 0.005em;
     text-decoration: none;
@@ -177,7 +179,7 @@
     min-block-size: var(--ctl-h-sm);
     padding-block: 0.4375rem;
     padding-inline: 1rem;
-    font-size: var(--fs-sm);
+    font-size: var(--text-button-sm);
     border-radius: 0.625rem;
   }
 
@@ -185,7 +187,7 @@
   .ds-btn--hero {
     min-block-size: var(--ctl-h-lg);
     padding-inline: 1.75rem;
-    font-size: 1.0625rem;
+    font-size: var(--text-button-lg);
     border-radius: 0.875rem;
   }
 
@@ -381,7 +383,7 @@
 
   .ds-field-label {
     font-size: var(--fs-label);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
     line-height: var(--lh-label);
     color: var(--ds-text-primary);
     letter-spacing: 0.005em;
@@ -420,7 +422,7 @@
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
     font-family: var(--ds-font-ui);
-    font-size: var(--fs-base); /* 16px also prevents iOS zoom on focus */
+    font-size: var(--text-input); /* 16px also prevents iOS zoom on focus */
     line-height: 1.4;
     box-shadow: inset 0 1px 2px rgba(42, 31, 35, 0.04);
     transition: var(--ctl-transition);

@@ -13,7 +13,7 @@
     border: 1.5px solid transparent;
     border-radius: var(--ds-radius-sm);
     font-family: var(--ds-font-ui);
-    font-size: 0.9375rem;
+    font-size: var(--text-button);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.005em;
@@ -41,7 +41,7 @@
   .ds-btn--sm {
     min-block-size: 2.25rem; /* 36px dense desktop */
     padding-inline: var(--ds-space-4);
-    font-size: 0.875rem;
+    font-size: var(--text-button-sm);
   }
 
   @media (max-width: 1023px) {
@@ -53,13 +53,13 @@
   .ds-btn--lg {
     min-block-size: 3.25rem; /* 52px */
     padding-inline: var(--ds-space-6);
-    font-size: 1rem;
+    font-size: var(--text-button-lg);
   }
 
   .ds-btn--hero {
     min-block-size: 3.5rem; /* 56px */
     padding-inline: 1.75rem;
-    font-size: 1rem;
+    font-size: var(--text-button-lg);
   }
 
   .ds-btn--full {
@@ -314,8 +314,8 @@
   }
 
   .ds-field-label {
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
     line-height: 1.3;
     letter-spacing: 0.005em;
     color: var(--ds-text-secondary);
@@ -337,7 +337,7 @@
     border-radius: var(--ds-radius-sm);
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
-    font-size: 1rem;
+    font-size: var(--text-input);
     line-height: 1.4;
     box-shadow: 0 1px 2px rgba(var(--ds-shadow-color), 0.03);
     transition:
@@ -406,7 +406,7 @@
 
   .ds-select--toolbar {
     min-block-size: 2.75rem; /* 44px */
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
   }
 
   .ds-textarea {
@@ -415,7 +415,7 @@
   }
 
   .ds-field-helper {
-    font-size: 0.875rem;
+    font-size: var(--text-support);
     line-height: 1.45;
     color: var(--ds-text-muted);
   }
@@ -424,7 +424,7 @@
     display: inline-flex;
     align-items: flex-start;
     gap: 0.375rem;
-    font-size: 0.875rem;
+    font-size: var(--text-support);
     font-weight: 600;
     line-height: 1.4;
     color: var(--ds-status-error);
@@ -457,7 +457,7 @@
     border-radius: var(--ds-radius-xs);
     background: transparent;
     color: var(--ds-text-link);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 700;
     cursor: pointer;
     transition: background-color var(--ds-dur-fast) var(--ds-ease-standard);
@@ -472,7 +472,7 @@
     flex-wrap: wrap;
     gap: 0.375rem 1rem;
     margin-block-start: 0.25rem;
-    font-size: 0.875rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -516,7 +516,7 @@
   .ds-password-strength[data-score="4"] .is-on { background: var(--ish-ginkgo, #2f5d46); }
 
   .ds-password-strength__label {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 600;
     color: var(--ds-text-muted);
   }
@@ -526,7 +526,7 @@
 
   .ds-password-policy__intro {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -601,7 +601,7 @@
     padding-block: 0.5rem;
     padding-inline-start: 2.75rem;
     padding-inline-end: 2.625rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-input);
     line-height: 1.4;
   }
 
@@ -650,7 +650,7 @@
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
     font-weight: 600;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     cursor: pointer;
     transition:
       background-color var(--ds-dur-fast) var(--ds-ease-standard),
@@ -688,7 +688,7 @@
     padding: var(--ds-space-3) var(--ds-space-4);
     border-radius: var(--ds-radius-md);
     border: 1px solid currentColor;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     line-height: 1.5;
     box-shadow: var(--ds-shadow-1);
     animation: ds-fade-rise var(--ds-dur-base) var(--ds-ease-enter) both;
@@ -749,7 +749,7 @@
     border: 1px solid var(--ds-info-border);
     box-shadow: var(--ds-shadow-1);
     color: var(--ds-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     line-height: 1.5;
   }
 
@@ -776,7 +776,7 @@
     padding-inline: 0.625rem;
     border-radius: var(--ds-radius-full);
     border: 1px solid transparent;
-    font-size: 0.8125rem; /* 13px minimum */
+    font-size: var(--text-support); /* 13px minimum */
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -1027,7 +1027,7 @@
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-muted);
   }
 
@@ -1052,7 +1052,7 @@
     gap: 0.375rem;
     min-block-size: 2.75rem;
     padding-inline: 0.25rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-weight: 700;
     color: var(--ds-text-link);
     text-decoration: none;
@@ -1102,7 +1102,7 @@
 
   .ds-empty-desc {
     color: var(--ds-text-secondary);
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
   }
 
   .ds-empty-actions {
@@ -1239,7 +1239,7 @@
   }
 
   .ds-popover-identity strong {
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1247,7 +1247,7 @@
   }
 
   .ds-popover-identity small {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1265,7 +1265,7 @@
     border-radius: var(--ds-radius-sm);
     background: transparent;
     color: var(--ds-text-primary);
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-weight: 600;
     text-decoration: none;
     text-align: start;
@@ -1322,8 +1322,8 @@
   }
 
   .ds-toolbar-filter-item label {
-    font-size: 0.8125rem;
-    font-weight: 700;
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
     color: var(--ds-text-secondary);
   }
 
@@ -1349,7 +1349,7 @@
     border-radius: var(--ds-radius-full);
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 600;
     cursor: pointer;
     transition:
@@ -1406,7 +1406,7 @@
     background-color: var(--ds-bg-sunken);
     border-block-end: 1px solid var(--ds-border-subtle);
     color: var(--ds-text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--text-th);
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1436,7 +1436,7 @@
   .ds-table tbody td {
     padding-block: 0.875rem;
     padding-inline: var(--ds-space-4);
-    font-size: 0.9375rem;
+    font-size: var(--text-table);
     line-height: 1.4;
     vertical-align: middle;
   }
@@ -1455,7 +1455,7 @@
     padding: var(--ds-space-3) var(--ds-space-4);
     border-block-start: 1px solid var(--ds-border-divider);
     background-color: var(--ds-bg-ivory);
-    font-size: 0.875rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -1518,7 +1518,7 @@
 
     .ds-table-card--responsive .ds-table tbody td::before {
       content: attr(data-label);
-      font-size: 0.8125rem;
+      font-size: var(--text-support);
       font-weight: 600;
       color: var(--ds-text-muted);
       text-align: start;
@@ -1571,7 +1571,7 @@
     border-radius: var(--ds-radius-sm);
     background-color: var(--ds-bg-surface);
     color: var(--ds-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -1671,7 +1671,7 @@
     background-color: var(--ds-bg-surface);
     border: 1px solid var(--ds-border-subtle);
     color: var(--ds-text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 700;
   }
 
@@ -1697,7 +1697,7 @@
     align-items: center;
     gap: var(--ds-space-3);
     color: var(--ds-text-muted);
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
   }
 
@@ -1739,7 +1739,7 @@
 
   .ds-step-note {
     display: block;
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
     font-weight: 400;
   }
@@ -1778,7 +1778,7 @@
 
   .ds-auth-card .ds-password-rules {
     gap: 0.25rem 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
   }
 
   .ds-google-frame .ish-google-identity-button {
@@ -2021,7 +2021,7 @@
     .ds-auth-form-pane .ds-input {
       min-block-size: 2.625rem;
       padding-block: 0.4375rem;
-      font-size: 0.9375rem;
+      font-size: var(--text-input);
     }
 
     .ds-auth-form-pane .ds-password-toggle {
@@ -2038,7 +2038,7 @@
 
   .ds-auth-heading p {
     color: var(--ds-text-muted);
-    font-size: 0.9375rem;
+    font-size: var(--text-lead);
   }
 
   .ds-auth-form {
@@ -2063,7 +2063,7 @@
   }
 
   .ds-auth-forgot-link {
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 600;
     text-decoration: none;
   }
@@ -2075,7 +2075,7 @@
   .ds-auth-footer-note {
     margin-block-start: 1.125rem;
     text-align: center;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-secondary);
   }
 
@@ -2093,7 +2093,7 @@
     gap: var(--ds-space-3);
     margin-block: 0.875rem;
     color: var(--ds-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -2180,7 +2180,7 @@
       padding-inline: var(--ds-space-3);
       border-radius: var(--ds-radius-sm);
       color: var(--ds-text-secondary);
-      font-size: 0.9375rem;
+      font-size: var(--text-nav);
       font-weight: 600;
       text-decoration: none;
       white-space: nowrap;
@@ -2277,7 +2277,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     font-weight: 700;
     color: var(--ds-text-primary);
   }
@@ -2340,7 +2340,7 @@
     min-inline-size: 3rem;
     min-block-size: 4rem;
     color: var(--ds-text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
     font-weight: 600;
     text-decoration: none;
   }
@@ -2481,7 +2481,7 @@
     margin-block-end: 0.25rem;
     color: var(--ds-text-muted);
     font-family: var(--ds-font-ui);
-    font-size: 0.6875rem;
+    font-size: var(--text-th);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -2496,7 +2496,7 @@
     padding-inline: var(--ds-space-3);
     border-radius: var(--ds-radius-sm);
     color: var(--ds-text-secondary);
-    font-size: 0.9375rem;
+    font-size: var(--text-nav);
     font-weight: 600;
     text-decoration: none;
     isolation: isolate;
@@ -2631,12 +2631,12 @@
   }
 
   .ds-admin-account-text strong {
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-primary);
   }
 
   .ds-admin-account-text small {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -2667,7 +2667,7 @@
     padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-6);
     border-block-start: 1px solid var(--ds-border-divider);
     color: var(--ds-text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;

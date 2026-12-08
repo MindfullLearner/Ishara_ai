@@ -90,7 +90,7 @@
       min-block-size: 0;
       padding-inline: 0.75rem;
       border-radius: 0;
-      font-size: 0.9375rem;
+      font-size: var(--text-nav);
       font-weight: 500;
       letter-spacing: 0.005em;
       color: var(--ds-text-secondary);
@@ -154,7 +154,7 @@
 
   .ds-user-shell .ds-user-account-name {
     max-inline-size: 8rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-weight: 600;
   }
 
@@ -186,14 +186,14 @@
 
   .ds-user-shell .ds-popover-identity strong {
     font-family: var(--ds-font-serif);
-    font-size: 1.0625rem;
+    font-size: var(--text-card-sm);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--ds-text-primary);
   }
 
   .ds-user-shell .ds-popover-identity small {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -207,7 +207,7 @@
     min-block-size: 2.625rem;
     padding-inline: 0.75rem;
     border-radius: 0.625rem;
-    font-size: 0.9375rem;
+    font-size: var(--text-body-sm);
     font-weight: 500;
     color: var(--ds-text-primary);
   }
@@ -254,7 +254,7 @@
   }
 
   .ds-user-shell .ds-bottom-tab {
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     font-weight: 600;
   }
 
@@ -285,30 +285,6 @@
     }
   }
 
-  /* Camera and Upload: a centred workspace. Heading and step bar sit
-     centred above a large stage; guidance sits beside it on wide screens. */
-  .ds-user-shell .ish-flow:has(> .ish-capture-grid) {
-    max-inline-size: 86rem;
-    margin-inline: auto;
-    gap: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-page-head {
-    align-items: center;
-    text-align: center;
-  }
-
-  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-page-head .ish-page-lead {
-    margin-inline: auto;
-  }
-
-  .ds-user-shell .ish-flow:has(> .ish-capture-grid) > .ish-stepbar {
-    inline-size: 100%;
-    max-inline-size: 46rem;
-    margin-inline: auto;
-    margin-block-end: 0.25rem;
-  }
-
   /* =======================================================
      2. Page rhythm and headings
      ======================================================= */
@@ -327,7 +303,7 @@
   }
 
   .ds-user-shell .ish-page-head .ds-h1 {
-    font-size: clamp(2.125rem, 1.6rem + 1.6vw, 2.875rem);
+    font-size: var(--text-page);
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.025em;
@@ -335,13 +311,13 @@
 
   .ds-user-shell .ish-page-lead {
     max-inline-size: 52ch;
-    font-size: 1.0625rem;
+    font-size: var(--text-lead);
     color: var(--ds-text-secondary);
   }
 
   .ish-dash-date {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -367,7 +343,7 @@
   }
 
   .ds-user-shell .ish-panel-head :is(.ds-h3, .ds-h4) {
-    font-size: 1.25rem;
+    font-size: var(--text-card);
   }
 
   /* Buttons: one height, one radius, consistent feedback */
@@ -403,7 +379,7 @@
     border: 1px solid var(--uw-border-strong);
     border-radius: var(--uw-radius-sm);
     background-color: var(--uw-surface);
-    font-size: 0.9375rem;
+    font-size: var(--text-input);
     transition:
       border-color var(--ds-dur-fast) var(--ds-ease-standard),
       box-shadow var(--ds-dur-fast) var(--ds-ease-standard);
@@ -442,7 +418,7 @@
     padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
     border: 1px solid transparent;
     border-radius: var(--ds-radius-full);
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -489,7 +465,7 @@
 
   .ds-user-shell .ish-empty-title {
     font-family: var(--ds-font-serif);
-    font-size: 1.25rem;
+    font-size: var(--text-card);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -533,13 +509,13 @@
 
   .ds-user-shell .ish-home-head .ish-dash-date {
     margin-block-end: 0.25rem;
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     letter-spacing: 0.12em;
   }
 
   .ds-user-shell .ish-home-head .ds-h1 {
     margin: 0;
-    font-size: clamp(2rem, 1.55rem + 1.4vw, 2.625rem);
+    font-size: var(--text-page);
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.025em;
@@ -548,7 +524,7 @@
   .ds-user-shell .ish-home-head .ish-page-lead {
     margin: 0;
     max-inline-size: 60ch;
-    font-size: 1rem;
+    font-size: var(--text-lead);
     line-height: 1.55;
     color: var(--ds-text-secondary);
   }
@@ -559,7 +535,7 @@
     align-items: center;
     gap: 0.4rem;
     margin: 0 0 0.125rem;
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -615,7 +591,7 @@
     margin: 0;
     font-family: var(--ds-font-serif);
     font-weight: 500;
-    font-size: clamp(1.625rem, 1.3rem + 0.9vw, 2rem);
+    font-size: var(--text-section);
     line-height: 1.12;
     letter-spacing: -0.02em;
   }
@@ -624,7 +600,7 @@
   .ds-user-shell .ish-home .ish-upload-card-text {
     max-inline-size: 36ch;
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
 
@@ -670,7 +646,7 @@
     margin: 0.125rem 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -759,7 +735,7 @@
   }
 
   .ds-user-shell .ish-metric-label span {
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -787,7 +763,7 @@
   }
 
   .ds-user-shell .ish-metric-note {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -813,7 +789,7 @@
 
   .ds-user-shell .ish-activity-sub {
     margin: 0.125rem 0 0;
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-muted);
   }
 
@@ -822,12 +798,12 @@
     margin-inline: -0.75rem;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 0.875rem;
+    font-size: var(--text-table);
   }
 
   .ds-user-shell .ish-activity-table th {
     padding: 0 0.75rem 0.625rem;
-    font-size: 0.75rem;
+    font-size: var(--text-th);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -887,7 +863,7 @@
   }
 
   .ds-user-shell .ish-activity-copy .ish-recent-text {
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: 0.01em;
     color: var(--ds-text-primary);
@@ -895,7 +871,7 @@
 
   .ds-user-shell .ish-activity-file {
     display: block;
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -912,7 +888,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 0.75rem;
+    font-size: var(--text-meta);
     color: var(--ds-text-muted);
   }
 
@@ -957,14 +933,14 @@
 
     .ds-user-shell .ish-activity-table tbody tr td.ish-activity-source {
       padding-inline-start: 3.25rem;
-      font-size: 0.8125rem;
+      font-size: var(--text-support);
     }
 
     .ds-user-shell .ish-activity-date {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.8125rem;
+      font-size: var(--text-support);
     }
 
     .ds-user-shell .ish-activity-date::before {
@@ -1000,241 +976,7 @@
     border-radius: var(--uw-radius);
   }
 
-  /* =======================================================
-     5. Camera and Upload workspaces
-     ======================================================= */
-  @media (min-width: 1024px) {
-    .ds-user-shell .ish-capture-grid {
-      grid-template-columns: minmax(0, 1fr) clamp(17rem, 22vw, 20rem);
-      gap: clamp(1.25rem, 2vw, 2rem);
-    }
-  }
-
-  /* Large 16:9 stage. Its height is capped to the viewport so the record
-     controls below it stay on screen; the video uses object-fit, so the
-     feed is cropped or letterboxed, never stretched. */
-  .ds-user-shell .ish-capture .ish-stage {
-    aspect-ratio: 16 / 9;
-    max-block-size: max(22rem, calc(100svh - 19rem));
-  }
-
-  @media (max-width: 767px) {
-    .ds-user-shell .ish-capture .ish-stage {
-      aspect-ratio: 4 / 3;
-      max-block-size: none;
-    }
-
-    .ds-user-shell .ish-capture .ish-stage.is-permission {
-      aspect-ratio: auto;
-      min-block-size: 22rem;
-    }
-  }
-
-  .ds-user-shell .ish-capture {
-    gap: 1rem;
-  }
-
-  /* Step bar: numbered dots on a hairline */
-  .ds-user-shell .ish-stepbar-item {
-    font-size: 0.875rem;
-  }
-
-  /* Stage: framed like the landing hero card */
-  .ds-user-shell .ish-stage {
-    border-radius: var(--uw-radius);
-    background:
-      radial-gradient(70% 60% at 85% 0%, rgba(251, 243, 226, 0.08), transparent 65%),
-      linear-gradient(160deg, #3b5f48 0%, #2f5d46 52%, #264f3b 100%);
-    box-shadow:
-      0 0 0 1px rgba(31, 66, 50, 0.12),
-      0 30px 60px -38px rgba(31, 66, 50, 0.8);
-  }
-
-  .ds-user-shell .ish-stage::after {
-    content: "";
-    position: absolute;
-    inset: 0.5rem;
-    border: 1px solid rgba(251, 243, 226, 0.12);
-    border-radius: calc(var(--uw-radius) - 0.375rem);
-    pointer-events: none;
-  }
-
-  .ds-user-shell .ish-stage-icon {
-    background: rgba(251, 243, 226, 0.1);
-    border: 1px solid rgba(251, 243, 226, 0.24);
-    color: #fbf3e2;
-  }
-
-  .ds-user-shell .ish-stage-title {
-    font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
-    font-weight: 500;
-    color: #fbf3e2;
-  }
-
-  .ds-user-shell .ish-stage-text {
-    color: rgba(251, 243, 226, 0.8);
-  }
-
-  .ds-user-shell .ish-stage-chip.is-recording {
-    letter-spacing: 0.06em;
-  }
-
-  /* Recording controls */
-  .ds-user-shell .ish-controls {
-    padding-block: 0.25rem;
-  }
-
-  .ds-user-shell .ish-record-btn {
-    inline-size: 4.75rem;
-    block-size: 4.75rem;
-    border: 3px solid var(--ish-coral);
-    background: var(--uw-surface);
-    box-shadow:
-      0 0 0 6px rgba(232, 85, 63, 0.1),
-      0 14px 28px -14px rgba(176, 42, 30, 0.6);
-  }
-
-  .ds-user-shell .ish-record-btn-core {
-    background: var(--ish-coral);
-  }
-
-  .ds-user-shell .ish-record-btn:focus-visible {
-    outline: none;
-    box-shadow:
-      0 0 0 4px var(--uw-surface),
-      0 0 0 7px var(--ish-ginkgo);
-  }
-
-  .ds-user-shell .ish-record-btn:disabled,
-  .ds-user-shell .ish-record-btn[aria-disabled="true"] {
-    border-color: var(--uw-border-strong);
-    box-shadow: none;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  .ds-user-shell .ish-record-btn:disabled .ish-record-btn-core,
-  .ds-user-shell .ish-record-btn[aria-disabled="true"] .ish-record-btn-core {
-    background: var(--uw-border-strong);
-  }
-
-  .ds-user-shell .ish-controls-hint {
-    font-size: 0.9375rem;
-    color: var(--ds-text-secondary);
-  }
-
-  .ds-user-shell .ish-privacy-line {
-    text-align: center;
-  }
-
-  /* Guidance panel (camera checklist, upload tips) */
-  .ds-user-shell .ish-checklist {
-    padding: 1.5rem;
-  }
-
-  .ds-user-shell .ish-checklist :is(.ds-h4, h2) {
-    margin: 0;
-    font-size: 1.1875rem;
-  }
-
-  .ds-user-shell .ish-checklist ul {
-    gap: 0;
-    margin-block-start: 0.75rem;
-  }
-
-  .ds-user-shell .ish-checklist li {
-    gap: 0.75rem;
-    padding-block: 0.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-    color: var(--ds-text-secondary);
-  }
-
-  .ds-user-shell .ish-checklist li + li {
-    border-block-start: 1px solid var(--uw-border);
-  }
-
-  .ds-user-shell .ish-checklist li svg {
-    flex-shrink: 0;
-    inline-size: 2rem;
-    block-size: 2rem;
-    padding: 0.4375rem;
-    border-radius: 0.625rem;
-    background: var(--ish-ginkgo-tint);
-    color: var(--ish-ginkgo);
-  }
-
-  /* Dropzone */
-  .ds-user-shell .ish-dropzone {
-    min-block-size: 20rem;
-    gap: 0.625rem;
-    border: 1.5px dashed #b4c8b9;
-    border-radius: var(--uw-radius);
-    transition:
-      border-color var(--ds-dur-fast) var(--ds-ease-standard),
-      background-color var(--ds-dur-fast) var(--ds-ease-standard),
-      transform var(--ds-dur-base) var(--ds-ease-enter);
-  }
-
-  .ds-user-shell .ish-dropzone-icon {
-    inline-size: 4rem;
-    block-size: 4rem;
-    margin-block-end: 0.25rem;
-    border: 1px solid #cfdfd4;
-    border-radius: 1.125rem;
-  }
-
-  .ds-user-shell .ish-dropzone-title {
-    font-size: 1.375rem;
-    font-weight: 500;
-  }
-
-  .ds-user-shell .ish-dropzone-hint {
-    font-size: 0.875rem;
-    color: var(--ds-text-muted);
-  }
-
-  .ds-user-shell .ish-dropzone-btn {
-    margin-block-start: 0.75rem;
-    gap: 0.5rem;
-  }
-
-  .ds-user-shell .ish-dropzone-or {
-    font-size: 0.8125rem;
-    color: var(--ds-text-muted);
-  }
-
-  /* Same footprint as the camera stage, so both workspaces feel alike */
-  .ds-user-shell .ish-capture .ish-dropzone {
-    aspect-ratio: 16 / 9;
-    min-block-size: 22rem;
-    max-block-size: max(22rem, calc(100svh - 19rem));
-    border-width: 2px;
-  }
-
-  .ds-user-shell .ish-capture .ish-dropzone-icon {
-    inline-size: 4.75rem;
-    block-size: 4.75rem;
-  }
-
-  .ds-user-shell .ish-capture .ish-dropzone-title {
-    font-family: var(--ds-font-serif);
-    font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
-    letter-spacing: -0.015em;
-  }
-
-  @media (max-width: 767px) {
-    .ds-user-shell .ish-capture .ish-dropzone {
-      aspect-ratio: auto;
-      max-block-size: none;
-    }
-  }
-
-  .ds-user-shell .ish-dropzone:focus-visible {
-    outline: none;
-    border-color: var(--ish-ginkgo);
-    box-shadow: 0 0 0 4px rgba(47, 93, 70, 0.14);
-  }
+  /* 5. Camera and Upload workspaces: see studio.css */
 
   /* Result + avatar */
   .ds-user-shell .ish-result {
@@ -1346,7 +1088,7 @@
   }
 
   .ds-user-shell .ish-recent-meta {
-    font-size: 0.8125rem;
+    font-size: var(--text-support);
     color: var(--ds-text-muted);
   }
 
@@ -1402,7 +1144,7 @@
   }
 
   .ds-user-shell .ish-identity-name {
-    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-size: var(--text-section);
     font-weight: 500;
   }
 
@@ -1429,12 +1171,12 @@
   }
 
   .ds-user-shell .ish-pref-title {
-    font-size: 1rem;
+    font-size: var(--text-card-sm);
     font-weight: 600;
   }
 
   .ds-user-shell .ish-pref-text {
-    font-size: 0.875rem;
+    font-size: var(--text-body-sm);
     color: var(--ds-text-muted);
   }
 
