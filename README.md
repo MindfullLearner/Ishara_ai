@@ -1,145 +1,193 @@
-# ISHARA.AI — Pakistan Sign Language Communication Platform
+# ISHARA AI — Pakistan Sign Language Communication Platform
 
-React (Vite) frontend + FastAPI backend + PostgreSQL.
+## 1. Project overview
+
+ISHARA AI is a web platform for Deaf and hard-of-hearing people. Users ask their query **in sign language**, either by recording with the camera (**Live Camera**) or by uploading a video (**Upload Video**). The video passes through an automatic quality check (framing, lighting, hands in view, length). Results will later be returned as text and, in a future phase, as signed (avatar) output.
+
+| Area | What it includes |
+|---|---|
+| Public site | Landing page, sign up, sign in (e-mail + password or Google), e-mail verification, forgot/reset password |
+| User dashboard | Home, Live Camera, Upload Video, Translation history, Profile settings (details, password, preferences) |
+| Admin dashboard | Overview, Users, PSL dictionary, Knowledge base, System logs, Processing activity, Video submissions, Admin profile |
+
+**Stack:**
+- `frontend/`: React 19 + Vite, React Router, Motion, MediaPipe (live hand tracking in the browser).
+- `backend/`: FastAPI, SQLAlchemy 2, PostgreSQL, Argon2id passwords, JWT sessions, Gmail SMTP, Google Identity Services.
+
+**Privacy:** user videos are checked from a temporary file and **deleted straight after**. They are never stored and never used to train AI models. See [`docs/VIDEO_PRIVACY.md`](docs/VIDEO_PRIVACY.md).
+
+## 2. Prerequisites
+
+| Tool | Version used | Notes |
+|---|---|---|
+| Python | 3.13 (3.11+ works) | backend |
+| Node.js | 20+ (tested on 26) | frontend |
+| PostgreSQL | 18 (14+ works) | the database `ishara_ai_db` |
+| VS Code | any recent | recommended extensions: Python, ESLint |
+| Optional: Python 3.12 | — | only for the MediaPipe video-quality worker (`.venv-quality`); without it, checks report "check unavailable" |
+
+## 3. Folder structure
 
 ```
-ishara-ai/
-├── frontend/   React 19, Vite, React Router, Motion
-├── backend/    FastAPI, SQLAlchemy, PostgreSQL, JWT auth
-└── docs/       Design system notes
+ISHARA_AI_FINAL/
+├── backend/                 FastAPI app
+│   ├── main.py              API (auth, admin, translation)
+│   ├── videos.py            video quality-check API (temp files, deleted after the check)
+│   ├── recognizer.py        PSL recognition entry point (no model connected yet)
+│   ├── models.py            SQLAlchemy models (database schema)
+│   ├── database.py          engine/session (reads DATABASE_URL from backend/.env)
+│   ├── google_auth.py       Google Sign-In verification
+│   ├── quality/             server-side quality check + MediaPipe worker
+│   ├── migrations/          Alembic (see database/DATABASE_REPORT.md before using)
+│   ├── scripts/             inspect_db.py (read-only DB check), check_smtp.py
+│   ├── tests/               pytest suite (in-memory SQLite, no real DB needed)
+│   ├── requirements.txt     runtime dependencies (+ requirements-dev.txt for tests)
+│   └── .env.example         template → copy to .env
+├── frontend/                React app
+│   ├── src/                 pages, components, styles, API clients
+│   ├── public/              static assets (landing footage, avatar, brand, MediaPipe models)
+│   ├── package.json
+│   └── .env.example / .env.local.example   template → copy to .env.local
+├── config/quality-criteria.json   thresholds shared by frontend and backend
+├── database/DATABASE_REPORT.md    full database documentation
+└── docs/                          privacy policy, design system, avatar notes
 ```
 
-## 1. Backend setup (Windows PowerShell)
+## 4. Environment variables
 
-Prerequisites: Python 3.11+, PostgreSQL.
+The real values live **only** in `backend/.env` and `frontend/.env.local`. Both are git-ignored and must never be committed or shared. To create them from the templates:
 
 ```powershell
-# create an empty database first (psql or pgAdmin), e.g. ishara_ai
+copy backend\.env.example backend\.env
+copy frontend\.env.local.example frontend\.env.local
+```
+
+**`backend/.env`**
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `DATABASE_URL` | yes | `postgresql+psycopg://USER:PASSWORD@localhost:5432/ishara_ai_db` |
+| `JWT_SECRET_KEY` | yes | long random string used to sign sessions (don't rotate it without reason: everyone gets signed out) |
+| `SMTP_EMAIL`, `SMTP_APP_PASSWORD` | yes for e-mails | Gmail address and **app password** (verification, reset and e-mail-change mails) |
+| `SMTP_SERVER`, `SMTP_PORT` | yes for e-mails | `smtp.gmail.com`, `587` |
+| `FRONTEND_URL` | yes | `http://localhost:3000`; every e-mail link is built from it |
+| `GOOGLE_CLIENT_ID` | optional | Google OAuth **Web** client ID; leave empty to hide the Google button |
+| `CORS_ORIGINS` | optional | default `http://localhost:3000,http://127.0.0.1:3000` |
+| `APP_ENV` | optional | `development` (default) or `production` (strict checks) |
+| `AUTO_CREATE_TABLES` | optional | `true` **only** for a brand-new empty database (see §5) |
+
+**`frontend/.env.local`**
+
+| Variable | Meaning |
+|---|---|
+| `VITE_API_BASE_URL` | backend address, `http://localhost:8000` |
+
+## 5. PostgreSQL setup
+
+See [`database/DATABASE_REPORT.md`](database/DATABASE_REPORT.md) §H for full details.
+
+**Using the existing database (normal case).** Make sure the PostgreSQL service is running and `DATABASE_URL` points to `ishara_ai_db`. Nothing else is needed: the tables already exist.
+
+To check the connection without changing anything:
+
+```powershell
+cd backend
+.\.venv\Scripts\python scripts\inspect_db.py
+```
+
+**A brand-new, empty database (another machine):**
+1. Create it with `psql -U postgres -c "CREATE DATABASE ishara_ai_db;"`.
+2. Set `AUTO_CREATE_TABLES=true` and start the backend once. This creates all tables.
+3. Set it back to `false`.
+4. Run `.\.venv\Scripts\alembic stamp head`.
+5. Run `.\.venv\Scripts\python create_admin.py`.
+
+> **Never** run `init_db.py`, `scripts/seed_dev_users.py`, `alembic upgrade` / `downgrade`,
+> `migrations/review/*.sql`, `DROP`, `TRUNCATE` or any reset against the existing database.
+> It is stamped with an Alembic revision that this repository does not contain (see the report, §E).
+
+## 6. Backend: install and start
+
+```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-copy .env.example .env        # then open .env and fill in your values
-python init_db.py             # ONLY for a brand-new, empty database
-python create_admin.py        # creates your first admin account
-uvicorn main:app --reload     # API on http://localhost:8000  (docs: /docs)
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Run the tests (no database needed, they use in-memory SQLite):
+- The API runs on <http://localhost:8000>, and the interactive docs on <http://localhost:8000/docs> (development only).
+- To run the tests (in-memory SQLite; the real database is never touched):
 
 ```powershell
-python -m pytest tests -q
+.\.venv\Scripts\python -m pytest tests -q
 ```
 
-`.env` values: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_EMAIL`, `SMTP_APP_PASSWORD`
-(Gmail app password, needed for verification and reset emails), `FRONTEND_URL`,
-`CORS_ORIGINS`. Optional: `AUTO_CREATE_TABLES` (create missing tables at startup, off
-by default) and `GOOGLE_CLIENT_ID` (Google Sign-In). See `.env.example`.
-`DATABASE_URL` may use either `postgresql+psycopg2://` or `postgresql+psycopg://`;
-both drivers are in `requirements.txt`.
-
-> **Existing database:** if your database already has users, skip `init_db.py`.
-> The API never creates or changes tables on its own unless `AUTO_CREATE_TABLES=true`.
-
-> **Warning:** do not run `alembic upgrade head` on a database that already has
-> users. The included migration `20261112_01` drops and recreates the `users`
-> table. For a fresh database use `python init_db.py` instead.
-
-### Authentication and security notes
-
-- Passwords: at least 8 characters with an uppercase letter, a lowercase letter, a number
-  and a special character. Enforced by the API (`schemas.py`) and shown live in the UI
-  (`frontend/src/utils/passwordPolicy.js`). Stored as Argon2id hashes. Existing accounts
-  keep working; the rules apply when a password is set or changed.
-- Sessions: 30-minute JWTs. Changing or resetting a password signs out every older session.
-- Rate limits (per IP, in memory) on sign-in, sign-up, verification, password reset and
-  Google sign-in. Use a shared store such as Redis if you run several API processes.
-- Email links are built from `FRONTEND_URL`. With `APP_ENV=production` the API refuses to
-  start if it is not a public `https://` address.
-
-### Google Sign-In setup
-
-1. Google Cloud Console → APIs & Services → OAuth consent screen: set the app name,
-   support email and authorised domain; publish it (or add test users).
-2. Credentials → Create credentials → OAuth client ID → **Web application**.
-3. Authorised JavaScript origins: `http://localhost:3000` for development and your
-   production `https://` origin. No redirect URI is needed (popup ID-token flow).
-4. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID=...` and restart the API.
-   The client secret is not used and must never be put in the frontend.
-
-The API verifies every Google ID token (signature, issuer, audience, expiry, one-time
-nonce). An existing ISHARA account with the same email is linked only after its owner
-enters the account password.
-
-## 2. Frontend setup
-
-Prerequisites: Node.js 20+.
+## 7. Frontend: install and start
 
 ```powershell
 cd frontend
 npm install
-npm run dev                    # http://localhost:3000
-npm test                       # unit tests
-npm run build                  # production build
+npm run dev
 ```
 
-`.env.local` is already provided (see `.env.example`):
+- The app runs on <http://localhost:3000>.
+- Other commands: `npm test` (unit tests) and `npm run build` (production build in `dist/`).
 
-| Variable | Meaning |
-|---|---|
-| `VITE_API_BASE_URL` | Backend URL (default `http://localhost:8000`) |
+## 8. Google Sign-In configuration
 
-If you expose the backend through ngrok, put the ngrok URL in `VITE_API_BASE_URL`
-and add the frontend origin to `CORS_ORIGINS` in the backend `.env`.
+1. In Google Cloud Console, open **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**.
+2. Under **Authorised JavaScript origins**, add **both** `http://localhost` and `http://localhost:3000`. Add your `https://` origin for production. No redirect URI is needed, because the popup ID-token flow is used.
+3. Configure the OAuth consent screen. While the app is in "Testing" mode, add your test users there.
+4. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID=...` and restart the backend. The client secret is **not** used, and never goes in the frontend.
 
-## 3. Translation flow
+The backend verifies every Google ID token: signature, issuer, audience, expiry, and a one-time nonce. An existing ISHARA account with the same e-mail is linked only after its owner enters the account password. Google-only accounts can set an ISHARA password later in **Profile → Set a password**.
 
-1. The user records with the camera (Live Camera) or uploads a video (Upload Video).
-2. The frontend sends the video to the server quality check (`POST /api/videos`).
-   The video is deleted as soon as the check ends (pass, fail or error); only
-   metadata is kept. User videos are never stored or used for training — see
-   [`docs/VIDEO_PRIVACY.md`](docs/VIDEO_PRIVACY.md).
-3. If the check passes, the frontend asks `GET /api/translate/status` and only
-   calls `POST /api/translate` when a recognition model is connected.
-4. If a PSL recognition model is connected, the backend validates the file, records
-   a processing activity, runs the recognizer and saves English and Urdu text to the
-   user's history (`GET /api/translations`).
-5. If no model is connected (the current state), `POST /api/translate` answers
-   `503` with code `RECOGNIZER_UNAVAILABLE` and saves nothing. The app says the
-   video passed the quality check but sign recognition isn’t available yet; no
-   made-up translation is ever shown or stored. A passed quality check is not a
-   translation.
+## 9. SMTP (e-mail) configuration
 
-### Plugging in the real PSL model
+- Use a Gmail account with 2-Step Verification turned on, and create an **App password** (Google Account → Security → App passwords).
+- Put the address in `SMTP_EMAIL` and the 16-character app password in `SMTP_APP_PASSWORD`.
+- Test the connection without sending mail:
 
-`backend/recognizer.py` has no model yet: `is_available()` returns `False`.
-Implement your pipeline in `recognize_video(video_path)` keeping the return format
-`{"text_en": str, "text_ur": str, "confidence": float}`, set `MODEL_NAME`, and make
-`is_available()` return `True`. There is no sample or demo recognizer.
+```powershell
+cd backend
+.\.venv\Scripts\python scripts\check_smtp.py
+```
 
-## 4. API summary
+## 10. Running in VS Code
 
-| Area | Endpoints |
-|---|---|
-| Auth | `POST /api/auth/signup`, `login`, `verify-email`, `forgot-password`, `reset-password`; `GET/PUT /api/auth/me`; `PATCH /api/auth/me/password` |
-| Translation | `POST /api/translate`, `GET /api/translations`, `GET/DELETE /api/translations/{id}` |
-| Admin | `/api/admin/users`, `psl-dictionary`, `knowledge-base`, `system-logs`, `processing-activity`, `dashboard/summary` |
+1. **File → Open Folder…** and choose the project folder (`ISHARA_AI_FINAL`).
+2. Open two terminals (**Terminal → New Terminal**, then the split button).
+   - **Terminal 1, backend:**
+     ```powershell
+     cd backend
+     .\.venv\Scripts\python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+     ```
+   - **Terminal 2, frontend:**
+     ```powershell
+     cd frontend
+     npm run dev
+     ```
+3. Open <http://localhost:3000>.
+4. For Python IntelliSense, choose the interpreter `backend\.venv\Scripts\python.exe` (Ctrl+Shift+P → *Python: Select Interpreter*).
 
-## 5. Known limitations
+On the first run in a fresh copy, create `backend\.venv` and install the dependencies (see §6), and run `npm install` in `frontend` (see §7).
 
-- No PSL recognition model is connected, so videos are quality-checked (then
-  deleted) but not translated yet.
-- Google-only accounts have no ISHARA password until they set one in Profile or
-  through "Forgot password".
-- The profile settings page stores preferences in the browser only.
-- Access tokens expire after 30 minutes and there is no refresh token.
+## 11. Checking that the frontend and backend are connected
 
-## PSL greeting avatar (landing page)
+- <http://localhost:8000/api/health> should return `{"status":"healthy","database":"connected"}`.
+- <http://localhost:8000/api/translate/status> answers `401 Authentication required` when you aren't signed in, which shows the API is up.
+- In the app, sign in. The dashboard loads your name, so the frontend is reaching the backend with a valid session.
+- If the browser console shows CORS errors, check that `CORS_ORIGINS` (backend) contains `http://localhost:3000` and that `VITE_API_BASE_URL` (frontend) is `http://localhost:8000`.
 
-The landing hero shows an interactive 3D avatar greeting visitors in two lines.
-Until a real PSL signer's recording is imported and approved, it plays a clearly
-marked placeholder wave ("Preview animation").
+## 12. Known limitations
 
-- How to record and import the signer's greeting, review checklist and how to
-  mark lines as verified: [docs/PSL_AVATAR.md](docs/PSL_AVATAR.md)
-- What a 3D artist must deliver for `avatar.glb`: [docs/AVATAR_SPEC.md](docs/AVATAR_SPEC.md)
+- **No PSL recognition model is connected yet.**
+  - Videos are quality-checked and then deleted, but not translated.
+  - `POST /api/translate` answers `503 RECOGNIZER_UNAVAILABLE` and saves nothing, and the app says so honestly. No sample or made-up translation is ever shown or stored.
+  - To plug a model in, see the docstring in `backend/recognizer.py`.
+- **The server video-quality worker (MediaPipe) needs Python 3.12 and `backend/.venv-quality`.** Until that is installed, uploaded videos get the result "the quality check isn't running", and the video is still deleted.
+- **Sign-language output** (the avatar answering in PSL) is a future phase.
+- **Admin content is empty:** the PSL dictionary and knowledge base have no entries yet.
+- **Sessions** are 30-minute access tokens with no refresh token.
+- **Profile preferences** are stored in the browser only.
+- **Alembic:** the existing database's Alembic stamp doesn't match this repository's migrations. Don't run Alembic against it (see the database report, §E and §I).
