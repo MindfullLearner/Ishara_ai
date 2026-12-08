@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Bookmark,
+  CalendarDays,
   Camera,
+  CheckCircle2,
   Clock3,
+  Languages,
   Lightbulb,
   Upload,
   Video,
@@ -55,6 +58,19 @@ function timeAgo(value) {
   return days === 1 ? "Yesterday" : `${days} days ago`;
 }
 
+const STATUS_LABEL = { completed: "Completed", processing: "Processing", failed: "Failed" };
+
+function localISODate(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
 function isCameraRecord(item) {
   return /camera|live/i.test(`${item.source} ${item.source_language || ""}`);
 }
@@ -63,6 +79,7 @@ export default function Dashboard({ user }) {
   const reduced = usePrefersReducedMotion();
   const heroRef = useRef(null);
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || "there";
+  const today = new Date();
 
   const [records, setRecords] = useState(() =>
     IS_DEMO_MODE ? getDemoTranslationHistory() : null
@@ -92,14 +109,43 @@ export default function Dashboard({ user }) {
     [insightsVersion]
   );
 
-  const recent = (records || []).slice(0, 4);
-  const stats = [
-    { label: "Translations", value: records?.length ?? 0 },
+  const list = records || [];
+  const recent = list.slice(0, 5);
+  const total = list.length;
+  const completed = list.filter((item) => item.status === "completed").length;
+  const cameraCount = list.filter(isCameraRecord).length;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const thisWeek = list.filter((item) => new Date(item.created_at).getTime() >= weekAgo).length;
+  const metrics = [
     {
-      label: "Completed",
-      value: (records || []).filter((item) => item.status === "completed").length,
+      key: "total",
+      label: "Translations",
+      icon: Languages,
+      value: total,
+      note: total ? `${cameraCount} camera · ${total - cameraCount} upload` : "None yet",
     },
-    ...(insights ? [{ label: "Saved signs", value: insights.stats.savedSignsCount }] : []),
+    {
+      key: "completed",
+      label: "Completed",
+      icon: CheckCircle2,
+      value: completed,
+      note: total ? `${Math.round((completed / total) * 100)}% of your translations` : "None yet",
+    },
+    insights
+      ? {
+          key: "saved",
+          label: "Saved signs",
+          icon: Bookmark,
+          value: insights.stats.savedSignsCount,
+          note: "In your PSL quick reference",
+        }
+      : {
+          key: "week",
+          label: "This week",
+          icon: CalendarDays,
+          value: thisWeek,
+          note: "Translations in the last 7 days",
+        },
   ];
   const quickSigns = insights ? insights.signs.slice(0, 4) : [];
 
@@ -110,26 +156,30 @@ export default function Dashboard({ user }) {
 
   return (
     <UserShell user={user} pageTitle="Dashboard">
-      <StaggerContainer stagger={0.06} delay={0.02} className="ish-dash">
+      <StaggerContainer stagger={0.06} delay={0.02} className="ish-dash ish-home">
         <StaggerItem y={8}>
-          <header className="ish-page-head">
+          <header className="ish-home-head">
             <p className="ish-dash-date">
-              {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+              <time dateTime={localISODate(today)}>
+                {today.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+              </time>
             </p>
             <h1 className="ds-h1">
-              {greetingFor()}, {firstName}
+              {greetingFor(today)}, {firstName}
             </h1>
-            <p className="ish-page-lead">What would you like to translate today?</p>
+            <p className="ish-page-lead">
+              Sign a question in front of your camera, or upload a clip you’ve already recorded.
+            </p>
           </header>
         </StaggerItem>
 
-        <section className="ish-dash-start" aria-label="Start a translation">
+        <section className="ish-dash-start ish-home-actions" aria-label="Start a translation">
           <StaggerItem y={12} className="ish-dash-start-main">
             <article ref={heroRef} className="ish-start-hero ds-on-dark">
               {!reduced && (
                 <FluidCanvas
                   className="ish-fluid--passive"
-                  options={{ ...brandGlowPreset(), maxAlpha: 0.28 }}
+                  options={{ ...brandGlowPreset(), maxAlpha: 0.22 }}
                   eventTargetRef={heroRef}
                 />
               )}
@@ -141,9 +191,10 @@ export default function Dashboard({ user }) {
                 className="ish-start-hero-art"
               />
               <div className="ish-start-hero-body">
-                <span className="ish-start-hero-icon" aria-hidden="true">
-                  <Video size={26} strokeWidth={1.8} />
-                </span>
+                <p className="ish-home-kicker">
+                  <Video size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>Live camera</span>
+                </p>
                 <h2 className="ish-start-hero-title">Start signing</h2>
                 <p className="ish-start-hero-text">
                   Sign in front of your camera. We’ll guide your framing.
@@ -158,9 +209,10 @@ export default function Dashboard({ user }) {
 
           <StaggerItem y={12} className="ish-dash-start-side">
             <article className="ish-upload-card">
-              <span className="ish-upload-card-icon" aria-hidden="true">
-                <Upload size={24} strokeWidth={1.8} />
-              </span>
+              <p className="ish-home-kicker">
+                <Upload size={15} strokeWidth={2} aria-hidden="true" />
+                <span>Upload</span>
+              </p>
               <h2 className="ish-upload-card-title">Upload a video</h2>
               <p className="ish-upload-card-text">
                 Already recorded your question? Upload the clip and we’ll check it before translating.
@@ -175,32 +227,45 @@ export default function Dashboard({ user }) {
         </section>
 
         <StaggerItem y={10}>
-          <dl className="ish-stat-strip ish-dash-stats" aria-label="Your activity">
-            {stats.map((stat) => (
-              <div key={stat.label} className="ish-stat">
-                <dt>{stat.label}</dt>
-                <dd>
-                  {records === null ? (
-                    <Skeleton width="2.5rem" height="1.75rem" />
-                  ) : (
-                    <AnimatedCounter value={stat.value} />
-                  )}
-                </dd>
-              </div>
-            ))}
+          <dl className="ish-metrics" aria-label="Your activity">
+            {metrics.map((metric) => {
+              const Icon = metric.icon;
+              return (
+                <div key={metric.key} className="ish-metric">
+                  <dt className="ish-metric-label">
+                    <span>{metric.label}</span>
+                    <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
+                  </dt>
+                  <dd className="ish-metric-value">
+                    {records === null ? (
+                      <Skeleton width="3rem" height="2rem" />
+                    ) : (
+                      <AnimatedCounter value={metric.value} />
+                    )}
+                  </dd>
+                  <dd className="ish-metric-note">
+                    {records === null ? <Skeleton width="70%" height="0.8rem" /> : metric.note}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </StaggerItem>
 
-        <div className="ish-dash-grid">
+        <div className="ish-dash-grid ish-home-lower">
           <StaggerItem y={14}>
-            <section className="ish-panel" aria-labelledby="dash-recent-title">
+            <section className="ish-panel ish-activity" aria-labelledby="dash-recent-title">
               <div className="ish-panel-head">
-                <h2 id="dash-recent-title" className="ds-h3">
-                  Recent translations
-                </h2>
+                <div>
+                  <h2 id="dash-recent-title" className="ds-h3">
+                    Recent activity
+                  </h2>
+                  <p className="ish-activity-sub">Your latest translations</p>
+                </div>
                 {recent.length > 0 && (
                   <Button variant="ghost" size="sm" to="/dashboard/translation-history">
-                    View all
+                    <span>View all</span>
+                    <ArrowRight size={15} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -209,7 +274,7 @@ export default function Dashboard({ user }) {
                 <ul className="ish-recent-list" aria-busy="true">
                   {[0, 1, 2].map((key) => (
                     <li key={key} className="ish-recent-item">
-                      <Skeleton width="2.75rem" height="2.75rem" className="ish-skeleton-tile" />
+                      <Skeleton width="2.5rem" height="2.5rem" className="ish-skeleton-tile" />
                       <div className="ish-stack ish-stack--2 ish-grow">
                         <Skeleton width="60%" height="1rem" />
                         <Skeleton width="40%" height="0.875rem" />
@@ -231,34 +296,47 @@ export default function Dashboard({ user }) {
                   </Button>
                 </div>
               ) : (
-                <ul className="ish-recent-list">
-                  {recent.map((item) => {
-                    const camera = isCameraRecord(item);
-                    const Icon = camera ? Video : Upload;
-                    return (
-                      <li key={item.id} className="ish-recent-item">
-                        <span className={`ish-recent-icon ${camera ? "is-camera" : ""}`.trim()} aria-hidden="true">
-                          <Icon size={18} strokeWidth={1.9} />
-                        </span>
-                        <div className="ish-recent-copy">
-                          <p className="ish-recent-text">{item.gloss_preview || item.source}</p>
-                          <p className="ish-recent-meta">
-                            <span className="ish-truncate">{item.source}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="ish-nowrap">
-                              <Clock3 size={13} strokeWidth={2} aria-hidden="true" /> {timeAgo(item.created_at)}
+                <table className="ish-activity-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Translation</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Date</th>
+                      <th scope="col" className="ish-activity-status-col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recent.map((item) => {
+                      const camera = isCameraRecord(item);
+                      const Icon = camera ? Video : Upload;
+                      return (
+                        <tr key={item.id}>
+                          <td className="ish-activity-main">
+                            <span className={`ish-recent-icon ${camera ? "is-camera" : ""}`.trim()} aria-hidden="true">
+                              <Icon size={17} strokeWidth={1.9} />
                             </span>
-                          </p>
-                        </div>
-                        {item.status !== "completed" && (
-                          <span className={`ish-status ish-status--${item.status}`}>
-                            {item.status === "processing" ? "Processing" : "Failed"}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                            <span className="ish-activity-copy">
+                              <span className="ish-recent-text">{item.gloss_preview || item.source}</span>
+                              <span className="ish-activity-file ish-truncate">{item.source}</span>
+                            </span>
+                          </td>
+                          <td className="ish-activity-source">{camera ? "Camera" : "Upload"}</td>
+                          <td className="ish-activity-date">
+                            <time dateTime={item.created_at}>{formatDate(item.created_at)}</time>
+                            <span className="ish-activity-ago">
+                              <Clock3 size={12} strokeWidth={2} aria-hidden="true" /> {timeAgo(item.created_at)}
+                            </span>
+                          </td>
+                          <td className="ish-activity-status-col">
+                            <span className={`ish-status ish-status--${item.status}`}>
+                              {STATUS_LABEL[item.status] || item.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               )}
             </section>
           </StaggerItem>
