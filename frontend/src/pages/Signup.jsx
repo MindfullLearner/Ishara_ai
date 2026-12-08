@@ -159,6 +159,23 @@ export default function Signup() {
                   <p className="ds-field-error" role="alert">{resendState.message}</p>
                 )}
               </div>
+            <p className="ds-auth-footer-note">
+              Wrong email address?{" "}
+              <button
+                type="button"
+                className="ds-auth-forgot-link ds-auth-link-button"
+                onClick={() => {
+                  setSuccessMessage("");
+                  setRegisteredEmail("");
+                  setEmail("");
+                  setPassword("");
+                  setConfirmPassword("");
+                  setResendState({ status: "idle", message: "" });
+                }}
+              >
+                Sign up again with the correct one
+              </button>
+            </p>
             <PrimaryButton to="/login" fullWidth size="md">
               Return to sign in
             </PrimaryButton>

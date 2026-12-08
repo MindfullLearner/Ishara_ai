@@ -201,6 +201,18 @@ PENDING_EMAIL_TOKEN_HOURS = 24
 RESEND_COOLDOWN_SECONDS = 60
 
 email_logger = logging.getLogger("ishara.email")
+if not email_logger.handlers:
+    _email_handler = logging.StreamHandler()
+    _email_handler.setFormatter(logging.Formatter("%(levelname)s:     [email] %(message)s"))
+    email_logger.addHandler(_email_handler)
+    email_logger.setLevel(logging.INFO)
+    email_logger.propagate = False
+
+
+def mask_address(address: str) -> str:
+    """j***@example.com — enough to spot a typo in the domain, never the full address."""
+    local, _, domain = (address or "").partition("@")
+    return f"{local[:1]}***@{domain}" if domain else "***"
 
 
 class EmailDeliveryError(RuntimeError):
@@ -245,6 +257,8 @@ def send_email(
     if html_body:
         message.add_alternative(html_body, subtype="html")
 
+    target = mask_address(recipient)
+    email_logger.info("Sending '%s' to %s via %s:%s", subject, target, SMTP_SERVER, SMTP_PORT)
     try:
         if SMTP_PORT == 465:
             server = smtplib.SMTP_SSL(
@@ -264,14 +278,24 @@ def send_email(
             if SMTP_PORT != 465:
                 server.starttls(context=ssl.create_default_context())
             server.login(SMTP_EMAIL, SMTP_APP_PASSWORD.replace(" ", ""))
-            server.send_message(message)
+            email_logger.info("SMTP sign-in OK; handing the message to the server")
+            refused = server.send_message(message)
+            if refused:
+                raise smtplib.SMTPRecipientsRefused(refused)
+        email_logger.info(
+            "Accepted by %s for %s. The recipient's mail server can still bounce it "
+            "(e.g. 550 5.1.1 address does not exist); bounces arrive in the %s inbox.",
+            SMTP_SERVER, target, "SMTP_EMAIL",
+        )
 
-    except smtplib.SMTPAuthenticationError:
+    except smtplib.SMTPAuthenticationError as error:
+        email_logger.error("SMTP sign-in rejected: %s", error.smtp_code)
         raise EmailDeliveryError(
             "The email server rejected the sign-in (wrong address or app password).",
             ["SMTP_EMAIL", "SMTP_APP_PASSWORD"],
         ) from None
     except smtplib.SMTPRecipientsRefused:
+        email_logger.error("Server refused recipient %s", target)
         raise EmailDeliveryError(
             "The email server refused the recipient address.",
             [],
@@ -291,7 +315,8 @@ def send_email(
             "A secure connection to the email server failed.",
             ["SMTP_PORT", "SMTP_SERVER"],
         ) from None
-    except (smtplib.SMTPException, OSError):
+    except (smtplib.SMTPException, OSError) as error:
+        email_logger.error("SMTP error: %s", type(error).__name__)
         raise EmailDeliveryError(
             "The email server returned an error.",
             ["SMTP_SERVER", "SMTP_PORT", "SMTP_EMAIL"],
