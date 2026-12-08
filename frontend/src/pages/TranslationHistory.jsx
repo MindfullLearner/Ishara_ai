@@ -68,11 +68,6 @@ function HistoryItem({ record, onDelete }) {
 
       <div className="ish-history-main">
         <p className={`ish-history-text ${expanded ? "is-expanded" : ""}`.trim()}>{text}</p>
-          {status !== "completed" && (
-          <span className={`ish-status ish-status--${status}`}>
-            {status === "processing" ? "Processing" : status === "failed" ? "Failed" : status}
-          </span>
-        )}
         {isLong && (
           <button
             type="button"
@@ -99,6 +94,15 @@ function HistoryItem({ record, onDelete }) {
       </div>
 
       <div className="ish-history-side">
+        <span className={`ish-status ish-status--${status}`}>
+          {status === "completed"
+            ? "Completed"
+            : status === "processing"
+              ? "Processing"
+              : status === "failed"
+                ? "Failed"
+                : status}
+        </span>
         <button
           type="button"
           className="ish-icon-toggle is-danger"

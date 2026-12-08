@@ -81,6 +81,7 @@ export default function UserShell({
   const reduced = usePrefersReducedMotion();
 
   const name = user?.full_name?.trim() || "there";
+  const firstName = name.split(/\s+/)[0];
   const email = user?.email || "";
   const isAdmin = user?.role === "admin";
 
@@ -204,7 +205,7 @@ export default function UserShell({
             >
               <Avatar name={name} size="sm" />
               <span className="ds-user-account-name" title={name}>
-                {name}
+                {firstName}
               </span>
               <ChevronDown
                 size={16}
@@ -271,6 +272,8 @@ export default function UserShell({
                       </Link>
                     )
                   )}
+
+                  <div className="ds-menu-divider" role="separator" />
 
                   <button
                     type="button"

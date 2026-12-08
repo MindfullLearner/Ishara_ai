@@ -1,0 +1,1027 @@
+/* =========================================================
+   ISHARA AI — User workspace (final)
+   One visual system for Dashboard, Camera, Upload, History and
+   Profile, continuing the landing page: ivory paper, forest green,
+   restrained vermilion, serif headings, hairline borders.
+   Scoped to .ds-user-shell. Loaded after refine.css.
+   ========================================================= */
+
+@layer pages {
+  .ds-user-shell {
+    --uw-radius: 1.25rem;
+    --uw-radius-sm: 0.75rem;
+    --uw-border: #e2d9c8;
+    --uw-border-strong: #cfc4b0;
+    --uw-surface: #fffaf0;
+    --uw-shadow: 0 1px 2px rgba(42, 31, 35, 0.04), 0 12px 32px -24px rgba(42, 31, 35, 0.28);
+    --uw-shadow-hover: 0 2px 4px rgba(42, 31, 35, 0.05), 0 22px 44px -26px rgba(31, 66, 50, 0.4);
+    --uw-ring: 0 0 0 3px rgba(47, 93, 70, 0.28);
+    background:
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(47, 93, 70, 0.045), transparent 70%),
+      var(--ish-paper);
+  }
+
+  /* =======================================================
+     1. Navigation
+     ======================================================= */
+  .ds-user-shell .ds-user-topbar {
+    background: rgba(248, 241, 227, 0.86);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-block-end: 1px solid rgba(42, 31, 35, 0.08);
+    box-shadow: none;
+  }
+
+  @media (min-width: 768px) {
+    .ds-user-shell .ds-user-topbar-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      block-size: 4.5rem;
+    }
+
+    .ds-user-shell .ish-topbar-brand {
+      justify-self: start;
+    }
+
+    .ds-user-shell .ds-user-account-desktop {
+      justify-self: end;
+    }
+
+    /* Segmented track; the animated active pill slides between items */
+    .ds-user-shell .ds-user-nav {
+      gap: 0.125rem;
+      padding: 0.25rem;
+      border: 1px solid rgba(42, 31, 35, 0.08);
+      border-radius: var(--ds-radius-full);
+      background: rgba(47, 93, 70, 0.045);
+    }
+
+    .ds-user-shell .ds-user-nav-link {
+      isolation: isolate;
+      min-block-size: 2.375rem;
+      padding-inline: 1.125rem;
+      border-radius: var(--ds-radius-full);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ds-text-secondary);
+      background: transparent;
+    }
+
+    .ds-user-shell .ds-user-nav-link::after {
+      display: none;
+    }
+
+    .ds-user-shell .ds-user-nav-link:hover {
+      background: transparent;
+      color: var(--ish-ginkgo-deep);
+    }
+
+    .ds-user-shell .ds-user-nav-link[aria-current="page"] {
+      background: transparent;
+      color: var(--ish-ginkgo-deep);
+      font-weight: 700;
+    }
+
+    .ds-user-shell .ds-user-nav-link:focus-visible {
+      outline: none;
+      box-shadow: var(--uw-ring);
+    }
+
+    .ds-user-shell .ds-user-nav-pill {
+      z-index: -1;
+      inset: 0;
+      block-size: auto;
+      border-radius: var(--ds-radius-full);
+      background: var(--uw-surface);
+      box-shadow:
+        0 0 0 1px rgba(42, 31, 35, 0.07),
+        0 2px 6px -2px rgba(42, 31, 35, 0.14);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-user-shell .ds-user-nav-link {
+      padding-inline: 1.375rem;
+    }
+  }
+
+  /* Demo pill: small and quiet beside the logo */
+  .ds-user-shell .ish-demo-pill {
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* Account trigger */
+  .ds-user-shell .ds-user-account-trigger {
+    gap: 0.625rem;
+    min-block-size: 2.75rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ds-user-shell .ds-user-account-trigger:hover,
+  .ds-user-shell .ds-user-account-trigger[aria-expanded="true"] {
+    border-color: rgba(42, 31, 35, 0.1);
+    background: var(--uw-surface);
+    box-shadow: 0 2px 8px -4px rgba(42, 31, 35, 0.18);
+  }
+
+  .ds-user-shell .ds-user-account-trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--uw-ring);
+  }
+
+  .ds-user-shell .ds-user-account-name {
+    max-inline-size: 8rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .ds-user-shell .ds-user-account-trigger .ish-chevron {
+    color: var(--ds-text-muted);
+  }
+
+  /* Profile dropdown */
+  .ds-user-shell .ds-popover-menu {
+    inset-block-start: calc(100% + 0.625rem);
+    min-inline-size: 17.5rem;
+    padding: 0.375rem;
+    background: var(--uw-surface);
+    backdrop-filter: none;
+    border: 1px solid var(--uw-border);
+    border-radius: 1rem;
+    box-shadow:
+      0 1px 2px rgba(42, 31, 35, 0.05),
+      0 24px 48px -20px rgba(42, 31, 35, 0.32);
+    transform-origin: top right;
+  }
+
+  .ds-user-shell .ds-popover-header {
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.875rem;
+    margin-block-end: 0.375rem;
+    border-block-end: 1px solid var(--uw-border);
+  }
+
+  .ds-user-shell .ds-popover-identity strong {
+    font-family: var(--ds-font-serif);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ds-text-primary);
+  }
+
+  .ds-user-shell .ds-popover-identity small {
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-inline-size: 12.5rem;
+  }
+
+  .ds-user-shell .ds-menu-item,
+  .ds-bottom-sheet .ds-menu-item {
+    gap: 0.75rem;
+    min-block-size: 2.625rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ds-text-primary);
+  }
+
+  .ds-user-shell .ds-menu-item svg {
+    color: var(--ds-text-muted);
+    transition: color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ds-menu-item:hover {
+    background: rgba(47, 93, 70, 0.07);
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ds-user-shell .ds-menu-item:hover svg {
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ds-menu-item--danger,
+  .ds-user-shell .ds-menu-item--danger svg {
+    color: var(--ish-vermilion-ink);
+  }
+
+  .ds-user-shell .ds-menu-item--danger:hover {
+    background: var(--ish-vermilion-soft);
+    color: var(--ish-vermilion-ink);
+  }
+
+  .ds-user-shell .ds-menu-item--danger:hover svg {
+    color: var(--ish-vermilion-ink);
+  }
+
+  .ds-user-shell .ds-menu-divider {
+    block-size: 1px;
+    margin: 0.375rem 0.5rem;
+    background: var(--uw-border);
+  }
+
+  /* Mobile: four tabs, one per column */
+  .ds-user-shell .ds-user-bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: rgba(251, 246, 236, 0.94);
+    box-shadow: 0 -8px 24px -16px rgba(42, 31, 35, 0.25);
+  }
+
+  .ds-user-shell .ds-bottom-tab {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .ds-user-shell .ds-bottom-tab[aria-current="page"] {
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ds-user-shell .ds-bottom-tab-indicator {
+    inset-inline: 30%;
+    block-size: 2.5px;
+    background: var(--ish-ginkgo);
+  }
+
+  /* =======================================================
+     2. Page rhythm and headings
+     ======================================================= */
+  @media (min-width: 1024px) {
+    .ds-user-shell .ds-user-main {
+      padding-block-start: var(--ds-space-12);
+    }
+  }
+
+  .ds-user-shell .ish-flow {
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+  }
+
+  .ds-user-shell .ish-page-head {
+    gap: 0.5rem;
+  }
+
+  .ds-user-shell .ish-page-head .ds-h1 {
+    font-size: clamp(2.125rem, 1.6rem + 1.6vw, 2.875rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .ds-user-shell .ish-page-lead {
+    max-inline-size: 52ch;
+    font-size: 1.0625rem;
+    color: var(--ds-text-secondary);
+  }
+
+  .ish-dash-date {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ish-vermilion-ink);
+  }
+
+  /* =======================================================
+     3. Shared surfaces
+     ======================================================= */
+  .ds-user-shell :is(.ish-panel, .ish-checklist, .ish-result, .ish-avatar-panel, .ish-identity, .ish-file-card, .ish-stat-strip) {
+    border: 1px solid var(--uw-border);
+    border-radius: var(--uw-radius);
+    background: var(--uw-surface);
+    box-shadow: var(--uw-shadow);
+  }
+
+  .ds-user-shell .ish-panel {
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  }
+
+  .ds-user-shell .ish-panel-head {
+    margin-block-end: var(--ds-space-3);
+  }
+
+  .ds-user-shell .ish-panel-head :is(.ds-h3, .ds-h4) {
+    font-size: 1.25rem;
+  }
+
+  /* Buttons: one height, one radius, consistent feedback */
+  .ds-user-shell .ds-btn {
+    border-radius: var(--uw-radius-sm);
+  }
+
+  .ds-user-shell .ds-btn--secondary {
+    background: var(--uw-surface);
+    border: 1px solid var(--uw-border-strong);
+    color: var(--ish-ginkgo-deep);
+    box-shadow: 0 1px 0 rgba(42, 31, 35, 0.03);
+  }
+
+  .ds-user-shell .ds-btn--secondary:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: var(--ish-ginkgo);
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ds-user-shell .ds-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--uw-ring);
+  }
+
+  .ds-user-shell .ds-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* Inputs and selects */
+  .ds-user-shell :is(.ds-input, .ds-select) {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--uw-border-strong);
+    border-radius: var(--uw-radius-sm);
+    background-color: var(--uw-surface);
+    font-size: 0.9375rem;
+    transition:
+      border-color var(--ds-dur-fast) var(--ds-ease-standard),
+      box-shadow var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell :is(.ds-input, .ds-select):hover:not(:disabled):not(:focus) {
+    border-color: #b9ad99;
+  }
+
+  .ds-user-shell :is(.ds-input, .ds-select):focus {
+    outline: none;
+    border-color: var(--ish-ginkgo);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(47, 93, 70, 0.12);
+  }
+
+  /* Icon tiles (recent / history rows) */
+  .ds-user-shell .ish-recent-icon {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-recent-icon.is-camera {
+    background: var(--ish-vermilion-soft);
+    color: var(--ish-vermilion-ink);
+  }
+
+  /* Status chips: dot + label, one shape everywhere */
+  .ds-user-shell .ish-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-full);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ds-user-shell .ish-status::before {
+    content: "";
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .ds-user-shell .ish-status--completed {
+    background: var(--ish-ginkgo-tint);
+    border-color: #cfdfd4;
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ds-user-shell .ish-status--processing {
+    background: #fbf1dc;
+    border-color: #ecd9ae;
+    color: #7a5a12;
+  }
+
+  .ds-user-shell .ish-status--failed {
+    background: var(--ish-vermilion-soft);
+    border-color: #f3c9c1;
+    color: var(--ish-vermilion-ink);
+  }
+
+  /* Empty states */
+  .ds-user-shell .ish-empty {
+    gap: 0.5rem;
+    padding: clamp(2rem, 5vw, 3rem) var(--ds-space-4);
+  }
+
+  .ds-user-shell .ish-empty-icon {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border: 1px solid #cfdfd4;
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-empty-title {
+    font-family: var(--ds-font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .ds-user-shell .ish-empty-text {
+    max-inline-size: 36ch;
+    color: var(--ds-text-secondary);
+  }
+
+  /* Small icon buttons (bookmark, delete) */
+  .ds-user-shell .ish-icon-toggle {
+    border-radius: 0.625rem;
+    transition:
+      background-color var(--ds-dur-fast) var(--ds-ease-standard),
+      color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ish-icon-toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--uw-ring);
+  }
+
+  /* =======================================================
+     4. Dashboard home
+     ======================================================= */
+  .ds-user-shell .ish-dash {
+    gap: clamp(1.25rem, 2.4vw, 1.75rem);
+  }
+
+  @media (min-width: 900px) {
+    .ds-user-shell .ish-dash-start {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  .ds-user-shell .ish-start-hero,
+  .ish-upload-card {
+    min-block-size: 17rem;
+    block-size: 100%;
+    border-radius: var(--uw-radius);
+    padding: clamp(1.5rem, 2.6vw, 2rem);
+  }
+
+  .ds-user-shell .ish-start-hero {
+    box-shadow:
+      0 0 0 1px rgba(31, 66, 50, 0.1),
+      0 26px 50px -32px rgba(31, 66, 50, 0.75);
+  }
+
+  .ds-user-shell .ish-start-hero-body {
+    block-size: 100%;
+    gap: 0.75rem;
+  }
+
+  .ds-user-shell .ish-start-hero-body .ds-btn {
+    margin-block-start: auto;
+  }
+
+  .ds-user-shell .ish-start-hero-icon,
+  .ish-upload-card-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 0.25rem;
+    border-radius: 0.875rem;
+  }
+
+  .ds-user-shell .ish-start-hero-title,
+  .ish-upload-card-title {
+    margin: 0;
+    font-family: var(--ds-font-serif);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+  }
+
+  .ds-user-shell .ish-start-hero-text,
+  .ish-upload-card-text {
+    max-inline-size: 34ch;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .ds-user-shell .ish-start-hero-art {
+    block-size: 84%;
+    max-inline-size: 44%;
+    inset-block-end: -0.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .ds-user-shell .ish-start-hero-body {
+      max-inline-size: 54%;
+    }
+  }
+
+  /* Upload: the second way in, same structure and weight */
+  .ish-upload-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border: 1px solid var(--uw-border);
+    background:
+      radial-gradient(ellipse 70% 60% at 100% 0%, rgba(47, 93, 70, 0.06), transparent 70%),
+      var(--uw-surface);
+    box-shadow: var(--uw-shadow);
+    color: var(--ds-text-primary);
+  }
+
+  .ish-upload-card-icon {
+    background: var(--ish-ginkgo-tint);
+    border: 1px solid #cfdfd4;
+    color: var(--ish-ginkgo);
+  }
+
+  .ish-upload-card-text {
+    color: var(--ds-text-secondary);
+  }
+
+  .ish-upload-card-meta {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ish-upload-card .ish-upload-card-btn {
+    margin-block-start: auto;
+  }
+
+  /* Activity: one slim strip of real counts */
+  .ds-user-shell .ish-dash-stats {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+
+  .ds-user-shell .ish-dash-stats .ish-stat {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .ds-user-shell .ish-dash-stats .ish-stat + .ish-stat {
+    border-inline-start: 1px solid var(--uw-border);
+  }
+
+  .ds-user-shell .ish-dash-stats dt {
+    font-size: 0.875rem;
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-dash-stats dd {
+    font-size: 1.625rem;
+    color: var(--ish-ginkgo-deep);
+  }
+
+  @media (max-width: 559px) {
+    .ds-user-shell .ish-dash-stats .ish-stat + .ish-stat {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--uw-border);
+    }
+  }
+
+  /* Recent list rows */
+  .ds-user-shell .ish-recent-item {
+    padding-block: 0.875rem;
+  }
+
+  .ds-user-shell .ish-recent-text {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* PSL quick reference rows */
+  .ds-user-shell .ish-sign-item {
+    padding-block: 0.625rem;
+  }
+
+  .ds-user-shell .ish-sign-copy strong {
+    font-weight: 600;
+  }
+
+  .ds-user-shell .ish-icon-toggle.is-on {
+    color: var(--ish-ginkgo);
+  }
+
+  /* Tip */
+  .ds-user-shell .ish-tip {
+    border-radius: var(--uw-radius);
+  }
+
+  /* =======================================================
+     5. Camera and Upload workspaces
+     ======================================================= */
+  @media (min-width: 1024px) {
+    .ds-user-shell .ish-capture-grid {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+      gap: 1.5rem;
+    }
+  }
+
+  .ds-user-shell .ish-capture {
+    gap: 1rem;
+  }
+
+  /* Step bar: numbered dots on a hairline */
+  .ds-user-shell .ish-stepbar-item {
+    font-size: 0.875rem;
+  }
+
+  /* Stage: framed like the landing hero card */
+  .ds-user-shell .ish-stage {
+    border-radius: var(--uw-radius);
+    background:
+      radial-gradient(70% 60% at 85% 0%, rgba(251, 243, 226, 0.08), transparent 65%),
+      linear-gradient(160deg, #3b5f48 0%, #2f5d46 52%, #264f3b 100%);
+    box-shadow:
+      0 0 0 1px rgba(31, 66, 50, 0.12),
+      0 30px 60px -38px rgba(31, 66, 50, 0.8);
+  }
+
+  .ds-user-shell .ish-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0.5rem;
+    border: 1px solid rgba(251, 243, 226, 0.12);
+    border-radius: calc(var(--uw-radius) - 0.375rem);
+    pointer-events: none;
+  }
+
+  .ds-user-shell .ish-stage-icon {
+    background: rgba(251, 243, 226, 0.1);
+    border: 1px solid rgba(251, 243, 226, 0.24);
+    color: #fbf3e2;
+  }
+
+  .ds-user-shell .ish-stage-title {
+    font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
+    font-weight: 500;
+    color: #fbf3e2;
+  }
+
+  .ds-user-shell .ish-stage-text {
+    color: rgba(251, 243, 226, 0.8);
+  }
+
+  .ds-user-shell .ish-stage-chip.is-recording {
+    letter-spacing: 0.06em;
+  }
+
+  /* Recording controls */
+  .ds-user-shell .ish-controls {
+    padding-block: 0.25rem;
+  }
+
+  .ds-user-shell .ish-record-btn {
+    inline-size: 4.75rem;
+    block-size: 4.75rem;
+    border: 3px solid var(--ish-coral);
+    background: var(--uw-surface);
+    box-shadow:
+      0 0 0 6px rgba(232, 85, 63, 0.1),
+      0 14px 28px -14px rgba(176, 42, 30, 0.6);
+  }
+
+  .ds-user-shell .ish-record-btn-core {
+    background: var(--ish-coral);
+  }
+
+  .ds-user-shell .ish-record-btn:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 4px var(--uw-surface),
+      0 0 0 7px var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-record-btn:disabled,
+  .ds-user-shell .ish-record-btn[aria-disabled="true"] {
+    border-color: var(--uw-border-strong);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .ds-user-shell .ish-record-btn:disabled .ish-record-btn-core,
+  .ds-user-shell .ish-record-btn[aria-disabled="true"] .ish-record-btn-core {
+    background: var(--uw-border-strong);
+  }
+
+  .ds-user-shell .ish-controls-hint {
+    font-size: 0.9375rem;
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-privacy-line {
+    text-align: center;
+  }
+
+  /* Guidance panel (camera checklist, upload tips) */
+  .ds-user-shell .ish-checklist {
+    padding: 1.5rem;
+  }
+
+  .ds-user-shell .ish-checklist :is(.ds-h4, h2) {
+    margin: 0;
+    font-size: 1.1875rem;
+  }
+
+  .ds-user-shell .ish-checklist ul {
+    gap: 0;
+    margin-block-start: 0.75rem;
+  }
+
+  .ds-user-shell .ish-checklist li {
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-checklist li + li {
+    border-block-start: 1px solid var(--uw-border);
+  }
+
+  .ds-user-shell .ish-checklist li svg {
+    flex-shrink: 0;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0.4375rem;
+    border-radius: 0.625rem;
+    background: var(--ish-ginkgo-tint);
+    color: var(--ish-ginkgo);
+  }
+
+  /* Dropzone */
+  .ds-user-shell .ish-dropzone {
+    min-block-size: 20rem;
+    gap: 0.625rem;
+    border: 1.5px dashed #c3d3c7;
+    border-radius: var(--uw-radius);
+    transition:
+      border-color var(--ds-dur-fast) var(--ds-ease-standard),
+      background-color var(--ds-dur-fast) var(--ds-ease-standard),
+      transform var(--ds-dur-base) var(--ds-ease-enter);
+  }
+
+  .ds-user-shell .ish-dropzone-icon {
+    inline-size: 4rem;
+    block-size: 4rem;
+    margin-block-end: 0.25rem;
+    border: 1px solid #cfdfd4;
+    border-radius: 1.125rem;
+  }
+
+  .ds-user-shell .ish-dropzone-title {
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+
+  .ds-user-shell .ish-dropzone-hint {
+    font-size: 0.875rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-dropzone-btn {
+    margin-block-start: 0.5rem;
+  }
+
+  .ds-user-shell .ish-dropzone:focus-visible {
+    outline: none;
+    border-color: var(--ish-ginkgo);
+    box-shadow: 0 0 0 4px rgba(47, 93, 70, 0.14);
+  }
+
+  /* Result + avatar */
+  .ds-user-shell .ish-result {
+    padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  }
+
+  /* =======================================================
+     6. History
+     ======================================================= */
+  .ds-user-shell .ish-toolbar {
+    gap: 0.625rem;
+    padding: 0.5rem;
+    border: 1px solid var(--uw-border);
+    border-radius: 1rem;
+    background: rgba(255, 250, 240, 0.7);
+  }
+
+  .ds-user-shell .ish-search .ds-input {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .ds-user-shell .ish-search .ds-input:hover:not(:focus) {
+    border-color: transparent;
+  }
+
+  .ds-user-shell .ish-search .ds-input:focus {
+    border-color: var(--ish-ginkgo);
+    background-color: #ffffff;
+  }
+
+  .ds-user-shell .ish-segmented {
+    padding: 0.1875rem;
+    border: 1px solid var(--uw-border);
+    border-radius: var(--uw-radius-sm);
+    background: rgba(47, 93, 70, 0.04);
+  }
+
+  .ds-user-shell .ish-segmented button {
+    min-block-size: 2.25rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.5625rem;
+    font-weight: 600;
+    color: var(--ds-text-secondary);
+    transition:
+      background-color var(--ds-dur-fast) var(--ds-ease-standard),
+      color var(--ds-dur-fast) var(--ds-ease-standard),
+      box-shadow var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+
+  .ds-user-shell .ish-segmented button:hover {
+    background: transparent;
+    color: var(--ish-ginkgo-deep);
+  }
+
+  .ds-user-shell .ish-segmented button.is-active {
+    background: var(--uw-surface);
+    color: var(--ish-ginkgo-deep);
+    box-shadow:
+      0 0 0 1px rgba(42, 31, 35, 0.07),
+      0 2px 6px -2px rgba(42, 31, 35, 0.14);
+  }
+
+  .ds-user-shell .ish-toolbar-selects .ds-select {
+    min-block-size: 2.625rem;
+  }
+
+  .ds-user-shell .ish-panel--list {
+    padding-block: 0.25rem;
+  }
+
+  .ds-user-shell .ish-history-item {
+    align-items: center;
+    gap: 0.875rem;
+    padding-block: 1rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.875rem;
+  }
+
+  .ds-user-shell .ish-history-item {
+    position: relative;
+  }
+
+  .ds-user-shell .ish-history-item + .ish-history-item {
+    border-block-start: 0;
+  }
+
+  /* Straight, inset divider (a border would follow the row's rounded corners). */
+  .ds-user-shell .ish-history-item + .ish-history-item::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0.75rem;
+    block-size: 1px;
+    background: var(--uw-border);
+    pointer-events: none;
+  }
+
+  .ds-user-shell .ish-history-item:hover {
+    background: rgba(47, 93, 70, 0.035);
+  }
+
+  .ds-user-shell .ish-history-text {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ds-text-primary);
+  }
+
+  .ds-user-shell .ish-recent-meta {
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-history-side {
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 559px) {
+    /* Icon | details | delete; the status chip drops under the details. */
+    .ds-user-shell .ish-history-item:not(.ish-video-item) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 0.75rem;
+      row-gap: 0.5rem;
+    }
+
+    .ds-user-shell .ish-history-item:not(.ish-video-item) > :first-child {
+      grid-row: 1 / span 2;
+    }
+
+    .ds-user-shell .ish-history-item:not(.ish-video-item) .ish-history-side {
+      display: contents;
+    }
+
+    .ds-user-shell .ish-history-item:not(.ish-video-item) .ish-history-side > .ish-status {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .ds-user-shell .ish-history-item:not(.ish-video-item) .ish-history-side > :not(.ish-status) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  /* =======================================================
+     7. Profile and settings
+     ======================================================= */
+  .ds-user-shell .ish-identity {
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 2.6vw, 2rem);
+    background:
+      radial-gradient(ellipse 50% 140% at 100% 0%, rgba(47, 93, 70, 0.07), transparent 70%),
+      var(--uw-surface);
+  }
+
+  .ds-user-shell .ish-identity .ds-avatar {
+    inline-size: 4rem;
+    block-size: 4rem;
+    font-size: 1.25rem;
+  }
+
+  .ds-user-shell .ish-identity-name {
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    font-weight: 500;
+  }
+
+  .ds-user-shell .ish-identity-email {
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-user-shell .ish-settings-title,
+  .ds-user-shell .ish-panel-head .ish-settings-title {
+    gap: 0.625rem;
+  }
+
+  .ds-user-shell .ish-settings-title svg {
+    color: var(--ish-ginkgo);
+  }
+
+  .ds-user-shell .ish-pref-row {
+    gap: 1rem;
+    padding-block: 0.875rem;
+  }
+
+  .ds-user-shell .ish-pref-row + .ish-pref-row {
+    border-block-start: 1px solid var(--uw-border);
+  }
+
+  .ds-user-shell .ish-pref-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .ds-user-shell .ish-pref-text {
+    font-size: 0.875rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-panel--quiet {
+    background: transparent;
+    box-shadow: none;
+    border-style: dashed;
+  }
+
+  /* Toggles */
+  .ds-user-shell .ds-switch-track {
+    transition: background-color var(--ds-dur-fast) var(--ds-ease-standard);
+  }
+}

@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Bookmark,
   Camera,
-  ChevronRight,
   Clock3,
   Lightbulb,
   Upload,
@@ -114,6 +113,9 @@ export default function Dashboard({ user }) {
       <StaggerContainer stagger={0.06} delay={0.02} className="ish-dash">
         <StaggerItem y={8}>
           <header className="ish-page-head">
+            <p className="ish-dash-date">
+              {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+            </p>
             <h1 className="ds-h1">
               {greetingFor()}, {firstName}
             </h1>
@@ -155,33 +157,39 @@ export default function Dashboard({ user }) {
           </StaggerItem>
 
           <StaggerItem y={12} className="ish-dash-start-side">
-            <Button variant="secondary" size="lg" to="/dashboard/upload-video" className="ish-start-alt-btn">
-              <span className="ish-start-alt-icon" aria-hidden="true">
-                <Upload size={22} strokeWidth={1.8} />
+            <article className="ish-upload-card">
+              <span className="ish-upload-card-icon" aria-hidden="true">
+                <Upload size={24} strokeWidth={1.8} />
               </span>
-              <span className="ish-start-alt-copy">
-                <strong>Upload a video</strong>
-                <small>MP4, WebM or MOV · up to {criteria.upload.maxSizeMB} MB</small>
-              </span>
-              <ChevronRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
-            </Button>
-
-            <dl className="ish-stat-strip" aria-label="Your activity">
-              {stats.map((stat) => (
-                <div key={stat.label} className="ish-stat">
-                  <dt>{stat.label}</dt>
-                  <dd>
-                    {records === null ? (
-                      <Skeleton width="2.5rem" height="1.75rem" />
-                    ) : (
-                      <AnimatedCounter value={stat.value} />
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+              <h2 className="ish-upload-card-title">Upload a video</h2>
+              <p className="ish-upload-card-text">
+                Already recorded your question? Upload the clip and we’ll check it before translating.
+              </p>
+              <p className="ish-upload-card-meta">MP4, WebM or MOV · up to {criteria.upload.maxSizeMB} MB</p>
+              <Button variant="secondary" size="lg" to="/dashboard/upload-video" className="ish-upload-card-btn">
+                <span>Choose a video</span>
+                <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
+              </Button>
+            </article>
           </StaggerItem>
         </section>
+
+        <StaggerItem y={10}>
+          <dl className="ish-stat-strip ish-dash-stats" aria-label="Your activity">
+            {stats.map((stat) => (
+              <div key={stat.label} className="ish-stat">
+                <dt>{stat.label}</dt>
+                <dd>
+                  {records === null ? (
+                    <Skeleton width="2.5rem" height="1.75rem" />
+                  ) : (
+                    <AnimatedCounter value={stat.value} />
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </StaggerItem>
 
         <div className="ish-dash-grid">
           <StaggerItem y={14}>
