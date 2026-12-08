@@ -1,16 +1,6 @@
-// Video quality gate + private storage API (real backend) with demo fallbacks.
-import { API_BASE_URL, IS_DEMO_MODE } from "./config";
+// Video quality gate + private storage API (real backend).
+import { API_BASE_URL } from "./config";
 import { getAccessToken, logoutUser } from "./auth";
-import {
-  demoAdminAccessLog,
-  demoAdminGetVideo,
-  demoAdminListVideos,
-  demoAdminUpdateVideo,
-  demoDeleteVideo,
-  demoListMyVideos,
-  demoRecordCheck,
-  demoVideoPreviewUrl,
-} from "./demoVideos";
 
 function messageFrom(detail, fallback) {
   if (typeof detail === "string" && detail.trim()) return detail;
@@ -76,36 +66,23 @@ export async function submitVideoForCheck(file, { source = "upload", consent, cl
   }
 }
 
-/** Demo mode: store the browser-check outcome in the simulated storage. */
-export function recordDemoCheck(args) {
-  return demoRecordCheck(args);
-}
-
 export function getQualityStatus() {
-  if (IS_DEMO_MODE) return Promise.resolve({ available: true, demo: true });
   return request("/api/videos/quality/status", {}, "Could not reach the quality check.");
 }
 
 export function listMyVideos() {
-  if (IS_DEMO_MODE) return Promise.resolve(demoListMyVideos());
   return request("/api/videos?limit=200", {}, "Could not load your videos.");
 }
 
 export function deleteMyVideo(id) {
-  if (IS_DEMO_MODE) return Promise.resolve(demoDeleteVideo(id));
   return request(`/api/videos/${encodeURIComponent(id)}`, { method: "DELETE" }, "Could not delete this video.");
 }
 
 /**
  * Private videos need the auth header, so they're fetched as a blob and
  * played from an object URL. Caller must URL.revokeObjectURL() it.
- * Returns null in demo mode when the preview isn't in memory.
  */
 export async function fetchVideoObjectUrl(id) {
-  if (IS_DEMO_MODE) {
-    const url = demoVideoPreviewUrl(id);
-    return url ? { url, revoke: false } : null;
-  }
   const response = await request(`/api/videos/${encodeURIComponent(id)}/stream`, {}, "Could not load this video.", { raw: true });
   const blob = await response.blob();
   return { url: URL.createObjectURL(blob), revoke: true };
@@ -114,7 +91,6 @@ export async function fetchVideoObjectUrl(id) {
 // ---------------- admin ----------------
 
 export function adminListVideos({ status, source, search, page = 1, pageSize = 20 } = {}) {
-  if (IS_DEMO_MODE) return Promise.resolve(demoAdminListVideos({ status, source, search, page, pageSize }));
   const q = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
   if (status) q.set("status", status);
   if (source) q.set("source", source);
@@ -123,21 +99,17 @@ export function adminListVideos({ status, source, search, page = 1, pageSize = 2
 }
 
 export function adminGetVideo(id) {
-  if (IS_DEMO_MODE) return Promise.resolve().then(() => demoAdminGetVideo(id));
   return request(`/api/admin/videos/${encodeURIComponent(id)}`, {}, "Could not load this submission.");
 }
 
 export function adminUpdateVideo(id, changes) {
-  if (IS_DEMO_MODE) return Promise.resolve().then(() => demoAdminUpdateVideo(id, changes));
   return request(`/api/admin/videos/${encodeURIComponent(id)}`, { method: "PATCH", json: changes }, "Could not update this submission.");
 }
 
 export function adminDeleteVideo(id) {
-  if (IS_DEMO_MODE) return Promise.resolve(demoDeleteVideo(id));
   return request(`/api/admin/videos/${encodeURIComponent(id)}`, { method: "DELETE" }, "Could not delete this submission.");
 }
 
 export function adminVideoAccessLog(id) {
-  if (IS_DEMO_MODE) return Promise.resolve(demoAdminAccessLog(id));
   return request(`/api/admin/videos/${encodeURIComponent(id)}/access-log`, {}, "Could not load the access log.");
 }

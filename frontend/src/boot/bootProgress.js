@@ -1,5 +1,4 @@
 import { getAccessToken, getCurrentUser } from "../api/auth";
-import { IS_DEMO_MODE } from "../api/config";
 import { rememberBootSession } from "../api/session";
 import { preloadRoute } from "./routePreload";
 
@@ -27,7 +26,7 @@ function buildTasks() {
   ];
 
   // Only check the session when there is something to check.
-  if (!IS_DEMO_MODE && getAccessToken()) {
+  if (getAccessToken()) {
     tasks.push({
       weight: 2,
       run: () =>

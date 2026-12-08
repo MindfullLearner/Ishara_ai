@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, Download, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { getAllProcessingActivities } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
+import AdminNotice from "../../components/admin/AdminNotice";
 import Button from "../../components/ds/Button";
 import EmptyState from "../../components/ds/EmptyState";
 import {
@@ -291,11 +290,9 @@ function ProcessingActivity() {
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
       <StaggerItem>
-        <AdminDemoNotice>
-          {IS_DEMO_MODE
-            ? "Showing sample processing activity metadata (Demo Data). A completed status does not mean an AI/PSL translation service is running."
-            : "These records describe processing activity metadata only. A completed status does not mean that an AI/PSL translation result was produced."}
-        </AdminDemoNotice>
+        <AdminNotice>
+          These records describe processing activity metadata only. A completed status does not mean that an AI/PSL translation result was produced.
+        </AdminNotice>
       </StaggerItem>
 
       <PageHeader

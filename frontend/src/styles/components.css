@@ -674,7 +674,7 @@
     color: var(--ds-status-info);
   }
 
-  .ds-demo-notice {
+  .ds-notice {
     display: flex;
     align-items: flex-start;
     gap: var(--ds-space-3);
@@ -688,13 +688,13 @@
     line-height: 1.5;
   }
 
-  .ds-demo-notice-icon {
+  .ds-notice-icon {
     color: var(--ds-bg-brand);
     flex-shrink: 0;
     margin-block-start: 0.125rem;
   }
 
-  .ds-demo-notice strong {
+  .ds-notice strong {
     color: var(--ds-text-link);
     margin-inline-end: var(--ds-space-2);
   }
@@ -2014,38 +2014,10 @@
     color: var(--ds-text-secondary);
   }
 
-  .ds-auth-demo-inline {
-    margin-block-start: 0.625rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    font-size: 0.8125rem;
-    color: var(--ds-text-muted);
-  }
-
-  .ds-auth-demo-link {
-    border: 0;
-    background: transparent;
-    padding: 0.125rem 0.25rem;
-    font: inherit;
-    font-weight: 600;
-    color: var(--ds-text-link);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .ds-auth-demo-link:hover:not(:disabled) {
-    color: var(--ds-text-link-hover);
-  }
-
-  .ds-auth-demo-link:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
+  
+  
+  
+  
   .ds-auth-submit-wrap {
     margin-block-start: var(--ds-space-2);
   }

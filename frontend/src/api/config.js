@@ -3,10 +3,6 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
 ).replace(/\/+$/, "");
 
-// Demo Mode = fake in-browser data, no backend needed.
-// It is ON only when VITE_DEMO_MODE is not exactly "false".
-export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== "false";
-
 // ngrok's free plan shows a browser warning page that breaks fetch() calls.
 // This header skips it. It is added only when the API URL is an ngrok URL.
 if (typeof window !== "undefined" && API_BASE_URL.includes("ngrok")) {

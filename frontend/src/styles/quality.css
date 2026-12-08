@@ -218,7 +218,7 @@
   }
   .ish-consent input { flex: none; inline-size: 1.15rem; block-size: 1.15rem; margin-block-start: 0.1rem; accent-color: var(--ds-primary, #2f5d46); }
 
-  .ish-demo-note {
+  .ish-note {
     font-size: var(--fs-label);
     color: var(--ds-text-muted, #6e6064);
   }

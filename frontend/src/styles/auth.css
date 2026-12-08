@@ -181,11 +181,7 @@
     color: var(--ds-text-primary);
   }
 
-  .ish-auth .ds-auth-demo-inline {
-    margin-block-start: var(--ds-space-4);
-    justify-content: center;
-  }
-
+  
   /* Inline actions inside auth alerts (e.g. resend verification) */
   .ish-auth-inline-action {
     margin-block-start: var(--ds-space-2);

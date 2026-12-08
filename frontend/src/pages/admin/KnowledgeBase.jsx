@@ -15,9 +15,7 @@ import {
   getAllKnowledgeArticles,
   updateKnowledgeArticle,
 } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
 import BottomSheet from "../../components/ds/BottomSheet";
 import Button from "../../components/ds/Button";
 import EmptyState from "../../components/ds/EmptyState";
@@ -278,13 +276,6 @@ export default function KnowledgeBase() {
       stagger={0.05}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      {IS_DEMO_MODE && (
-        <StaggerItem>
-          <AdminDemoNotice>
-            Showing sample Knowledge Base articles (Demo Data) for frontend preview.
-          </AdminDemoNotice>
-        </StaggerItem>
-      )}
 
       <PageHeader
         eyebrow="Content"

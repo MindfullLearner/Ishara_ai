@@ -20,7 +20,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 copy .env.example .env        # then open .env and fill in your values
-python init_db.py             # creates all tables
+python init_db.py             # ONLY for a brand-new, empty database
 python create_admin.py        # creates your first admin account
 uvicorn main:app --reload     # API on http://localhost:8000  (docs: /docs)
 ```
@@ -33,7 +33,13 @@ python -m pytest tests -q
 
 `.env` values: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_EMAIL`, `SMTP_APP_PASSWORD`
 (Gmail app password, needed for verification and reset emails), `FRONTEND_URL`,
-`CORS_ORIGINS`. See `.env.example`.
+`CORS_ORIGINS`. Optional: `AUTO_CREATE_TABLES` (create missing tables at startup, off
+by default) and `ENABLE_SAMPLE_RECOGNIZER` (see section 3). See `.env.example`.
+`DATABASE_URL` may use either `postgresql+psycopg2://` or `postgresql+psycopg://`;
+both drivers are in `requirements.txt`.
+
+> **Existing database:** if your database already has users, skip `init_db.py`.
+> The API never creates or changes tables on its own unless `AUTO_CREATE_TABLES=true`.
 
 > **Warning:** do not run `alembic upgrade head` on a database that already has
 > users. The included migration `20261112_01` drops and recreates the `users`
@@ -56,8 +62,6 @@ npm run build                  # production build
 | Variable | Meaning |
 |---|---|
 | `VITE_API_BASE_URL` | Backend URL (default `http://localhost:8000`) |
-| `VITE_DEMO_MODE` | `false` = use the real backend. Anything else = fake in-browser demo data |
-| `VITE_GOOGLE_CLIENT_ID` | Optional, only for Google sign-in (backend support not implemented yet) |
 
 If you expose the backend through ngrok, put the ngrok URL in `VITE_API_BASE_URL`
 and add the frontend origin to `CORS_ORIGINS` in the backend `.env`.
@@ -65,19 +69,26 @@ and add the frontend origin to `CORS_ORIGINS` in the backend `.env`.
 ## 3. Translation flow
 
 1. The user records with the camera (Live Camera) or uploads a video (Upload Video).
-2. The frontend sends the video to `POST /api/translate`.
-3. The backend validates the file (extension, content type, real file signature,
-   250 MB limit), stores it in `backend/private_uploads/` (never served publicly),
-   records a processing activity, runs the recognizer and saves the result.
-4. English and Urdu text are shown and saved to the user's history
-   (`GET /api/translations`).
+2. The frontend sends the video to the server quality check (`POST /api/videos`).
+   A clip that passes is stored privately and appears in the admin video review.
+3. The frontend then calls `POST /api/translate`.
+4. If a PSL recognition model is connected, the backend validates the file, records
+   a processing activity, runs the recognizer and saves English and Urdu text to the
+   user's history (`GET /api/translations`).
+5. If no model is connected (the current state), `POST /api/translate` answers
+   `503` with code `RECOGNIZER_UNAVAILABLE` and saves nothing. The app tells the
+   user their video was received; no made-up translation is ever shown or stored.
 
 ### Plugging in the real PSL model
 
-`backend/recognizer.py` currently contains a **mock** recognizer that returns sample
-sentences (the UI labels it "Demo recognizer"). Replace the body of
-`recognize_video(video_path)` with your real pipeline and keep the return format:
-`{"text_en": str, "text_ur": str, "confidence": float}`. Also change `MODEL_NAME`.
+`backend/recognizer.py` has no model yet: `is_available()` returns `False`.
+Implement your pipeline in `recognize_video(video_path)` keeping the return format
+`{"text_en": str, "text_ur": str, "confidence": float}`, set `MODEL_NAME`, and make
+`is_available()` return `True`.
+
+For a classroom demonstration only, `ENABLE_SAMPLE_RECOGNIZER=true` returns fixed
+sample sentences, stored with model name `mock-recognizer-v0` and labelled
+"Sample output" in the UI. It is off by default.
 
 ## 4. API summary
 
@@ -89,9 +100,10 @@ sentences (the UI labels it "Demo recognizer"). Replace the body of
 
 ## 5. Known limitations
 
-- The recognizer is a mock until the real PSL model is connected.
-- Google sign-in and pending-email-change endpoints are called by the frontend but
-  not implemented in the backend yet.
+- No PSL recognition model is connected, so videos are checked and stored but not
+  translated yet.
+- Google sign-in is not supported (no backend routes); it was removed from the UI.
+  Accounts created with Google earlier can set a password with "Forgot password".
 - The profile settings page stores preferences in the browser only.
 - Access tokens expire after 30 minutes and there is no refresh token.
 

@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.js"],
-    // Tests always run in Demo Mode, whatever is in .env.local.
-    env: { VITE_DEMO_MODE: "true" },
+    // Tests never reach a real server: they point at a fixed URL and mock fetch.
+    env: { VITE_API_BASE_URL: "http://api.test" },
   },
 });

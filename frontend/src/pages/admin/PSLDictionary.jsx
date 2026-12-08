@@ -7,9 +7,7 @@ import {
   getAllPSLSigns,
   updatePSLSign,
 } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
 import Button from "../../components/ds/Button";
 import EmptyState from "../../components/ds/EmptyState";
 import {
@@ -212,13 +210,6 @@ export default function PSLDictionary() {
       stagger={0.05}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      {IS_DEMO_MODE && (
-        <StaggerItem>
-          <AdminDemoNotice>
-            Showing sample PSL dictionary entries (Demo Data) stored in this browser session. Edits work locally without connecting to the backend.
-          </AdminDemoNotice>
-        </StaggerItem>
-      )}
 
       <PageHeader
         eyebrow="Dictionary"
@@ -497,9 +488,7 @@ export default function PSLDictionary() {
             aria-hidden="true"
           />
           <span>
-            {IS_DEMO_MODE
-              ? "Demo Mode active — showing sample PSL dictionary entries (Demo Data)"
-              : "Connected to the ISHARA AI database"}
+            Connected to the ISHARA AI database
           </span>
         </p>
       </StaggerItem>

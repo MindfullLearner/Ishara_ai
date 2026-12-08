@@ -3,9 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Plus, Search, SlidersHorizontal, Users, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { deleteUser, getAllUsers } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
 import Avatar from "../../components/ds/Avatar";
 import BottomSheet from "../../components/ds/BottomSheet";
 import Button from "../../components/ds/Button";
@@ -192,13 +190,6 @@ export default function UserManagement() {
       stagger={0.045}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      {IS_DEMO_MODE && (
-        <StaggerItem>
-          <AdminDemoNotice>
-            Showing sample user accounts (Demo Data) stored temporarily in this browser session. Changes reset when you clear your session.
-          </AdminDemoNotice>
-        </StaggerItem>
-      )}
 
       <PageHeader
         eyebrow="Directory"

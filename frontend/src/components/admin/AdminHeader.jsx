@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Settings } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { loginDemoRole, logoutUser } from "../../api/auth";
-import { IS_DEMO_MODE } from "../../api/demoStore";
+import { logoutUser } from "../../api/auth";
 import Avatar from "../ds/Avatar";
 import BottomSheet from "../ds/BottomSheet";
 import Breadcrumb from "../ds/Breadcrumb";
@@ -134,12 +133,6 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
     navigate("/login", { replace: true });
   }
 
-  async function handleSwitchToDemoUser() {
-    setMenuOpen(false);
-    await loginDemoRole("user");
-    navigate("/dashboard");
-  }
-
   return (
     <header className="ds-admin-header">
       <div className="ds-admin-header-start">
@@ -155,7 +148,6 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
 
         <h3 className="sr-only">Administration</h3>
         <Breadcrumb items={breadcrumbs} />
-        {IS_DEMO_MODE && <span className="ish-demo-pill">Demo mode</span>}
       </div>
 
       <div className="ds-popover-wrap" ref={popoverRef}>
@@ -214,18 +206,7 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
                 <Settings size={17} strokeWidth={1.75} aria-hidden="true" />
                 <span>Profile &amp; settings</span>
               </Link>
-              {IS_DEMO_MODE ? (
-                <button
-                  type="button"
-                  className="ds-menu-item"
-                  role="menuitem"
-                  onClick={handleSwitchToDemoUser}
-                >
-                  <LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Switch to Demo User</span>
-                </button>
-              ) : (
-                <Link
+              <Link
                   to="/dashboard"
                   className="ds-menu-item"
                   role="menuitem"
@@ -234,7 +215,6 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
                   <LayoutDashboard size={17} strokeWidth={1.75} aria-hidden="true" />
                   <span>User workspace</span>
                 </Link>
-              )}
               <button
                 type="button"
                 className="ds-menu-item ds-menu-item--danger"
@@ -277,17 +257,7 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
                 <Settings size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>Profile &amp; settings</span>
               </Link>
-              {IS_DEMO_MODE ? (
-                <button
-                  type="button"
-                  className="ds-menu-item"
-                  onClick={handleSwitchToDemoUser}
-                >
-                  <LayoutDashboard size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Switch to Demo User</span>
-                </button>
-              ) : (
-                <Link
+              <Link
                   to="/dashboard"
                   className="ds-menu-item"
                   onClick={() => setMenuOpen(false)}
@@ -295,7 +265,6 @@ function AdminHeader({ user, onOpenMobileMenu, mobileMenuOpen }) {
                   <LayoutDashboard size={18} strokeWidth={1.75} aria-hidden="true" />
                   <span>User workspace</span>
                 </Link>
-              )}
               <button
                 type="button"
                 className="ds-menu-item ds-menu-item--danger"

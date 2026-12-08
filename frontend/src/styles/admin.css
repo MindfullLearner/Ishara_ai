@@ -276,11 +276,6 @@
   }
   .ish-latest-list li:last-child { border-block-end: 0; }
 
-  @media (max-width: 639px) {
-    /* The page already shows the demo notice; keep the header uncluttered. */
-    .ds-admin-header .ish-demo-pill { display: none; }
-  }
-
   @media (max-width: 767px) {
     .ish-admin-dl > div { grid-template-columns: 1fr; gap: 0.15rem; }
     .ish-admin-tabs { border-radius: 1rem; }

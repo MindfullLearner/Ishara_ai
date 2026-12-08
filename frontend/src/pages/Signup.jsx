@@ -5,9 +5,7 @@ import AuthLayout from "../components/AuthLayout";
 import FormField from "../components/FormField";
 import PasswordField from "../components/PasswordField";
 import PrimaryButton from "../components/PrimaryButton";
-import GoogleIdentityButton from "../components/GoogleIdentityButton";
-import { googleLogin, resendVerificationEmail, signupUser } from "../api/auth";
-import { IS_DEMO_MODE } from "../api/demoStore";
+import { resendVerificationEmail, signupUser } from "../api/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PASSWORD_REQUIREMENTS = [
@@ -15,8 +13,6 @@ const PASSWORD_REQUIREMENTS = [
   "1 uppercase letter",
   "1 number",
 ];
-// Google sign-up is hidden until a backend endpoint exists for it.
-const HAS_GOOGLE_AUTH = false;
 
 function validateSignup({ fullName, email, password, confirmPassword }) {
   const errors = {};
@@ -51,7 +47,6 @@ export default function Signup() {
   const [emailSent, setEmailSent] = useState(true);
   const [resendState, setResendState] = useState({ status: "idle", message: "" });
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -101,32 +96,6 @@ export default function Signup() {
     }
   }
 
-  async function handleGoogleSignup(credential) {
-    if (submitting.current) return;
-    submitting.current = true;
-    setSubmitError("");
-    setGoogleLoading(true);
-    try {
-      const result = await googleLogin(credential);
-      navigate(result.user?.role === "admin" ? "/admin" : "/dashboard", {
-        replace: true,
-      });
-    } catch (error) {
-      setSubmitError(
-        error.status === 409
-          ? "An account already uses this email. Sign in with that account, then explicitly link Google from Profile / Settings."
-          : error.status === 401
-            ? "Google could not verify this sign-in. Choose an account and try again."
-            : error.status === 503
-              ? "Google sign-up is temporarily unavailable. Check your connection and try again."
-              : error.message || "Google sign-up failed. Please try again."
-      );
-    } finally {
-      submitting.current = false;
-      setGoogleLoading(false);
-    }
-  }
-
   async function handleResend() {
     if (resendState.status === "sending") return;
     setResendState({ status: "sending", message: "" });
@@ -140,10 +109,6 @@ export default function Signup() {
         message: error.message || "We couldn’t send the email right now. Please try again shortly.",
       });
     }
-  }
-
-  function clearGoogleError() {
-    setSubmitError("");
   }
 
   function updateField(field, setter) {
@@ -165,22 +130,19 @@ export default function Signup() {
         {successMessage ? (
           <div className="ish-stack">
             <AuthFeedback
-              variant={IS_DEMO_MODE ? "info" : emailSent ? "success" : "warning"}
-              title={IS_DEMO_MODE ? undefined : emailSent ? "Check your inbox" : "Email not sent yet"}
+              variant={emailSent ? "success" : "warning"}
+              title={emailSent ? "Check your inbox" : "Email not sent yet"}
             >
               <p>{successMessage}</p>
               <p>
                 Email: <strong>{registeredEmail}</strong>
               </p>
-              {!IS_DEMO_MODE && (
-                <p>
+              <p>
                   Open the link in the email to verify your account, then sign
                   in. Can’t find it? Check your Spam/Junk folder.
                 </p>
-              )}
             </AuthFeedback>
-            {!IS_DEMO_MODE && (
-              <div className="ish-stack ish-stack--2">
+            <div className="ish-stack ish-stack--2">
                 <PrimaryButton
                   variant="secondary"
                   fullWidth
@@ -197,7 +159,6 @@ export default function Signup() {
                   <p className="ds-field-error" role="alert">{resendState.message}</p>
                 )}
               </div>
-            )}
             <PrimaryButton to="/login" fullWidth size="md">
               Return to sign in
             </PrimaryButton>
@@ -208,7 +169,7 @@ export default function Signup() {
               className="ds-auth-form ds-auth-form--compact"
               onSubmit={handleSignup}
               noValidate
-              aria-busy={loading || googleLoading}
+              aria-busy={loading}
             >
               {submitError && (
                 <AuthFeedback variant="error">
@@ -233,7 +194,7 @@ export default function Signup() {
                   placeholder="Your full name"
                   value={fullName}
                   onChange={updateField("fullName", setFullName)}
-                  disabled={loading || googleLoading}
+                  disabled={loading}
                   aria-invalid={Boolean(errors.fullName)}
                   aria-describedby={
                     errors.fullName ? "signup-name-error" : undefined
@@ -258,7 +219,7 @@ export default function Signup() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={updateField("email", setEmail)}
-                  disabled={loading || googleLoading}
+                  disabled={loading}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={
                     errors.email ? "signup-email-error" : undefined
@@ -277,7 +238,7 @@ export default function Signup() {
                 onToggleVisibility={() =>
                   setShowPassword((visible) => !visible)
                 }
-                disabled={loading || googleLoading}
+                disabled={loading}
                 error={errors.password}
                 errorId="signup-password-error"
                 requirements={PASSWORD_REQUIREMENTS}
@@ -294,7 +255,7 @@ export default function Signup() {
                 onToggleVisibility={() =>
                   setShowConfirmPassword((visible) => !visible)
                 }
-                disabled={loading || googleLoading}
+                disabled={loading}
                 error={errors.confirmPassword}
                 errorId="signup-confirm-error"
               />
@@ -309,26 +270,6 @@ export default function Signup() {
                 Create account
               </PrimaryButton>
             </form>
-
-            {HAS_GOOGLE_AUTH && (
-              <>
-                <div className="ds-or-divider">OR SIGN UP WITH GOOGLE</div>
-
-                <GoogleIdentityButton
-                  className="ish-login-google"
-                  buttonText="sign_up_with"
-                  onCredential={handleGoogleSignup}
-                  onCancelled={() =>
-                    setSubmitError(
-                      "Google sign-up was cancelled. Choose an account to try again, or create an account with email and password."
-                    )
-                  }
-                  onError={setSubmitError}
-                  onStart={clearGoogleError}
-                  disabled={loading || googleLoading}
-                />
-              </>
-            )}
 
             <p className="ds-auth-footer-note">
               Already have an account? <Link to="/login">Sign in</Link>

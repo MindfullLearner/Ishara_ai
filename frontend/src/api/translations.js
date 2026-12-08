@@ -1,14 +1,11 @@
-import { API_BASE_URL, IS_DEMO_MODE } from "./config";
+import { API_BASE_URL } from "./config";
 import { getAccessToken, logoutUser } from "./auth";
-
-const DEMO_RESULTS = [
-  ["Hello, how are you?", "ہیلو، آپ کیسے ہیں؟"],
-  ["Thank you very much.", "آپ کا بہت شکریہ۔"],
-  ["I need help, please.", "مجھے مدد چاہیے، براہِ مہربانی۔"],
-];
 
 function errorMessage(detail, fallback) {
   if (typeof detail === "string" && detail.trim()) return detail;
+  if (detail && typeof detail === "object" && typeof detail.message === "string") {
+    return detail.message;
+  }
   if (Array.isArray(detail)) {
     const text = detail.map((item) => item?.msg).filter(Boolean).join(" ");
     if (text) return text;
@@ -46,6 +43,9 @@ async function authorizedFetch(path, options = {}, fallbackMessage) {
   if (!response.ok) {
     const error = new Error(errorMessage(data.detail, fallbackMessage));
     error.status = response.status;
+    if (data.detail && typeof data.detail === "object" && data.detail.code) {
+      error.code = data.detail.code;
+    }
     throw error;
   }
   return data;
@@ -53,21 +53,6 @@ async function authorizedFetch(path, options = {}, fallbackMessage) {
 
 /** Upload a video (File) and get the translation back. */
 export async function translateVideo(file, { inputSource, clipDuration } = {}) {
-  if (IS_DEMO_MODE) {
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    const [text_en, text_ur] = DEMO_RESULTS[file.size % DEMO_RESULTS.length];
-    return {
-      id: Date.now(),
-      request_id: "DEMO-REQUEST",
-      input_source: inputSource || "upload",
-      original_filename: file.name,
-      text_en,
-      text_ur,
-      confidence: 0.9,
-      model_name: "mock-recognizer-demo",
-      created_at: new Date().toISOString(),
-    };
-  }
 
   const query = new URLSearchParams({ input_source: inputSource || "upload" });
   if (Number.isFinite(clipDuration)) {
@@ -84,7 +69,6 @@ export async function translateVideo(file, { inputSource, clipDuration } = {}) {
 }
 
 export function getMyTranslations() {
-  if (IS_DEMO_MODE) return Promise.resolve([]);
   return authorizedFetch(
     "/api/translations?limit=200",
     {},
@@ -93,7 +77,6 @@ export function getMyTranslations() {
 }
 
 export function deleteMyTranslation(id) {
-  if (IS_DEMO_MODE) return Promise.resolve(null);
   return authorizedFetch(
     `/api/translations/${encodeURIComponent(id)}`,
     { method: "DELETE" },

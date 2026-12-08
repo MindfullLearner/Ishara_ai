@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Eye, Search, Trash2, Video, X, XCircle } from "lucide-react";
-import { IS_DEMO_MODE } from "../../api/config";
 import {
   adminDeleteVideo,
   adminGetVideo,
@@ -9,7 +8,6 @@ import {
   adminVideoAccessLog,
 } from "../../api/videos";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
 import Button from "../../components/ds/Button";
 import ConfirmDialog from "../../components/ds/ConfirmDialog";
 import Drawer from "../../components/ds/Drawer";
@@ -345,7 +343,6 @@ export default function VideoSubmissions() {
 
   return (
     <div className="ish-admin-page">
-      {IS_DEMO_MODE && <AdminDemoNotice>Sample submissions. Videos you record in demo mode appear here too.</AdminDemoNotice>}
 
       <PageHeader eyebrow="Review" title="Video submissions" description="Videos that passed the quality check. Review, approve or remove them." />
 

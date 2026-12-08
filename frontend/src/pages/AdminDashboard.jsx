@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, FilePenLine, Plus, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import AdminActivityChart from "../components/admin/AdminActivityChart";
 import AdminVideoWidget from "../components/admin/AdminVideoWidget";
-import AdminDemoNotice from "../components/admin/AdminDemoNotice";
+import AdminNotice from "../components/admin/AdminNotice";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
 import EmptyState from "../components/ds/EmptyState";
@@ -25,7 +24,6 @@ import {
   getDashboardSummary,
   getSystemLogs,
 } from "../api/admin";
-import { IS_DEMO_MODE, getDemoAdminAnalyticsSeries } from "../api/demoStore";
 
 function formatLogTime(timestamp) {
   if (!timestamp) return "Time unavailable";
@@ -41,20 +39,19 @@ function formatLogTime(timestamp) {
 
 export default function AdminDashboard() {
   const [summary, setSummary] = useState(null);
+  // null = not loaded (shown as "—"), never a made-up zero.
   const [contentCounts, setContentCounts] = useState({
-    signs: 0,
-    reviewedSigns: 0,
-    articles: 0,
-    publishedArticles: 0,
-    jobs: 0,
+    signs: null,
+    reviewedSigns: null,
+    articles: null,
+    publishedArticles: null,
+    jobs: null,
   });
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activityLoading, setActivityLoading] = useState(true);
   const [error, setError] = useState("");
   const [activityError, setActivityError] = useState("");
-
-  const analyticsSeries = IS_DEMO_MODE ? getDemoAdminAnalyticsSeries() : [];
 
   useEffect(() => {
     document.title = "System overview — ISHARA AI Admin";
@@ -70,22 +67,22 @@ export default function AdminDashboard() {
 
         const [summaryData, signsData, articlesData, processingData] = await Promise.all([
           getDashboardSummary(),
-          getAllPSLSigns().catch(() => []),
-          getAllKnowledgeArticles().catch(() => []),
-          getAllProcessingActivities().catch(() => []),
+          getAllPSLSigns().catch(() => null),
+          getAllKnowledgeArticles().catch(() => null),
+          getAllProcessingActivities().catch(() => null),
         ]);
 
         if (isMounted) {
           setSummary(summaryData);
-          const signsList = Array.isArray(signsData) ? signsData : [];
-          const articlesList = Array.isArray(articlesData) ? articlesData : [];
-          const processingList = Array.isArray(processingData) ? processingData : [];
+          const signsList = Array.isArray(signsData) ? signsData : null;
+          const articlesList = Array.isArray(articlesData) ? articlesData : null;
+          const processingList = Array.isArray(processingData) ? processingData : null;
           setContentCounts({
-            signs: signsList.length,
-            reviewedSigns: signsList.filter((s) => s.status === "reviewed").length,
-            articles: articlesList.length,
-            publishedArticles: articlesList.filter((a) => a.status === "published").length,
-            jobs: processingList.length,
+            signs: signsList ? signsList.length : null,
+            reviewedSigns: signsList ? signsList.filter((s) => s.status === "reviewed").length : null,
+            articles: articlesList ? articlesList.length : null,
+            publishedArticles: articlesList ? articlesList.filter((a) => a.status === "published").length : null,
+            jobs: processingList ? processingList.length : null,
           });
         }
       } catch (err) {
@@ -131,6 +128,14 @@ export default function AdminDashboard() {
 
   const subStats = [
     {
+      label: "Translations",
+      value: summary?.translations ?? "—",
+      note:
+        typeof summary?.active_today === "number"
+          ? `${summary.active_today} ${summary.active_today === 1 ? "user" : "users"} translated today`
+          : "All saved translations",
+    },
+    {
       label: "Active users",
       value: summary?.active_users ?? "—",
       note: "Currently active accounts",
@@ -147,19 +152,12 @@ export default function AdminDashboard() {
     },
   ];
 
-  const dataAvailability = IS_DEMO_MODE
-    ? [
-        { name: "Translation statistics", status: "Demo Data" },
-        { name: "PSL dictionary entries", status: "Demo Data" },
-        { name: "Knowledge base articles", status: "Demo Data" },
-        { name: "Processing & logs", status: "Demo Data" },
-      ]
-    : [
-        { name: "Translation statistics", status: "Not connected" },
-        { name: "Active today tracking", status: "Not available" },
-        { name: "Recent activity logs", status: "Connected" },
-        { name: "Service monitoring", status: "Not connected" },
-      ];
+  const dataAvailability = [
+    { name: "User statistics", status: "Connected" },
+    { name: "Translation statistics", status: "Connected" },
+    { name: "Recent activity logs", status: "Connected" },
+    { name: "Service monitoring", status: "Not available" },
+  ];
 
   return (
     <StaggerContainer
@@ -167,11 +165,9 @@ export default function AdminDashboard() {
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-6)" }}
     >
       <StaggerItem>
-        <AdminDemoNotice>
-          {IS_DEMO_MODE
-            ? "Frontend Demo Mode is active (temporary demo session, not real authentication). User statistics, chart series, content counts, and activity logs shown here are sample Demo Data stored for this browser session."
-            : "User statistics and recent system activity are connected to PostgreSQL. Other monitoring features will be integrated later."}
-        </AdminDemoNotice>
+        <AdminNotice>
+          Every figure on this page comes from the ISHARA AI database. Service monitoring is not part of this release.
+        </AdminNotice>
       </StaggerItem>
 
       <PageHeader
@@ -200,7 +196,7 @@ export default function AdminDashboard() {
         <section className="ds-glance-panel" aria-labelledby="ds-glance-heading">
           <div className="ds-glance-hero">
             <span id="ds-glance-heading" className="ds-eyebrow" style={{ color: "var(--ds-text-accent)" }}>
-              At a glance · Total users{IS_DEMO_MODE ? " (Demo Data)" : ""}
+              At a glance · Total users
             </span>
             {loading ? (
               <Skeleton width="6rem" height="4.25rem" />
@@ -214,7 +210,7 @@ export default function AdminDashboard() {
               </strong>
             )}
             <span className="ds-body-sm" style={{ color: "var(--ds-text-secondary)" }}>
-              Registered platform users · {contentCounts.signs} PSL signs · {contentCounts.articles} guides · {contentCounts.jobs} video jobs
+              Registered platform users · {contentCounts.signs ?? "—"} PSL signs · {contentCounts.articles ?? "—"} guides · {contentCounts.jobs ?? "—"} video jobs
             </span>
           </div>
 
@@ -244,11 +240,6 @@ export default function AdminDashboard() {
         </section>
       </StaggerItem>
 
-      {IS_DEMO_MODE && analyticsSeries.length > 0 && (
-        <StaggerItem>
-          <AdminActivityChart data={analyticsSeries} />
-        </StaggerItem>
-      )}
 
       <StaggerItem>
         <AdminVideoWidget videos={summary?.videos} loading={summary === null && !error} />
@@ -261,7 +252,6 @@ export default function AdminDashboard() {
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: "var(--ds-space-2)", flexWrap: "wrap" }}>
                   <h2 className="ds-h3">Recent activity</h2>
-                  {IS_DEMO_MODE && <StatusBadge status="Demo Data" />}
                 </div>
                 <p className="ds-body-sm" style={{ color: "var(--ds-text-secondary)" }}>
                   Latest platform updates
@@ -322,21 +312,21 @@ export default function AdminDashboard() {
               <div className="ds-ruled-list">
                 <div className="ds-ruled-item">
                   <span style={{ fontSize: "0.9375rem", fontWeight: 500 }}>
-                    PSL dictionary signs ({contentCounts.reviewedSigns} reviewed)
+                    PSL dictionary signs ({contentCounts.reviewedSigns ?? "—"} reviewed)
                   </span>
-                  <strong className="ds-tabular">{contentCounts.signs}</strong>
+                  <strong className="ds-tabular">{contentCounts.signs ?? "—"}</strong>
                 </div>
                 <div className="ds-ruled-item">
                   <span style={{ fontSize: "0.9375rem", fontWeight: 500 }}>
-                    Knowledge base articles ({contentCounts.publishedArticles} published)
+                    Knowledge base articles ({contentCounts.publishedArticles ?? "—"} published)
                   </span>
-                  <strong className="ds-tabular">{contentCounts.articles}</strong>
+                  <strong className="ds-tabular">{contentCounts.articles ?? "—"}</strong>
                 </div>
                 <div className="ds-ruled-item">
                   <span style={{ fontSize: "0.9375rem", fontWeight: 500 }}>
                     Recorded processing jobs
                   </span>
-                  <strong className="ds-tabular">{contentCounts.jobs}</strong>
+                  <strong className="ds-tabular">{contentCounts.jobs ?? "—"}</strong>
                 </div>
               </div>
             </SurfaceCard>

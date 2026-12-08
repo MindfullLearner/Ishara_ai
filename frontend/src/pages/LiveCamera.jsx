@@ -12,9 +12,8 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { logoutUser } from "../api/auth";
-import { IS_DEMO_MODE } from "../api/config";
 import { translateVideo } from "../api/translations";
-import { recordDemoCheck, submitVideoForCheck } from "../api/videos";
+import { submitVideoForCheck } from "../api/videos";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
 import StepBar from "../components/ds/StepBar";
@@ -26,7 +25,6 @@ import { CheckProgress, ConsentCheck, QualityFailure, QualityPassed } from "../c
 import { Switch, TrackingChip, WhatAmISeeing } from "../components/quality/TrackingControls";
 import criteria from "../quality/criteria";
 import { checkClip } from "../quality/clipCheck";
-import { reason } from "../quality/evaluate";
 import { liveHint } from "../quality/hints";
 import { useHandTracking, useReviewOverlay, useStoredToggle } from "../quality/useHandTracking";
 
@@ -97,6 +95,7 @@ export default function LiveCamera({ user }) {
   const [serverFailure, setServerFailure] = useState(null);
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState(null);
+  const [receivedOnly, setReceivedOnly] = useState(false);
 
   const [showTracking, setShowTracking] = useStoredToggle("ishara_show_hand_tracking", true);
   const [showTrail, setShowTrail] = useStoredToggle("ishara_hand_trail", false);
@@ -198,12 +197,9 @@ export default function LiveCamera({ user }) {
       setCheck({ ...outcome, browserOnly: false });
     } catch (error) {
       if (!mountedRef.current || error?.name === "AbortError") return;
-      if (IS_DEMO_MODE) {
-        setCheck({ result: { passed: false, score: 0, reasons: [reason("CHECK_UNAVAILABLE", criteria)] }, observations: [] });
-      } else {
-        // Real mode: the server runs the authoritative check anyway.
-        setCheck({ result: null, observations: [], browserOnly: true });
-      }
+      // Real mode: the server runs the authoritative check anyway.
+      setCheck({ result: null, observations: [], browserOnly: true });
+
     }
     setPhase("review");
   }
@@ -303,6 +299,7 @@ export default function LiveCamera({ user }) {
     chunksRef.current = [];
     blobRef.current = null;
     setResult(null);
+    setReceivedOnly(false);
     setCheck(null);
     setServerFailure(null);
     setConsent(false);
@@ -328,24 +325,20 @@ export default function LiveCamera({ user }) {
       const file = new File([blob], `recording-${Date.now()}.${ext}`, { type: blob.type || "video/webm" });
       const clipDuration = check?.result?.durationSeconds ?? elapsed;
 
-      if (IS_DEMO_MODE) {
-        setProgressLabel("Saving (demo storage)…");
-        recordDemoCheck({ file, result: check.result, source: "camera", clipDuration });
-      } else {
-        setProgressLabel("Uploading and checking on the server…");
-        const outcome = await submitVideoForCheck(file, {
-          source: "camera",
-          consent,
-          clipDuration,
-          onProgress: setProgress,
-          signal: controller.signal,
-        });
-        if (!mountedRef.current) return;
-        if (!outcome.result?.passed) {
-          setServerFailure(outcome.result);
-          return;
-        }
+      setProgressLabel("Uploading and checking on the server…");
+      const outcome = await submitVideoForCheck(file, {
+        source: "camera",
+        consent,
+        clipDuration,
+        onProgress: setProgress,
+        signal: controller.signal,
+      });
+      if (!mountedRef.current) return;
+      if (!outcome.result?.passed) {
+        setServerFailure(outcome.result);
+        return;
       }
+
       setProgress(1);
       setProgressLabel("Translating…");
       const data = await translateVideo(file, { inputSource: "camera", clipDuration });
@@ -354,7 +347,10 @@ export default function LiveCamera({ user }) {
         setPhase("done");
       }
     } catch (error) {
-      if (mountedRef.current && error?.name !== "AbortError") {
+      if (!mountedRef.current || error?.name === "AbortError") return;
+      if (error?.code === "RECOGNIZER_UNAVAILABLE") {
+        setReceivedOnly(true);
+      } else {
         setRecordingError(error.message || "Something went wrong. Please try again.");
       }
     } finally {
@@ -549,10 +545,10 @@ export default function LiveCamera({ user }) {
               {reviewing && !failure && !result && (
                 <div className="ish-stack ish-stack--3" style={{ inlineSize: "100%" }}>
                   {check?.result?.passed && (
-                    <QualityPassed result={check.result} note={IS_DEMO_MODE ? "(checked in your browser)" : "The server will confirm it."} />
+                    <QualityPassed result={check.result} note="The server will confirm it." />
                   )}
                   {check?.browserOnly && (
-                    <p className="ish-demo-note">Browser check unavailable — the server will check this video.</p>
+                    <p className="ish-note">Browser check unavailable — the server will check this video.</p>
                   )}
                   {check?.observations?.length > 0 && showTracking && (
                     <Switch checked={showReviewOverlay} onChange={setShowReviewOverlay} label="Show tracking on playback" />
@@ -579,6 +575,11 @@ export default function LiveCamera({ user }) {
                 </div>
               )}
 
+              {receivedOnly && (
+                <AuthFeedback variant="success" title="Video received">
+                  <p>Your video passed the quality check and was saved privately for review. A translation isn’t shown yet because the PSL recognition model isn’t connected.</p>
+                </AuthFeedback>
+              )}
               {recordingError && (
                 <AuthFeedback variant="error" title="Something went wrong">
                   <p>{recordingError}</p>

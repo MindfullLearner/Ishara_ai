@@ -70,29 +70,8 @@
     min-inline-size: 0;
   }
 
-  .ish-demo-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.1875rem 0.625rem;
-    border-radius: var(--ds-radius-full);
-    background: var(--ish-yellow-soft);
-    border: 1px solid var(--ds-border-gold);
-    color: var(--ish-yellow-ink);
-    font-size: var(--fs-label);
-    font-weight: 700;
-    line-height: 1.3;
-    white-space: nowrap;
-    cursor: help;
-  }
-
-  .ish-demo-pill-dot {
-    inline-size: 0.4375rem;
-    block-size: 0.4375rem;
-    border-radius: 50%;
-    background: #c99a12;
-  }
-
+  
+  
   .ish-chevron {
     transition: transform var(--ds-dur-fast) var(--ds-ease-standard);
   }

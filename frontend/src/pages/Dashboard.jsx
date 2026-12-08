@@ -1,25 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Bookmark,
   CalendarDays,
   Camera,
-  CheckCircle2,
   Clock3,
   FileVideo,
   HardDrive,
   Languages,
+  Film,
   Lightbulb,
   Upload,
   Video,
 } from "lucide-react";
-import {
-  IS_DEMO_MODE,
-  getDemoTranslationHistory,
-  getDemoUserDashboardInsights,
-  toggleDemoSavedSign,
-} from "../api/demoStore";
 import { getMyTranslations, toHistoryRecord } from "../api/translations";
+import { listMyVideos } from "../api/videos";
 import Button from "../components/ds/Button";
 import Skeleton from "../components/ds/Skeleton";
 import UserShell from "../components/ds/UserShell";
@@ -83,78 +77,63 @@ export default function Dashboard({ user }) {
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || "there";
   const today = new Date();
 
-  const [records, setRecords] = useState(() =>
-    IS_DEMO_MODE ? getDemoTranslationHistory() : null
-  );
+  // null while loading; stays null on failure so no count is ever invented.
+  const [records, setRecords] = useState(null);
   const [loadError, setLoadError] = useState("");
-  const [insightsVersion, setInsightsVersion] = useState(0);
+  const [videos, setVideos] = useState(null);
   const [tipIndex, setTipIndex] = useState(() => new Date().getDate() % TIPS.length);
 
   useEffect(() => {
-    if (IS_DEMO_MODE) return undefined;
     let active = true;
     getMyTranslations()
       .then((items) => active && setRecords((items || []).map(toHistoryRecord)))
       .catch((error) => {
         if (!active) return;
-        setRecords([]);
         setLoadError(error.message || "Could not load your recent translations.");
       });
+    listMyVideos()
+      .then((items) => active && setVideos(Array.isArray(items) ? items : []))
+      .catch(() => active && setVideos(undefined));
     return () => {
       active = false;
     };
   }, []);
 
-  const insights = useMemo(
-    () => (IS_DEMO_MODE ? getDemoUserDashboardInsights() : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [insightsVersion]
-  );
-
   const list = records || [];
   const recent = list.slice(0, 5);
   const total = list.length;
-  const completed = list.filter((item) => item.status === "completed").length;
   const cameraCount = list.filter(isCameraRecord).length;
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const thisWeek = list.filter((item) => new Date(item.created_at).getTime() >= weekAgo).length;
+  const approvedVideos = Array.isArray(videos)
+    ? videos.filter((video) => video.status === "approved").length
+    : 0;
   const metrics = [
     {
       key: "total",
       label: "Translations",
       icon: Languages,
+      state: records !== null ? "ready" : loadError ? "error" : "loading",
       value: total,
       note: total ? `${cameraCount} camera · ${total - cameraCount} upload` : "None yet",
     },
     {
-      key: "completed",
-      label: "Completed",
-      icon: CheckCircle2,
-      value: completed,
-      note: total ? `${Math.round((completed / total) * 100)}% of your translations` : "None yet",
+      key: "week",
+      label: "This week",
+      icon: CalendarDays,
+      state: records !== null ? "ready" : loadError ? "error" : "loading",
+      value: thisWeek,
+      note: "Translations in the last 7 days",
     },
-    insights
-      ? {
-          key: "saved",
-          label: "Saved signs",
-          icon: Bookmark,
-          value: insights.stats.savedSignsCount,
-          note: "In your PSL quick reference",
-        }
-      : {
-          key: "week",
-          label: "This week",
-          icon: CalendarDays,
-          value: thisWeek,
-          note: "Translations in the last 7 days",
-        },
+    {
+      key: "videos",
+      label: "Videos submitted",
+      icon: Film,
+      state: Array.isArray(videos) ? "ready" : videos === undefined ? "error" : "loading",
+      value: Array.isArray(videos) ? videos.length : 0,
+      note: Array.isArray(videos) && videos.length ? `${approvedVideos} approved by the review team` : "Recordings that passed the quality check",
+    },
   ];
-  const quickSigns = insights ? insights.signs.slice(0, 4) : [];
-
-  function toggleSign(signId) {
-    toggleDemoSavedSign(signId);
-    setInsightsVersion((v) => v + 1);
-  }
 
   return (
     <UserShell user={user} pageTitle="Dashboard">
@@ -248,14 +227,22 @@ export default function Dashboard({ user }) {
                     <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
                   </dt>
                   <dd className="ish-metric-value">
-                    {records === null ? (
+                    {metric.state === "loading" ? (
                       <Skeleton width="3rem" height="2rem" />
+                    ) : metric.state === "error" ? (
+                      <span aria-label="Not available">—</span>
                     ) : (
                       <AnimatedCounter value={metric.value} />
                     )}
                   </dd>
                   <dd className="ish-metric-note">
-                    {records === null ? <Skeleton width="70%" height="0.8rem" /> : metric.note}
+                    {metric.state === "loading" ? (
+                      <Skeleton width="70%" height="0.8rem" />
+                    ) : metric.state === "error" ? (
+                      "Couldn’t load right now"
+                    ) : (
+                      metric.note
+                    )}
                   </dd>
                 </div>
               );
@@ -281,7 +268,7 @@ export default function Dashboard({ user }) {
                 )}
               </div>
 
-              {records === null ? (
+              {records === null && !loadError ? (
                 <ul className="ish-recent-list" aria-busy="true">
                   {[0, 1, 2].map((key) => (
                     <li key={key} className="ish-recent-item">
@@ -298,7 +285,9 @@ export default function Dashboard({ user }) {
                   <span className="ish-empty-icon" aria-hidden="true">
                     <Camera size={24} strokeWidth={1.8} />
                   </span>
-                  <p className="ish-empty-title">No translations yet</p>
+                  <p className="ish-empty-title">
+                    {loadError ? "Couldn’t load your translations" : "No translations yet"}
+                  </p>
                   <p className="ish-empty-text">
                     {loadError || "Your first translation will appear here."}
                   </p>
@@ -353,35 +342,6 @@ export default function Dashboard({ user }) {
           </StaggerItem>
 
           <StaggerItem y={14} className="ish-dash-aside">
-            {quickSigns.length > 0 && (
-              <section className="ish-panel" aria-labelledby="dash-signs-title">
-                <div className="ish-panel-head">
-                  <h2 id="dash-signs-title" className="ds-h4">
-                    PSL quick reference
-                  </h2>
-                </div>
-                <ul className="ish-sign-list">
-                  {quickSigns.map((sign) => (
-                    <li key={sign.id} className="ish-sign-item">
-                      <div className="ish-sign-copy">
-                        <strong>{sign.word}</strong>
-                        <span>{sign.category}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className={`ish-icon-toggle ${sign.saved ? "is-on" : ""}`.trim()}
-                        onClick={() => toggleSign(sign.id)}
-                        aria-pressed={sign.saved}
-                        aria-label={sign.saved ? `Remove ${sign.word} from saved signs` : `Save ${sign.word}`}
-                      >
-                        <Bookmark size={17} strokeWidth={2} fill={sign.saved ? "currentColor" : "none"} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
             <section className="ish-tip" aria-labelledby="dash-tip-title">
               <div className="ish-tip-head">
                 <span className="ish-tip-icon" aria-hidden="true">

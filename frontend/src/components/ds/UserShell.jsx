@@ -12,8 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { loginDemoRole, logoutUser } from "../../api/auth";
-import { IS_DEMO_MODE } from "../../api/demoStore";
+import { logoutUser } from "../../api/auth";
 import Avatar from "./Avatar";
 import BottomSheet from "./BottomSheet";
 import Logo from "./Logo";
@@ -142,13 +141,6 @@ export default function UserShell({
     navigate("/login", { replace: true });
   }
 
-  async function handleSwitchToDemoAdmin() {
-    setDesktopMenuOpen(false);
-    setAccountSheetOpen(false);
-    await loginDemoRole("admin");
-    navigate("/admin");
-  }
-
   return (
     <div className="ds-user-shell">
       <a className="ds-skip-link" href="#user-main-content">
@@ -159,16 +151,6 @@ export default function UserShell({
         <div className="ds-user-topbar-inner">
           <div className="ish-topbar-brand">
             <Logo to="/dashboard" surface="light" ariaLabel="Ishara.ai dashboard" />
-            {IS_DEMO_MODE && (
-              <span
-                className="ish-demo-pill"
-                title="Demo mode: you are viewing sample data. Nothing is saved to a real account."
-              >
-                <span className="ish-demo-pill-dot" aria-hidden="true" />
-                Demo
-                <span className="ds-sr-only"> mode: sample data, nothing is saved</span>
-              </span>
-            )}
           </div>
 
           <nav className="ds-user-nav" aria-label="User dashboard navigation">
@@ -249,18 +231,7 @@ export default function UserShell({
                     <span>Profile &amp; settings</span>
                   </Link>
 
-                  {IS_DEMO_MODE ? (
-                    <button
-                      type="button"
-                      className="ds-menu-item"
-                      role="menuitem"
-                      onClick={handleSwitchToDemoAdmin}
-                    >
-                      <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
-                      <span>Switch to Demo Admin</span>
-                    </button>
-                  ) : (
-                    isAdmin && (
+                  {isAdmin && (
                       <Link
                         to="/admin"
                         className="ds-menu-item"
@@ -270,7 +241,6 @@ export default function UserShell({
                         <ShieldCheck size={17} strokeWidth={1.75} aria-hidden="true" />
                         <span>Admin panel</span>
                       </Link>
-                    )
                   )}
 
                   <div className="ds-menu-divider" role="separator" />
@@ -360,17 +330,7 @@ export default function UserShell({
               <UserRound size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>Profile &amp; settings</span>
             </Link>
-            {IS_DEMO_MODE ? (
-              <button
-                type="button"
-                className="ds-menu-item"
-                onClick={handleSwitchToDemoAdmin}
-              >
-                <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />
-                <span>Switch to Demo Admin</span>
-              </button>
-            ) : (
-              isAdmin && (
+            {isAdmin && (
                 <Link
                   to="/admin"
                   className="ds-menu-item"
@@ -379,7 +339,6 @@ export default function UserShell({
                   <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />
                   <span>Admin panel</span>
                 </Link>
-              )
             )}
             <button
               type="button"

@@ -12,9 +12,8 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { logoutUser } from "../api/auth";
-import { IS_DEMO_MODE } from "../api/config";
 import { translateVideo } from "../api/translations";
-import { recordDemoCheck, submitVideoForCheck } from "../api/videos";
+import { submitVideoForCheck } from "../api/videos";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
 import StepBar from "../components/ds/StepBar";
@@ -24,8 +23,6 @@ import UserShell from "../components/ds/UserShell";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
 import { CheckProgress, ConsentCheck, QualityFailure, QualityPassed } from "../components/quality/QualityReport";
 import criteria from "../quality/criteria";
-import { checkClip } from "../quality/clipCheck";
-import { reason } from "../quality/evaluate";
 
 const MAX_MB = criteria.upload.maxSizeMB;
 const MAX_FILE_SIZE = MAX_MB * 1024 * 1024;
@@ -91,6 +88,7 @@ export default function UploadVideo({ user }) {
   const [isDragging, setIsDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [receivedOnly, setReceivedOnly] = useState(false);
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
@@ -117,6 +115,7 @@ export default function UploadVideo({ user }) {
     setPreviewError("");
     setSubmissionNotice("");
     setResult(null);
+    setReceivedOnly(false);
     setQualityFailure(null);
     setQualityPassed(null);
     setProgress(0);
@@ -186,6 +185,7 @@ export default function UploadVideo({ user }) {
     if (!file || previewState !== "ready" || previewError || submitting || !consent) return;
     setSubmissionNotice("");
     setResult(null);
+    setReceivedOnly(false);
     setQualityFailure(null);
     setQualityPassed(null);
     setSubmitting(true);
@@ -194,27 +194,16 @@ export default function UploadVideo({ user }) {
     abortRef.current = controller;
     try {
       let check;
-      if (IS_DEMO_MODE) {
-        // Demo: same criteria, run in the browser; storage is simulated.
-        setProgressLabel("Checking hands and framing…");
-        try {
-          check = (await checkClip(file, { onProgress: setProgress, signal: controller.signal })).result;
-        } catch (error) {
-          if (error?.name === "AbortError") return;
-          check = { passed: false, score: 0, reasons: [reason("CHECK_UNAVAILABLE", criteria)] };
-        }
-        if (check.passed) recordDemoCheck({ file, result: check, source: "upload", clipDuration: duration });
-      } else {
-        // Real: the backend check is the one that counts.
-        setProgressLabel("Uploading and checking on the server…");
-        check = (await submitVideoForCheck(file, {
-          source: "upload",
-          consent,
-          clipDuration: duration,
-          onProgress: setProgress,
-          signal: controller.signal,
-        })).result;
-      }
+      // Real: the backend check is the one that counts.
+      setProgressLabel("Uploading and checking on the server…");
+      check = (await submitVideoForCheck(file, {
+        source: "upload",
+        consent,
+        clipDuration: duration,
+        onProgress: setProgress,
+        signal: controller.signal,
+      })).result;
+
       if (!check?.passed) {
         setQualityFailure(check);
         return;
@@ -225,7 +214,9 @@ export default function UploadVideo({ user }) {
       const data = await translateVideo(file, { inputSource: "upload", clipDuration: duration });
       setResult(data);
     } catch (error) {
-      if (error?.name !== "AbortError") {
+      if (error?.code === "RECOGNIZER_UNAVAILABLE") {
+        setReceivedOnly(true);
+      } else if (error?.name !== "AbortError") {
         setSubmissionNotice(error.message || "Something went wrong. Please try again.");
       }
     } finally {
@@ -390,10 +381,14 @@ export default function UploadVideo({ user }) {
                   <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                 </Button>
                 {submitting && <CheckProgress value={progress} label={progressLabel} />}
-                {IS_DEMO_MODE && <p className="ish-demo-note">Demo mode: checked in your browser, storage is simulated.</p>}
               </div>
             )}
 
+            {receivedOnly && (
+              <AuthFeedback variant="success" title="Video received">
+                <p>Your video passed the quality check and was saved privately for review. A translation isn’t shown yet because the PSL recognition model isn’t connected.</p>
+              </AuthFeedback>
+            )}
             {submissionNotice && (
               <AuthFeedback variant="error" title="Translation failed">
                 <p>{submissionNotice}</p>

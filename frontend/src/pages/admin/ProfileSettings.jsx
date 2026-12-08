@@ -1,23 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
-import { Lock, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Lock, LogOut, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { getUserById } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import {
   cancelMyPendingEmailChange,
-  linkGoogleAccount,
   logoutUser,
   resendMyPendingEmailConfirmation,
   updateMyProfile,
 } from "../../api/auth";
 
-// Google sign-in is hidden until a backend endpoint exists for it.
-const SHOW_GOOGLE_SIGN_IN = false;
 import AuthFeedback from "../../components/AuthFeedback";
 import FormField from "../../components/FormField";
-import GoogleIdentityButton from "../../components/GoogleIdentityButton";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
+import AdminNotice from "../../components/admin/AdminNotice";
 import Avatar from "../../components/ds/Avatar";
 import Button from "../../components/ds/Button";
 import {
@@ -69,10 +64,6 @@ function ProfileSettings() {
   const [pendingAction, setPendingAction] = useState("");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("info");
-  const [googleLinking, setGoogleLinking] = useState(false);
-  const [googleLinked, setGoogleLinked] = useState(false);
-  const [googleLinkError, setGoogleLinkError] = useState("");
-  const [googleLinkMessage, setGoogleLinkMessage] = useState("");
 
   useEffect(() => {
     document.title = "Profile & settings — ISHARA AI Admin";
@@ -88,7 +79,6 @@ function ProfileSettings() {
         const data = await getUserById(currentUser.id);
         if (!active) return;
         setAccount(data);
-        setGoogleLinked(Boolean(data.google_linked));
         const nextProfile = {
           fullName: data.full_name || "",
           email: data.pending_email || data.email || "",
@@ -272,31 +262,6 @@ function ProfileSettings() {
     }
   }
 
-  async function handleGoogleLink(credential) {
-    setGoogleLinkError("");
-    setGoogleLinkMessage("");
-    setGoogleLinking(true);
-    try {
-      const result = await linkGoogleAccount(credential);
-      setGoogleLinked(true);
-      setGoogleLinkMessage(
-        result.message || "Google account linked successfully."
-      );
-    } catch (error) {
-      setGoogleLinkError(
-        error.message || "Unable to link this Google account."
-      );
-    } finally {
-      setGoogleLinking(false);
-    }
-  }
-
-  function handleGoogleLinkCancelled() {
-    setGoogleLinkError(
-      "Google account linking was cancelled. You can try again when ready."
-    );
-  }
-
   function handleLogout() {
     logoutUser();
     navigate("/login", { replace: true });
@@ -340,11 +305,9 @@ function ProfileSettings() {
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
       <StaggerItem>
-        <AdminDemoNotice>
-          {IS_DEMO_MODE
-            ? "Temporary Demo Admin session (Demo Data — not real authentication). Profile edits update this browser session only; accessibility preferences are saved in this browser."
-            : "Profile details use the account API. Email changes remain pending until confirmed. Password changes use the existing password-reset flow; accessibility preferences are stored in this browser only."}
-        </AdminDemoNotice>
+        <AdminNotice>
+          Profile details use the account API. Email changes remain pending until confirmed. Password changes use the existing password-reset flow; accessibility preferences are stored in this browser only.
+        </AdminNotice>
       </StaggerItem>
 
       <PageHeader
@@ -521,47 +484,6 @@ function ProfileSettings() {
                 </Link>
               </div>
 
-              {SHOW_GOOGLE_SIGN_IN && (
-              <div className="ds-settings-row">
-                <div className="ds-settings-row-copy">
-                  <div style={{ display: "flex", alignItems: "center", gap: "var(--ds-space-2)" }}>
-                    <ShieldCheck size={18} strokeWidth={1.75} style={{ color: "var(--ds-text-link)" }} aria-hidden="true" />
-                    <h3 className="ds-h4">Google sign-in</h3>
-                  </div>
-                  <p>
-                    Link only the verified Google account that uses this administrator email address.
-                  </p>
-                  {googleLinkError && (
-                    <AuthFeedback variant="error">
-                      <p>{googleLinkError}</p>
-                    </AuthFeedback>
-                  )}
-                  {googleLinkMessage && (
-                    <AuthFeedback variant="success">
-                      <p>{googleLinkMessage}</p>
-                    </AuthFeedback>
-                  )}
-                </div>
-
-                {googleLinked ? (
-                  <StatusBadge status="Linked to this account" tone="success" />
-                ) : (
-                  <div style={{ minInlineSize: "14rem", maxInlineSize: "20rem" }}>
-                    <GoogleIdentityButton
-                      className="profile-google-link-button"
-                      onCredential={handleGoogleLink}
-                      onCancelled={handleGoogleLinkCancelled}
-                      onError={setGoogleLinkError}
-                      onStart={() => {
-                        setGoogleLinkError("");
-                        setGoogleLinkMessage("");
-                      }}
-                      disabled={googleLinking}
-                    />
-                  </div>
-                )}
-              </div>
-              )}
             </section>
 
             {/* Accessibility Preferences */}

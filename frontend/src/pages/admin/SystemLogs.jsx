@@ -10,9 +10,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { getSystemLogs } from "../../api/admin";
-import { IS_DEMO_MODE } from "../../api/demoStore";
 import AuthFeedback from "../../components/AuthFeedback";
-import AdminDemoNotice from "../../components/admin/AdminDemoNotice";
 import BottomSheet from "../../components/ds/BottomSheet";
 import Button from "../../components/ds/Button";
 import EmptyState from "../../components/ds/EmptyState";
@@ -219,13 +217,6 @@ function SystemLogs() {
       stagger={0.05}
       style={{ display: "flex", flexDirection: "column", gap: "var(--ds-space-5)" }}
     >
-      {IS_DEMO_MODE && (
-        <StaggerItem>
-          <AdminDemoNotice>
-            Showing sample system logs (Demo Data) for frontend preview.
-          </AdminDemoNotice>
-        </StaggerItem>
-      )}
 
       <PageHeader
         eyebrow="Monitoring"
@@ -629,9 +620,7 @@ function SystemLogs() {
               ? "Retrieving system activity..."
               : error
                 ? "System activity could not be retrieved."
-                : IS_DEMO_MODE
-                  ? `Showing ${logs.length} sample demo log entries (Demo Data).`
-                  : `Showing ${logs.length} real database log entries.`}
+                : `Showing ${logs.length} real database log entries.`}
           </span>
         </p>
       </StaggerItem>

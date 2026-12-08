@@ -114,8 +114,11 @@ IMAGE_DIR = UPLOAD_DIR / "images"
 
 VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 IMAGE_DIR.mkdir(parents=True, exist_ok=True)
-# Create any missing database tables
-Base.metadata.create_all(bind=engine)
+# Creating missing tables at startup is opt-in, so connecting to an existing
+# database never changes its schema by surprise. Set AUTO_CREATE_TABLES=true
+# (only for a new, empty database) to create the tables from models.py.
+if os.getenv("AUTO_CREATE_TABLES", "").strip().lower() in {"1", "true", "yes"}:
+    Base.metadata.create_all(bind=engine)
 
 # Serve uploaded media files
 app.mount(
@@ -1153,6 +1156,70 @@ def resend_pending_email_confirmation(
     }
 
 
+@app.post("/api/admin/users/{user_id}/pending-email/resend")
+def admin_resend_pending_email_confirmation(
+    user_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Admin resends a user's pending email-change confirmation.
+
+    Same rules as the self-service endpoint: the link goes only to the
+    pending address, the old token is replaced, and resends are rate-limited.
+    """
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found.",
+        )
+
+    if not user.pending_email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This user has no pending email change to confirm.",
+        )
+
+    if sent_recently(user.pending_email_token_expires, PENDING_EMAIL_TOKEN_HOURS):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="A confirmation email was sent a moment ago. Please wait a minute before trying again.",
+        )
+
+    token, token_hash = generate_secure_token()
+    user.pending_email_token_hash = token_hash
+    user.pending_email_token_expires = datetime.now(timezone.utc) + timedelta(
+        hours=PENDING_EMAIL_TOKEN_HOURS
+    )
+    db.commit()
+
+    if not deliver_email(
+        db,
+        "admin.users.email_change_resend",
+        send_email_change_confirmation,
+        user,
+        user.pending_email,
+        token,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="We couldn’t send the email right now. Please try again in a few minutes.",
+        )
+
+    record_system_log(
+        db=db,
+        severity="INFO",
+        event="Pending email confirmation resent",
+        source="admin.users.pending_email",
+        details=f"Admin ID {admin.id} resent the email-change confirmation for User ID {user.id}.",
+    )
+
+    return {
+        "status": "success",
+        "message": f"A new confirmation link was sent to {user.pending_email}.",
+    }
+
+
 @app.delete("/api/auth/me/pending-email", response_model=UserResponse)
 def cancel_pending_email_change(
     user: User = Depends(get_current_user),
@@ -1537,14 +1604,23 @@ def get_admin_dashboard_summary(
         .scalar()
     )
 
+    total_translations = db.query(func.count(Translation.id)).scalar()
+
+    # Users with at least one translation today, by the database's own clock.
+    active_today = (
+        db.query(func.count(func.distinct(Translation.user_id)))
+        .filter(func.date(Translation.created_at) == func.current_date())
+        .scalar()
+    )
+
     return {
         "total_users": total_users,
         "active_users": active_users,
         "pending_users": pending_users,
         "suspended_users": suspended_users,
         "admin_users": admin_users,
-        "translations": None,
-        "active_today": None,
+        "translations": total_translations,
+        "active_today": active_today,
         "videos": video_summary(db),
     }
 
@@ -2200,6 +2276,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from models import Translation
 from recognizer import MODEL_NAME, recognize_video
+from recognizer import is_available as recognizer_is_available
 from schemas import TranslationResponse
 
 # Private folder: NOT mounted as static files, so user videos are never public.
@@ -2243,6 +2320,17 @@ async def translate_video(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # No recognition model connected: answer before storing or recording
+    # anything, so no placeholder translation is ever saved.
+    if not recognizer_is_available():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "RECOGNIZER_UNAVAILABLE",
+                "message": "The PSL recognition model isn’t connected yet, so no translation was produced.",
+            },
+        )
+
     extension = Path(file.filename or "").suffix.lower()
     # MediaRecorder sends e.g. "video/webm;codecs=vp9" - keep only the base type.
     base_type = (file.content_type or "").split(";")[0].strip().lower()

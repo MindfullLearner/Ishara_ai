@@ -288,3 +288,58 @@ def test_email_change_to_taken_address_is_conflict(ctx):
 def test_email_error_never_contains_setting_values():
     error = EmailDeliveryError("rejected", ["SMTP_EMAIL", "SMTP_APP_PASSWORD"])
     assert error.describe() == "rejected Check these .env settings: SMTP_EMAIL, SMTP_APP_PASSWORD."
+
+
+def admin_headers(ctx, email="admin@example.com"):
+    headers = verified_client(ctx, email)
+    admin = ctx["db"].query(User).filter(User.email == email).one()
+    admin.role = "admin"
+    ctx["db"].commit()
+    return headers
+
+
+def test_admin_resends_pending_email_confirmation(ctx):
+    user_headers = verified_client(ctx)
+    ctx["client"].put(
+        "/api/auth/me",
+        json={"full_name": "New User", "email": "changed@example.com"},
+        headers=user_headers,
+    )
+    user = ctx["db"].query(User).filter(User.email == "new@example.com").one()
+    first_token = token_from(ctx["outbox"][-1])
+    # Skip the resend cooldown, as if the first link went out a while ago.
+    user.pending_email_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
+    ctx["db"].commit()
+
+    headers = admin_headers(ctx)
+    response = ctx["client"].post(
+        f"/api/admin/users/{user.id}/pending-email/resend", headers=headers
+    )
+    assert response.status_code == 200
+    assert ctx["outbox"][-1]["to"] == "changed@example.com"
+    new_token = token_from(ctx["outbox"][-1])
+    assert new_token != first_token
+    # The old link stops working; the new one confirms the change.
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": first_token}).status_code == 400
+    assert ctx["client"].post("/api/auth/verify-email", json={"token": new_token}).status_code == 200
+
+
+def test_admin_resend_rules(ctx):
+    user_headers = verified_client(ctx)
+    user = ctx["db"].query(User).filter(User.email == "new@example.com").one()
+    headers = admin_headers(ctx)
+
+    no_pending = ctx["client"].post(f"/api/admin/users/{user.id}/pending-email/resend", headers=headers)
+    assert no_pending.status_code == 400
+    missing = ctx["client"].post("/api/admin/users/999999/pending-email/resend", headers=headers)
+    assert missing.status_code == 404
+    not_admin = ctx["client"].post(f"/api/admin/users/{user.id}/pending-email/resend", headers=user_headers)
+    assert not_admin.status_code == 403
+
+    ctx["client"].put(
+        "/api/auth/me",
+        json={"full_name": "New User", "email": "changed@example.com"},
+        headers=user_headers,
+    )
+    too_soon = ctx["client"].post(f"/api/admin/users/{user.id}/pending-email/resend", headers=headers)
+    assert too_soon.status_code == 429

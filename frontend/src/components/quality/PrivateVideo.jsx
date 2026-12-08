@@ -36,7 +36,7 @@ export default function PrivateVideo({ id, label }) {
   if (state.status !== "ready") {
     return (
       <div className="ish-private-video is-empty">
-        {state.status === "missing" ? "Preview isn’t available in demo mode after a reload." : "This video couldn’t be loaded."}
+        This video couldn’t be loaded.
       </div>
     );
   }

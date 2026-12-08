@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Camera, Clock3, Search, Trash2, Upload, Video, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { IS_DEMO_MODE, getDemoTranslationHistory } from "../api/demoStore";
 import { deleteMyTranslation, getMyTranslations, toHistoryRecord } from "../api/translations";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
@@ -123,15 +122,13 @@ export default function TranslationHistory({ user, records }) {
   const [source, setSource] = useState("all");
   const [range, setRange] = useState("any");
   const [sort, setSort] = useState("newest");
-  const [items, setItems] = useState(() =>
-    Array.isArray(records) ? records : IS_DEMO_MODE ? getDemoTranslationHistory() : null
-  );
+  const [items, setItems] = useState(() => (Array.isArray(records) ? records : null));
   const [loadError, setLoadError] = useState("");
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(() => {
-    if (IS_DEMO_MODE || Array.isArray(records)) return () => {};
+    if (Array.isArray(records)) return () => {};
     let active = true;
     setLoadError("");
     setItems(null);
@@ -196,9 +193,9 @@ export default function TranslationHistory({ user, records }) {
     if (!pendingDelete) return;
     setDeleting(true);
     try {
-      if (!IS_DEMO_MODE) await deleteMyTranslation(pendingDelete.id);
+      await deleteMyTranslation(pendingDelete.id);
       setItems((list) => (list || []).filter((item) => item.id !== pendingDelete.id));
-      toast.success(IS_DEMO_MODE ? "Removed from this demo view" : "Translation deleted");
+      toast.success("Translation deleted");
       setPendingDelete(null);
     } catch (error) {
       toast.error(error.message || "Could not delete this translation.");

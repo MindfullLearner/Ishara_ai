@@ -28,8 +28,6 @@ const TONE_MAP = {
   "invalid file": { tone: "error", Icon: AlertCircle },
   reviewed: { tone: "info", Icon: Info },
   info: { tone: "info", Icon: Info },
-  "demo data": { tone: "info", Icon: Info },
-  "demo mode": { tone: "info", Icon: Info },
   "checking preview": { tone: "info", Icon: Info },
   admin: { tone: "brand", Icon: ShieldCheck },
   user: { tone: "neutral", Icon: UserRound },

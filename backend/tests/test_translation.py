@@ -16,7 +16,9 @@ WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 200
 
 
 @pytest.fixture
-def ctx():
+def ctx(monkeypatch):
+    # These tests exercise the full flow, so they switch on the sample recognizer.
+    monkeypatch.setenv("ENABLE_SAMPLE_RECOGNIZER", "true")
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, expire_on_commit=False)
@@ -45,6 +47,17 @@ def test_requires_login(ctx):
     c, *_ = ctx
     assert c.post("/api/translate", files={"file": ("a.mp4", MP4, "video/mp4")}).status_code == 401
     assert c.get("/api/translations").status_code == 401
+
+
+def test_without_a_model_translate_saves_nothing(ctx, monkeypatch):
+    c, db, u1, _ = ctx
+    monkeypatch.delenv("ENABLE_SAMPLE_RECOGNIZER", raising=False)
+    r = c.post("/api/translate?input_source=upload",
+               files={"file": ("a.mp4", MP4, "video/mp4")}, headers=auth(u1))
+    assert r.status_code == 503
+    assert r.json()["detail"]["code"] == "RECOGNIZER_UNAVAILABLE"
+    assert db.query(Translation).count() == 0
+    assert db.query(ProcessingActivity).count() == 0
 
 
 def test_translate_webm_with_codecs_header(ctx):
