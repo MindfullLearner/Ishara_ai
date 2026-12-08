@@ -10,3 +10,15 @@ _ui-check/
 *.zip
 backend/storage/
 .venv-quality/
+
+# Env templates are safe to commit; real env files never are
+!.env.local.example
+# Logs, caches, database dumps and private media must never be committed
+*.log
+.pytest_cache/
+coverage/
+*.backup
+*.dump
+*.sql.gz
+backend/private_uploads/
+backend/uploads/
