@@ -186,6 +186,7 @@
     min-block-size: var(--ctl-h-sm, 40px);
   }
   .ds-admin-content .ds-table th {
+    text-align: start;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -200,6 +201,22 @@
   }
   .ds-admin-content .ds-table tbody tr:hover {
     background: rgba(47, 93, 70, 0.04);
+  }
+
+  /* Tables: actions stay on one line; short values never wrap */
+  @media (min-width: 768px) {
+    /* overrides the inline flex-wrap on the actions group */
+    .ds-admin-content .ds-td-actions > div { flex-wrap: nowrap !important; }
+    .ds-admin-content .ds-table :is(th, td) { padding-inline: 0.75rem; }
+    .ds-admin-content .ds-table .ds-td-primary { min-inline-size: 12rem; }
+    .ds-admin-content .ds-td-actions,
+    .ds-admin-content .ds-table td[data-label="Email"],
+    .ds-admin-content .ds-table td[data-label="Joined"],
+    .ds-admin-content .ds-table td[data-label="Role"],
+    .ds-admin-content .ds-table td[data-label="Status"] {
+      white-space: nowrap;
+      word-break: normal !important;
+    }
   }
 
   /* ---------- Status tabs ---------- */
