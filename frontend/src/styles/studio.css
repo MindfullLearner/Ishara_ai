@@ -550,4 +550,81 @@
       flex-basis: 0.625rem;
     }
   }
+
+  /* ---------- Recording: countdown, auto-stop, timer ---------- */
+  .ds-user-shell .ish-countdown {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--ds-space-2);
+    background: rgba(20, 33, 24, 0.38);
+    color: #ffffff;
+    pointer-events: none;
+  }
+
+  .ds-user-shell .ish-countdown-number {
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 12vw, 7.5rem);
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    animation: ish-countdown-pop 1s ease-out both;
+  }
+
+  .ds-user-shell .ish-countdown-label {
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-semibold, 600);
+    letter-spacing: 0.02em;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: rgba(20, 33, 24, 0.55);
+  }
+
+  @keyframes ish-countdown-pop {
+    from { transform: scale(1.35); opacity: 0; }
+    30% { transform: scale(1); opacity: 1; }
+    to { transform: scale(0.92); opacity: 0.85; }
+  }
+
+  .ds-user-shell .ish-autostop {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ds-space-2);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold, 600);
+    color: var(--ds-text-muted);
+  }
+
+  .ds-user-shell .ish-autostop-select {
+    min-block-size: var(--control-h-sm);
+    padding: 0 2rem 0 0.75rem;
+    border: 1px solid var(--border-card-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-card);
+    font: inherit;
+    font-weight: var(--weight-regular, 400);
+    color: var(--ds-text);
+  }
+
+  .ds-user-shell .ish-autostop-select:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-focus);
+  }
+
+  .ds-user-shell .ish-controls-hint {
+    text-align: center;
+    max-inline-size: 36rem;
+  }
+
+  .ds-user-shell .ish-controls-hint--muted {
+    font-size: var(--text-meta);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-user-shell .ish-countdown-number { animation: none; }
+  }
 }

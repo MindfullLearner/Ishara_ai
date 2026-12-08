@@ -382,7 +382,8 @@
       max-inline-size: none;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
+      /* Paired cards share one height, so rows look even and nothing jumps. */
+      align-items: stretch;
     }
 
     .ds-user-shell .ish-profile > :not(.ish-panel) {

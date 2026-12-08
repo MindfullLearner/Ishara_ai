@@ -16,9 +16,16 @@ WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 200
 
 
 @pytest.fixture
-def ctx(monkeypatch):
-    # These tests exercise the full flow, so they switch on the sample recognizer.
-    monkeypatch.setenv("ENABLE_SAMPLE_RECOGNIZER", "true")
+def ctx(monkeypatch, tmp_path):
+    # The app has no recognition model. These tests exercise the full flow with
+    # a test-only stand-in; it exists only here, never in the application.
+    import main
+    monkeypatch.setattr(main, "recognizer_is_available", lambda: True)
+    monkeypatch.setattr(main, "recognize_video", lambda path: {"text_en": "test", "text_ur": "ٹیسٹ", "confidence": 0.5})
+    monkeypatch.setattr(main, "MODEL_NAME", "test-stub")
+    # Never write test videos into the real private_uploads folder.
+    monkeypatch.setattr(main, "TRANSLATION_DIR", tmp_path / "translation_inputs")
+    (tmp_path / "translation_inputs").mkdir()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, expire_on_commit=False)
@@ -51,7 +58,8 @@ def test_requires_login(ctx):
 
 def test_without_a_model_translate_saves_nothing(ctx, monkeypatch):
     c, db, u1, _ = ctx
-    monkeypatch.delenv("ENABLE_SAMPLE_RECOGNIZER", raising=False)
+    import main
+    monkeypatch.setattr(main, "recognizer_is_available", lambda: False)
     r = c.post("/api/translate?input_source=upload",
                files={"file": ("a.mp4", MP4, "video/mp4")}, headers=auth(u1))
     assert r.status_code == 503
@@ -66,7 +74,7 @@ def test_translate_webm_with_codecs_header(ctx):
                files={"file": ("rec.webm", WEBM, "video/webm;codecs=vp9")}, headers=auth(u1))
     assert r.status_code == 201, r.text
     body = r.json()
-    assert body["text_en"] and body["text_ur"] and body["model_name"] == "mock-recognizer-v0"
+    assert body["text_en"] and body["text_ur"] and body["model_name"] == "test-stub"
     assert "video_path" not in body
     act = db.query(ProcessingActivity).filter_by(request_id=body["request_id"]).one()
     assert act.status == "completed" and act.clip_duration_seconds == 4
@@ -99,3 +107,38 @@ def test_cors_allows_port_3000(ctx):
     r = c.options("/api/auth/login", headers={"Origin": "http://localhost:3000",
                   "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
     assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_translation_input_video_is_deleted_after_recognition(ctx, tmp_path, monkeypatch):
+    """Privacy policy: only the text result is kept, never the video."""
+    import main
+    c, db, u1, _ = ctx
+    r = c.post("/api/translate?input_source=upload",
+               files={"file": ("a.mp4", MP4, "video/mp4")}, headers=auth(u1))
+    assert r.status_code == 201, r.text
+    assert list(main.TRANSLATION_DIR.iterdir()) == []
+    assert db.query(Translation).one().video_path is None
+
+
+def test_translation_input_is_deleted_when_recognizer_fails(ctx, tmp_path, monkeypatch):
+    import main
+
+    def broken(path):
+        raise RuntimeError("model crashed")
+
+    monkeypatch.setattr(main, "recognize_video", broken)
+    c, db, u1, _ = ctx
+    r = c.post("/api/translate?input_source=upload",
+               files={"file": ("a.mp4", MP4, "video/mp4")}, headers=auth(u1))
+    assert r.status_code == 500
+    assert list(main.TRANSLATION_DIR.iterdir()) == []
+    assert db.query(Translation).count() == 0
+
+
+def test_app_has_no_sample_recognizer(monkeypatch):
+    """No fabricated output: even the old demo switch does not enable a recognizer."""
+    import recognizer
+    monkeypatch.setenv("ENABLE_SAMPLE_RECOGNIZER", "true")
+    assert recognizer.is_available() is False
+    with pytest.raises(recognizer.RecognizerUnavailable):
+        recognizer.recognize_video("anything.mp4")

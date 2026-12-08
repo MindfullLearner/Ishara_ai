@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { logoutUser } from "../api/auth";
-import { translateVideo } from "../api/translations";
+import { translateIfAvailable } from "../api/translations";
 import { submitVideoForCheck } from "../api/videos";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
@@ -27,7 +27,14 @@ import AvatarPanel from "../components/avatar/AvatarPanel";
 import TranslationOutput from "../components/ds/TranslationOutput";
 import UserShell from "../components/ds/UserShell";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
-import { CheckProgress, ConsentCheck, QualityFailure, QualityPassed } from "../components/quality/QualityReport";
+import {
+  CheckProgress,
+  ConsentCheck,
+  QualityFailure,
+  QualityPassed,
+  RecognitionUnavailable,
+} from "../components/quality/QualityReport";
+import useRecognitionStatus from "../components/quality/useRecognitionStatus";
 import criteria from "../quality/criteria";
 
 const MAX_MB = criteria.upload.maxSizeMB;
@@ -102,6 +109,8 @@ export default function UploadVideo({ user }) {
   const [qualityFailure, setQualityFailure] = useState(null);
   const [qualityPassed, setQualityPassed] = useState(null);
   const abortRef = useRef(null);
+  const [cancelled, setCancelled] = useState(false);
+  const recognitionAvailable = useRecognitionStatus();
 
   useEffect(
     () => () => {
@@ -127,6 +136,7 @@ export default function UploadVideo({ user }) {
     setQualityFailure(null);
     setQualityPassed(null);
     setProgress(0);
+    setCancelled(false);
   }
 
   function chooseFile(nextFile) {
@@ -196,20 +206,24 @@ export default function UploadVideo({ user }) {
     setReceivedOnly(false);
     setQualityFailure(null);
     setQualityPassed(null);
+    setCancelled(false);
     setSubmitting(true);
     setProgress(0);
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      let check;
-      // Real: the backend check is the one that counts.
-      setProgressLabel("Uploading and checking on the server…");
-      check = (await submitVideoForCheck(file, {
+      // The backend check is the one that counts.
+      setProgressLabel("Uploading…");
+      const check = (await submitVideoForCheck(file, {
         source: "upload",
         consent,
         clipDuration: duration,
-        onProgress: setProgress,
         signal: controller.signal,
+        onUploadProgress: setProgress,
+        onProgress: (value) => {
+          setProgressLabel("Checking video quality…");
+          setProgress(value);
+        },
       })).result;
 
       if (!check?.passed) {
@@ -218,18 +232,24 @@ export default function UploadVideo({ user }) {
       }
       setQualityPassed(check);
       setProgress(1);
-      setProgressLabel("Translating…");
-      const data = await translateVideo(file, { inputSource: "upload", clipDuration: duration });
-      setResult(data);
+      setProgressLabel("Checking sign recognition…");
+      const translated = await translateIfAvailable(file, { inputSource: "upload", clipDuration: duration });
+      if (translated.unavailable) setReceivedOnly(true);
+      else setResult(translated.translation);
     } catch (error) {
-      if (error?.code === "RECOGNIZER_UNAVAILABLE") {
-        setReceivedOnly(true);
-      } else if (error?.name !== "AbortError") {
+      if (error?.name === "AbortError") {
+        setCancelled(true);
+      } else {
         setSubmissionNotice(error.message || "Something went wrong. Please try again.");
       }
     } finally {
+      abortRef.current = null;
       setSubmitting(false);
     }
+  }
+
+  function cancelSubmit() {
+    abortRef.current?.abort();
   }
 
   function handleLogout() {
@@ -251,7 +271,7 @@ export default function UploadVideo({ user }) {
         : { tone: "error", label: "Didn’t pass", Icon: TriangleAlert }
       : submitting
         ? { tone: "busy", label: "Checking…", Icon: Loader2, spin: true }
-        : qualityPassed || result
+        : qualityPassed || result || receivedOnly
           ? { tone: "ok", label: "Passed check", Icon: CheckCircle2 }
           : previewState === "loading"
             ? { tone: "busy", label: "Reading video…", Icon: Loader2, spin: true }
@@ -268,7 +288,10 @@ export default function UploadVideo({ user }) {
         <header className="ish-page-head">
           <p className="ish-page-eyebrow">From your device</p>
           <h1 className="ds-h1">Upload a video</h1>
-          <p className="ish-page-lead">Choose a recording of your signing and we’ll translate it.</p>
+          <p className="ish-page-lead">
+            Choose a recording of your signing. We check its quality first, then translate it when sign recognition is
+            available.
+          </p>
         </header>
 
         <StepBar steps={["Choose video", "Quality check", "Translate"]} current={stepIndex} label="Upload steps" />
@@ -372,7 +395,7 @@ export default function UploadVideo({ user }) {
                   <fileStatus.Icon size={14} strokeWidth={2.2} aria-hidden="true" className={fileStatus.spin ? "ish-spin" : undefined} />
                   {fileStatus.label}
                 </span>
-                {!submitting && !result && (
+                {!submitting && !result && !receivedOnly && (
                   <div className="ish-file-actions">
                     <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()}>
                       <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
@@ -404,9 +427,9 @@ export default function UploadVideo({ user }) {
               />
             )}
 
-            {qualityPassed && !qualityFailure && <QualityPassed result={qualityPassed} />}
+            {qualityPassed && !qualityFailure && !receivedOnly && <QualityPassed result={qualityPassed} />}
 
-            {hasSelection && !result && !qualityFailure && (
+            {hasSelection && !result && !qualityFailure && !receivedOnly && (
               <div className="ish-controls ish-stack ish-stack--3">
                 {!qualityPassed && <ConsentCheck checked={consent} onChange={setConsent} />}
                 <Button
@@ -418,21 +441,42 @@ export default function UploadVideo({ user }) {
                   loading={submitting}
                   loadingLabel="Working…"
                 >
-                  <span>Check &amp; translate</span>
+                  <span>{recognitionAvailable ? "Check & translate" : "Check video quality"}</span>
                   <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                 </Button>
-                {submitting && <CheckProgress value={progress} label={progressLabel} />}
+                {submitting && (
+                  <>
+                    <CheckProgress value={progress} label={progressLabel} />
+                    <Button variant="ghost" size="sm" onClick={cancelSubmit}>
+                      Cancel
+                    </Button>
+                  </>
+                )}
+                {cancelled && !submitting && (
+                  <p className="ish-note" role="status">
+                    Cancelled. Anything already sent is deleted by the server once its check ends.
+                  </p>
+                )}
               </div>
             )}
 
             {receivedOnly && (
-              <AuthFeedback variant="success" title="Video received">
-                <p>Your video passed the quality check and was saved privately for review. A translation isn’t shown yet because the PSL recognition model isn’t connected.</p>
-              </AuthFeedback>
+              <RecognitionUnavailable
+                result={qualityPassed}
+                actionLabel="Upload another video"
+                actionIcon={UploadCloud}
+                onAction={startOver}
+              />
             )}
             {submissionNotice && (
-              <AuthFeedback variant="error" title="Translation failed">
+              <AuthFeedback variant="error" title="Something went wrong">
                 <p>{submissionNotice}</p>
+                <div className="ish-cluster">
+                  <Button variant="secondary" size="sm" onClick={handleSubmit} disabled={!hasValidPreview || !consent}>
+                    <RefreshCw size={15} strokeWidth={2} aria-hidden="true" />
+                    <span>Try again</span>
+                  </Button>
+                </div>
               </AuthFeedback>
             )}
           </section>
@@ -448,7 +492,7 @@ export default function UploadVideo({ user }) {
               </li>
               <li>
                 <Hand size={18} strokeWidth={1.8} aria-hidden="true" />
-                <span>Both hands stay in the frame</span>
+                <span>Signing hand (or hands) stay in the frame</span>
               </li>
               <li>
                 <Scissors size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -463,7 +507,10 @@ export default function UploadVideo({ user }) {
             </ul>
             <p className="ish-guide-note">
               <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
-              <span>Only videos that pass the check are stored, privately.</span>
+              <span>
+                Your video is sent only when you press the button, checked, then deleted. It is never stored or used for
+                training.
+              </span>
             </p>
           </aside>
         </div>

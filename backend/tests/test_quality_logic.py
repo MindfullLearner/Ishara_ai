@@ -67,15 +67,26 @@ def test_upper_body_cut_off_when_low_visibility():
     assert "UPPER_BODY_CUT_OFF" in evaluate_frame(f, C)["issues"]
 
 
+def test_one_handed_signing_passes():
+    f = good(); f["hands"] = [hand(0.6, 0.5, "right")]
+    v = evaluate_frame(f, C)
+    assert v["passed"] and v["handsInFrame"] == 1
+
+
+def test_two_handed_signing_passes():
+    v = evaluate_frame(good(), C)
+    assert v["passed"] and v["handsInFrame"] == 2
+
+
 def test_hand_partly_outside_is_cut_off_with_side():
-    f = good(); f["hands"] = [hand(0.4, 0.5, "left"), hand(0.99, 0.5, "right")]
+    f = good(); f["hands"] = [hand(0.99, 0.5, "right")]
     v = evaluate_frame(f, C)
     assert "HANDS_CUT_OFF" in v["issues"] and v["cutOffSides"] == ["right"]
 
 
 def test_missing_hand_with_wrist_outside_is_cut_off():
     f = good(); p = pose(); p[16] = {"x": 1.05, "y": 0.5, "visibility": 0.3}
-    f["poses"] = [p]; f["hands"] = [hand(0.4, 0.5, "left")]
+    f["poses"] = [p]; f["hands"] = []
     v = evaluate_frame(f, C)
     assert "HANDS_CUT_OFF" in v["issues"] and "right" in v["cutOffSides"]
 
@@ -86,7 +97,7 @@ def test_no_hands_visible():
 
 
 def test_low_confidence_hand_ignored():
-    f = good(); f["hands"] = [hand(0.4, 0.5, "left"), hand(0.6, 0.5, "right", score=0.1)]
+    f = good(); f["hands"] = [hand(0.6, 0.5, "right", score=0.1)]
     assert not evaluate_frame(f, C)["passed"]
 
 

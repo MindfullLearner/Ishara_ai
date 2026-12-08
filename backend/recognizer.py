@@ -1,57 +1,46 @@
 """PSL sign recognition entry point.
 
-No real PSL model is connected yet. Until one is, `is_available()` returns
-False and POST /api/translate answers 503 without saving anything, so no
-made-up translation ever reaches a user's history.
+No PSL recognition model is connected yet. Until one is, `is_available()`
+returns False and POST /api/translate answers 503 RECOGNIZER_UNAVAILABLE
+without storing anything, so no made-up translation ever reaches a user.
 
-To plug in the real pipeline (video -> frames -> MediaPipe landmarks -> PSL
-model -> text), implement `_recognize_with_model`, set MODEL_NAME, and make
-`is_available()` return True. Keep the return format the same and nothing
-else in the app needs to change.
+A passed quality check is NOT a translation: the quality check only says the
+video is technically usable; recognition is what turns signs into text.
 
-For a classroom demonstration only, ENABLE_SAMPLE_RECOGNIZER=true in
-backend/.env turns on a placeholder that returns fixed sample sentences.
-Those results are labelled "Sample output" in the UI and stored with
-model_name "mock-recognizer-v0". It is off by default.
+To plug in the real pipeline (video -> frames -> landmarks -> PSL model ->
+text):
+  1. implement `_recognize_with_model(video_path)` returning
+     {"text_en": str, "text_ur": str, "confidence": float | None};
+  2. set MODEL_NAME to the model's name/version;
+  3. make `is_available()` return True once the model is loaded.
+Nothing else in the app needs to change: the frontend already asks
+GET /api/translate/status and shows real results when they exist.
+
+Privacy: the model must only read the temporary file it is given. The caller
+deletes that file as soon as recognition ends; user videos must never be kept
+or added to any training dataset (see docs/VIDEO_PRIVACY.md).
 """
-import os
 from pathlib import Path
 
-SAMPLE_MODEL_NAME = "mock-recognizer-v0"
-
-_SAMPLE_RESULTS = [
-    ("Hello, how are you?", "ہیلو، آپ کیسے ہیں؟", 0.91),
-    ("Thank you very much.", "آپ کا بہت شکریہ۔", 0.88),
-    ("I need help, please.", "مجھے مدد چاہیے، براہِ مہربانی۔", 0.86),
-    ("Where is the hospital?", "ہسپتال کہاں ہے؟", 0.83),
-    ("My name is Ayesha.", "میرا نام عائشہ ہے۔", 0.9),
-]
-
-# Name of the real model once connected; the sample placeholder reports its own.
-MODEL_NAME = SAMPLE_MODEL_NAME
+# Name/version of the connected model (stored with each translation).
+MODEL_NAME = "none"
 
 
 class RecognizerUnavailable(RuntimeError):
     """Raised when no recognition model is connected."""
 
 
-def _sample_enabled() -> bool:
-    return os.getenv("ENABLE_SAMPLE_RECOGNIZER", "").strip().lower() in {"1", "true", "yes"}
-
-
 def is_available() -> bool:
-    """True when a recognizer can produce a translation."""
-    return _sample_enabled()
+    """True when a real recognition model can produce a translation."""
+    return False
 
 
-def _recognize_with_sample(video_path: Path) -> dict:
-    size = Path(video_path).stat().st_size
-    text_en, text_ur, confidence = _SAMPLE_RESULTS[size % len(_SAMPLE_RESULTS)]
-    return {"text_en": text_en, "text_ur": text_ur, "confidence": confidence}
+def _recognize_with_model(video_path: Path) -> dict:
+    raise RecognizerUnavailable("No PSL recognition model is connected.")
 
 
 def recognize_video(video_path: Path) -> dict:
-    """Return {"text_en": str, "text_ur": str, "confidence": float}."""
-    if _sample_enabled():
-        return _recognize_with_sample(video_path)
-    raise RecognizerUnavailable("No PSL recognition model is connected.")
+    """Return {"text_en": str, "text_ur": str, "confidence": float | None}."""
+    if not is_available():
+        raise RecognizerUnavailable("No PSL recognition model is connected.")
+    return _recognize_with_model(video_path)

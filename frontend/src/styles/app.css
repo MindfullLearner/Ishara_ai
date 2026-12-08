@@ -35,7 +35,41 @@
   }
 
   .ish-password-form {
-    max-inline-size: 28rem;
+    max-inline-size: none;
+  }
+
+  /* Profile password card: a fixed, compact summary. The form opens in a
+     dialog, so the card (and the cards around it) never change size. */
+  .ish-password-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ish-password-status {
+    margin: 0;
+    color: var(--ds-text-secondary);
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+  }
+
+  .ish-password-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-3) var(--ds-space-4);
+    margin-block-start: auto;
+    padding-block-start: var(--ds-space-4);
+  }
+
+  .ish-password-actions .ish-muted-line {
+    margin: 0;
+  }
+
+  .ish-password-account {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    color: var(--ds-text-secondary);
+    overflow-wrap: anywhere;
   }
 
   .ish-profile-footnote {
@@ -1616,6 +1650,8 @@
 
   .ish-muted-line {
     color: var(--ds-text-muted);
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
   }
 
   .ish-inline-link {
@@ -1729,6 +1765,106 @@
   @media (max-width: 480px) {
     .ish-dialog-actions > * {
       flex: 1 1 0;
+    }
+  }
+
+  /* ---------- Form dialog (e.g. Change password) ---------- */
+  .ish-form-dialog {
+    max-inline-size: 30rem;
+    max-block-size: min(44rem, calc(100dvh - 2 * var(--ds-space-4)));
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    background: var(--surface-card, var(--ds-bg-surface));
+    border: 1px solid var(--border-card, #e2d9c8);
+  }
+
+  .ish-form-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-4);
+    border-block-end: 1px solid var(--border-card, #e2d9c8);
+  }
+
+  .ish-form-dialog-head .ish-dialog-icon {
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  .ish-form-dialog-titles {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .ish-form-dialog-titles .ish-dialog-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-section);
+    font-weight: 600;
+    line-height: var(--leading-tight, 1.2);
+  }
+
+  .ish-form-dialog-titles .ish-dialog-text {
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+  }
+
+  .ish-form-dialog-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-h-sm);
+    block-size: var(--control-h-sm);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ds-text-secondary);
+    cursor: pointer;
+  }
+
+  .ish-form-dialog-close:hover:not(:disabled) {
+    background: var(--surface-sunken, #f4efe5);
+    color: var(--ds-text-primary);
+  }
+
+  .ish-form-dialog-close:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-focus);
+  }
+
+  .ish-form-dialog-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ds-space-5);
+  }
+
+  .ish-form-dialog-body .ish-dialog-actions {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--ds-space-5));
+    margin: var(--ds-space-2) calc(-1 * var(--ds-space-5)) calc(-1 * var(--ds-space-5));
+    padding: var(--ds-space-4) var(--ds-space-5);
+    background: var(--surface-card, var(--ds-bg-surface));
+    border-block-start: 1px solid var(--border-card, #e2d9c8);
+  }
+
+  @media (max-width: 560px) {
+    .ish-form-dialog-scrim {
+      place-items: end stretch;
+      padding: 0;
+    }
+
+    .ish-form-dialog {
+      max-inline-size: none;
+      max-block-size: calc(100dvh - 2.5rem);
+      border-radius: 1.25rem 1.25rem 0 0;
+      border-block-end: 0;
+    }
+
+    .ish-form-dialog-body .ish-dialog-actions {
+      padding-block-end: calc(var(--ds-space-4) + env(safe-area-inset-bottom, 0px));
     }
   }
 }

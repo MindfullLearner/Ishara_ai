@@ -29,7 +29,7 @@ import {
 } from "../components/ds/MotionPrimitives";
 
 const TIPS = [
-  "Face the camera with your upper body and both hands in view.",
+  "Face the camera with your upper body in view; keep your signing hands inside the frame.",
   "Even, front-facing light makes hand shapes easier to recognise.",
   "Sign one complete phrase per recording for the clearest result.",
   "A plain background behind you helps the camera focus on your hands.",

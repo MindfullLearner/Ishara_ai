@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Lightbulb } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, Lightbulb, ShieldCheck } from "lucide-react";
 import { motion } from "motion/react";
 import Button from "../ds/Button";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../ds/MotionPrimitives";
@@ -70,6 +70,56 @@ export function QualityPassed({ result, note }) {
   );
 }
 
+/**
+ * Honest outcome when the video passed the quality check but no recognition
+ * model is connected: the check is not a translation, so none is shown or saved.
+ */
+export function RecognitionUnavailable({ result, actionLabel, actionIcon: ActionIcon, onAction }) {
+  const reduced = usePrefersReducedMotion();
+  return (
+    <motion.section
+      className="ish-qc ish-qc--info"
+      role="status"
+      aria-labelledby="ish-recog-title"
+      initial={reduced ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduced ? 0.01 : 0.35, ease: ISHARA_EASE }}
+    >
+      <header className="ish-qc-head">
+        <span className="ish-qc-icon" aria-hidden="true">
+          <Info size={22} strokeWidth={2} />
+        </span>
+        <div>
+          <h2 id="ish-recog-title" className="ds-h3">
+            Quality checked — sign recognition isn’t available yet
+          </h2>
+          <p className="ish-qc-sub">
+            <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" /> Your video passed the quality check
+            {Number.isFinite(result?.score) && <span className="ds-tabular"> (score {result.score})</span>}.
+          </p>
+        </div>
+      </header>
+      <p className="ish-qc-body">
+        The quality check only confirms the video is clear enough to read. Turning signs into text needs the ISHARA
+        recognition model, which isn’t connected yet — so no translation was produced and nothing was added to your
+        history.
+      </p>
+      <p className="ish-qc-privacy">
+        <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
+        <span>Your video was deleted after the check. It is not stored or used for training.</span>
+      </p>
+      {onAction && (
+        <div className="ish-cluster">
+          <Button variant="primary" size="lg" onClick={onAction}>
+            {ActionIcon && <ActionIcon size={18} strokeWidth={2} aria-hidden="true" />}
+            <span>{actionLabel}</span>
+          </Button>
+        </div>
+      )}
+    </motion.section>
+  );
+}
+
 /** Determinate progress bar for checking/uploading. */
 export function CheckProgress({ value, label }) {
   const pct = Math.round(Math.max(0, Math.min(1, value || 0)) * 100);
@@ -90,7 +140,10 @@ export function ConsentCheck({ checked, onChange, id = "ish-consent" }) {
   return (
     <label className="ish-consent" htmlFor={id}>
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>I agree my video may be stored and reviewed by the ISHARA.AI team for translation and improvement.</span>
+      <span>
+        I agree to send this video to ISHARA AI for an automatic quality check. It’s processed temporarily, deleted
+        straight after, and never used to train AI models.
+      </span>
     </label>
   );
 }

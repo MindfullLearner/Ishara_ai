@@ -47,7 +47,7 @@ const DATE_FILTERS = [
   { value: "30", label: "Last 30 days" },
 ];
 const STAT_LABELS = {
-  handsRatio: "Both hands in frame",
+  handsRatio: "Signing hand in frame",
   upperBodyRatio: "Upper body visible",
   singlePersonRatio: "One person only",
   lightingOkRatio: "Good lighting",
@@ -265,7 +265,7 @@ function DetailPanel({ id, onClose, onChanged, onDeleted }) {
         open={confirm === "approved" || confirm === "rejected"}
         tone={confirm === "approved" ? "primary" : "danger"}
         title={confirm === "approved" ? "Approve this video?" : "Reject this video?"}
-        description={confirm === "approved" ? "It will be marked as approved for training and translation." : "It stays stored but is marked as rejected."}
+        description={confirm === "approved" ? "It will be marked as approved. Videos are never used for model training." : "It stays stored but is marked as rejected."}
         confirmLabel={confirm === "approved" ? "Approve" : "Reject"}
         loading={saving === "status"}
         onConfirm={() => update({ status: confirm, notes }, "status")}
@@ -344,7 +344,7 @@ export default function VideoSubmissions() {
   return (
     <div className="ish-admin-page">
 
-      <PageHeader eyebrow="Review" title="Video submissions" description="Videos that passed the quality check. Review, approve or remove them." />
+      <PageHeader eyebrow="Review" title="Video submissions" description="Videos kept from before the no-retention policy. New videos are deleted right after their quality check and never used for training." />
 
       {error && (
         <AuthFeedback variant="error">
@@ -446,7 +446,7 @@ export default function VideoSubmissions() {
                     <EmptyState
                       icon={Video}
                       title={search || status || source || score || days ? "No matching submissions" : "No submissions yet"}
-                      description={search || status || source || score || days ? "Try other filters." : "Videos that pass the quality check will appear here."}
+                      description={search || status || source || score || days ? "Try other filters." : "New videos aren’t stored: they’re deleted right after their quality check."}
                     />
                   </td>
                 </tr>

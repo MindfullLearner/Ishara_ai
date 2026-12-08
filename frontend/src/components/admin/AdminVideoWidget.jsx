@@ -20,7 +20,7 @@ export default function AdminVideoWidget({ videos, loading }) {
       <div className="ds-dash-section-head">
         <div>
           <h2 id="ish-video-widget-title" className="ds-h3">Video submissions</h2>
-          <p className="ds-body-sm" style={{ color: "var(--ds-text-secondary)" }}>Only videos that passed the quality check are stored.</p>
+          <p className="ds-body-sm" style={{ color: "var(--ds-text-secondary)" }}>New videos are deleted after their quality check. Shown here: records kept from before.</p>
         </div>
         <Button variant="tertiary" size="sm" to="/admin/video-submissions">
           Review
@@ -60,7 +60,7 @@ export default function AdminVideoWidget({ videos, loading }) {
               })}
             </ul>
           ) : (
-            <EmptyState title="No submissions yet" description="They appear here after a video passes the check." />
+            <EmptyState title="No submissions yet" description="New videos aren’t stored, so this stays empty." />
           )}
           <Link to="/admin/video-submissions" className="ds-link-row">
             <span>Open video submissions</span>

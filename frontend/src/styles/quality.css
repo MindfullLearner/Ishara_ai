@@ -199,6 +199,31 @@
   }
   .ish-qc-note { color: var(--ds-text-muted, #54464a); }
 
+  /* Passed check, no recognition model: informative, not a success state. */
+  .ish-qc--info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    background: var(--surface-card, #fffdf8);
+    border: 1px solid var(--border-card-strong, #cfc4b0);
+    box-shadow: var(--shadow-card);
+  }
+  .ish-qc--info .ish-qc-icon { background: rgba(47, 93, 70, 0.12); color: var(--ds-primary, #2f5d46); }
+  .ish-qc--info .ish-qc-sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; color: #1f4232; font-weight: 600; }
+  .ish-qc-body { margin: 0; line-height: 1.6; color: var(--ds-text, #2b2427); max-inline-size: 62ch; }
+  .ish-qc-privacy {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin: 0;
+    padding: var(--ds-space-3) var(--ds-space-4);
+    border-radius: 0.9rem;
+    background: var(--surface-sunken, #f4efe5);
+    font-size: var(--text-body-sm, 0.875rem);
+    color: var(--ds-text-muted, #54464a);
+  }
+  .ish-qc-privacy svg { flex: none; margin-block-start: 0.15rem; color: var(--ds-primary, #2f5d46); }
+
   .ish-qc-progress { display: grid; gap: 0.5rem; inline-size: 100%; }
   .ish-qc-progress-row { display: flex; justify-content: space-between; font-size: var(--fs-label); font-weight: 600; }
   .ish-qc-bar { block-size: 0.5rem; border-radius: 999px; background: rgba(47, 93, 70, 0.14); overflow: hidden; }

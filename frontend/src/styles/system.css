@@ -428,6 +428,14 @@
     transition: var(--ctl-transition);
   }
 
+  /* Single-line controls share one height (the md control token), so text
+     fields, search boxes and selects line up across every page. */
+  input.ds-input,
+  .ds-select {
+    block-size: var(--ctl-h-md);
+    padding-block: 0;
+  }
+
   .ds-input::placeholder,
   .ds-textarea::placeholder {
     color: #76686c;

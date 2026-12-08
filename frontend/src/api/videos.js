@@ -46,17 +46,67 @@ const sleep = (ms, signal) =>
   });
 
 /**
- * Real mode: upload to the backend, which runs the authoritative MediaPipe
- * check and stores the video only if it passes. Resolves with
- * { result, submission }.
+ * POST multipart with real upload progress (fetch can't report it) and abort.
+ * Resolves with the parsed JSON body; rejects like request().
  */
-export async function submitVideoForCheck(file, { source = "upload", consent, clipDuration, onProgress, signal } = {}) {
+function uploadWithProgress(path, body, { onUploadProgress, signal, fallback }) {
+  const token = getAccessToken();
+  if (!token) return Promise.reject(Object.assign(new Error("Your session has expired. Please log in again."), { status: 401 }));
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const abort = () => xhr.abort();
+    if (signal?.aborted) {
+      reject(new DOMException("aborted", "AbortError"));
+      return;
+    }
+    signal?.addEventListener("abort", abort, { once: true });
+    xhr.open("POST", `${API_BASE_URL}${path}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.responseType = "json";
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onUploadProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      signal?.removeEventListener("abort", abort);
+      const data = xhr.response || {};
+      if (xhr.status === 401) {
+        logoutUser();
+        window.dispatchEvent(new Event("ishara:session-expired"));
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(Object.assign(new Error(messageFrom(data.detail, fallback)), { status: xhr.status }));
+    };
+    xhr.onerror = () => {
+      signal?.removeEventListener("abort", abort);
+      reject(new Error("Cannot connect to ISHARA AI. Please check that the backend is running."));
+    };
+    xhr.onabort = () => reject(new DOMException("aborted", "AbortError"));
+    xhr.send(body);
+  });
+}
+
+/**
+ * Upload to the backend, which runs the authoritative MediaPipe check. The
+ * server deletes the video as soon as the check ends (pass or fail); only
+ * metadata is kept. Resolves with { result }.
+ *
+ * onUploadProgress(0..1) reports the upload; onProgress(0..1) the check.
+ */
+export async function submitVideoForCheck(
+  file,
+  { source = "upload", consent, clipDuration, onProgress, onUploadProgress, signal } = {}
+) {
   const body = new FormData();
   body.append("file", file);
   body.append("consent", consent ? "true" : "false");
   body.append("source", source);
   if (Number.isFinite(clipDuration)) body.append("clip_duration_seconds", String(Math.round(clipDuration)));
-  const { job_id: jobId } = await request("/api/videos", { method: "POST", body, signal }, "Could not upload your video.");
+  const { job_id: jobId } = await uploadWithProgress("/api/videos", body, {
+    onUploadProgress,
+    signal,
+    fallback: "Could not upload your video.",
+  });
+  onUploadProgress?.(1);
   onProgress?.(0.02);
   for (;;) {
     await sleep(700, signal);

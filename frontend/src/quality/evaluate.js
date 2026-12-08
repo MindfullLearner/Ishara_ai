@@ -258,5 +258,13 @@ export function evaluateWindow(entries, now, criteria) {
     : null;
   const severe = issue === "NO_PERSON" || issue === "MULTIPLE_PEOPLE" || issue === "HANDS_NOT_VISIBLE";
   const level = ready && !issue ? "good" : ready ? "warn" : severe ? "bad" : "warn";
-  return { level, ready, ratio: round3(ratio), issue, cutOffSides: latest.cutOffSides, handsInFrame: latest.handsInFrame };
+  return {
+    level,
+    ready,
+    ratio: round3(ratio),
+    issue,
+    issues: [...latest.issues],
+    cutOffSides: latest.cutOffSides,
+    handsInFrame: latest.handsInFrame,
+  };
 }

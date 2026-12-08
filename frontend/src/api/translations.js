@@ -51,6 +51,30 @@ async function authorizedFetch(path, options = {}, fallbackMessage) {
   return data;
 }
 
+/** { available } — false until a PSL recognition model is connected. */
+export function getRecognitionStatus() {
+  return authorizedFetch("/api/translate/status", {}, "Couldn’t reach sign recognition.");
+}
+
+/**
+ * After a passed quality check: translate only when a model can actually run.
+ * Resolves { translation } or { unavailable: true }; never invents a result.
+ */
+export async function translateIfAvailable(file, options) {
+  try {
+    const status = await getRecognitionStatus();
+    if (status && status.available === false) return { unavailable: true };
+  } catch {
+    // Fall through: the translate endpoint answers RECOGNIZER_UNAVAILABLE itself.
+  }
+  try {
+    return { translation: await translateVideo(file, options) };
+  } catch (error) {
+    if (error?.code === "RECOGNIZER_UNAVAILABLE") return { unavailable: true };
+    throw error;
+  }
+}
+
 /** Upload a video (File) and get the translation back. */
 export async function translateVideo(file, { inputSource, clipDuration } = {}) {
 

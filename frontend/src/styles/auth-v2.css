@@ -216,7 +216,7 @@
 
   /* Primary action */
   .ish-auth .ds-auth-form .ds-btn[type="submit"] {
-    min-block-size: 3.125rem;
+    min-block-size: var(--control-h-lg);
     margin-block-start: var(--ds-space-2);
     border-radius: 0.75rem;
     font-size: var(--text-button-lg);

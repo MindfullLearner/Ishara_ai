@@ -5,13 +5,22 @@ Flow for an upload:
      rate limit) and written to a private temp folder; a check job starts.
   2. Background task runs the MediaPipe worker and evaluates the shared
      criteria (config/quality-criteria.json).
-  3. Pass -> file moves into private storage + a video_submissions row.
-     Fail -> temp file is deleted immediately and the reason is logged.
+  3. The temp file is deleted as soon as the check finishes - pass, fail or
+     error. Only metadata is kept (a processing_activity row: status, timing,
+     reason codes). See docs/VIDEO_PRIVACY.md.
   4. The client polls GET /api/videos/jobs/{job_id}.
 
-Videos are never served as static files. Streaming needs a valid token and is
-limited to the owner or an administrator; every administrator access is
-written to video_access_log.
+Privacy policy (enforced here):
+  * User videos are processed temporarily and never retained after the check.
+  * They are never added to a training, fine-tuning, evaluation or research
+    dataset. There is no such pipeline in ISHARA AI.
+  * Temp files are removed on every exit path, and stale ones (e.g. after a
+    crash) are swept on the next upload.
+
+video_submissions rows created before this policy still exist and stay
+accessible to their owner (who can delete them) and to administrators, with
+every administrator access written to video_access_log. No new rows are
+created. Videos are never served as static files.
 """
 from __future__ import annotations
 
@@ -61,6 +70,8 @@ ACCEPTED_CONTENT_TYPES = {
 }
 QT_ATOMS = {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}
 JOB_TTL_SECONDS = 3600
+# Temp files older than this are leftovers from an interrupted check.
+STALE_TEMP_SECONDS = 3600
 
 _jobs: dict[str, dict] = {}
 _jobs_lock = threading.Lock()
@@ -154,6 +165,22 @@ def _purge_jobs() -> None:
             _jobs.pop(job_id, None)
 
 
+def sweep_stale_temp_files(directory: Path = TEMP_DIR, max_age_seconds: int = STALE_TEMP_SECONDS) -> int:
+    """Delete temp videos left behind by an interrupted check. Returns the count removed."""
+    if not directory.is_dir():
+        return 0
+    cutoff = time.time() - max_age_seconds
+    removed = 0
+    for path in directory.iterdir():
+        try:
+            if path.is_file() and path.stat().st_mtime < cutoff:
+                path.unlink(missing_ok=True)
+                removed += 1
+        except OSError:
+            continue
+    return removed
+
+
 def _update_job(job_id: str, **changes) -> None:
     with _jobs_lock:
         if job_id in _jobs:
@@ -234,30 +261,13 @@ def run_quality_job(job_id: str, temp_path: Path, extension: str, user_id: int,
             _update_job(job_id, state="done", progress=1.0, result=result)
             return
 
-        key = get_video_storage().save_file(temp_path, extension)
-        now = datetime.now(timezone.utc)
-        sub = VideoSubmission(
-            user_id=user_id,
-            file_key=key,
-            file_ext=extension,
-            size_bytes=size_bytes,
-            duration_seconds=duration,
-            width=result.get("width"),
-            height=result.get("height"),
-            quality_score=result["score"],
-            quality_check=result,
-            status="accepted",
-            source=source,
-            original_filename=(original_filename or "")[:255] or None,
-            consent_given=True,
-            consent_at=now,
-        )
-        db.add(sub)
-        db.commit()
-        db.refresh(sub)
-        record_system_log(db, "INFO", "Video accepted", "videos.quality",
-                          f"User ID {user_id}: video #{sub.id} stored (score {result['score']}).", request_id)
-        _update_job(job_id, state="done", progress=1.0, result=result, submission=serialize(sub, include_check=False))
+        # Passed: the check is all the file was needed for. Delete it now; only
+        # the metadata above (processing_activities) is kept.
+        temp_path.unlink(missing_ok=True)
+        record_system_log(db, "INFO", "Video passed quality check", "videos.quality",
+                          f"User ID {user_id}: score {result['score']}. File deleted after the check.",
+                          request_id)
+        _update_job(job_id, state="done", progress=1.0, result=result, submission=None)
     except Exception as error:  # never leave a temp file or a hanging job behind
         db.rollback()
         temp_path.unlink(missing_ok=True)
@@ -265,6 +275,8 @@ def run_quality_job(job_id: str, temp_path: Path, extension: str, user_id: int,
                           f"User ID {user_id}: {type(error).__name__}", request_id)
         _update_job(job_id, state="error", progress=1.0, result=unavailable_result(criteria))
     finally:
+        # Belt and braces: whatever happened above, the upload is not kept.
+        temp_path.unlink(missing_ok=True)
         db.close()
 
 
@@ -279,6 +291,8 @@ def quality_status(user: User = Depends(get_current_user)):
         **state,
         "max_size_mb": limits["maxSizeMB"],
         "allowed_extensions": limits["allowedExtensions"],
+        "retention": "deleted_after_check",
+        "used_for_training": False,
     }
 
 
@@ -328,6 +342,7 @@ async def upload_video(
         await file.close()
 
     _purge_jobs()
+    sweep_stale_temp_files()
     job_id = uuid4().hex
     with _jobs_lock:
         _jobs[job_id] = {"user_id": user.id, "state": "queued", "progress": 0.0,

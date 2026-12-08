@@ -9,13 +9,14 @@ import { observationAt } from "./clipCheck";
 import { sizeCanvas } from "./overlayMath";
 import { createLandmarkSmoother, createTrail } from "./smoothing";
 
-const IDLE = { level: "idle", ready: false, ratio: 0, issue: null, cutOffSides: [], handsInFrame: 0 };
+const IDLE = { level: "idle", ready: false, ratio: 0, issue: null, issues: [], cutOffSides: [], handsInFrame: 0 };
 
 function sameStatus(a, b) {
   return (
     a.level === b.level &&
     a.ready === b.ready &&
     a.issue === b.issue &&
+    (a.issues || []).join() === (b.issues || []).join() &&
     a.handsInFrame === b.handsInFrame &&
     a.cutOffSides.join() === b.cutOffSides.join()
   );

@@ -1,6 +1,6 @@
 {
   "_comment": "ISHARA AI video quality gate. ONE source of truth for the live camera feedback, the browser clip check and the backend check. Tune numbers here only.",
-  "version": 1,
+  "version": 2,
   "sampling": {
     "framesPerSecond": 6,
     "maxSampledFrames": 360
@@ -17,7 +17,7 @@
     "edgeMargin": 0.01,
     "minLandmarkVisibility": 0.5,
     "minHandConfidence": 0.5,
-    "requiredHands": 2,
+    "requiredHands": 1,
     "upperBodyLandmarks": [
       0,
       11,
@@ -52,8 +52,8 @@
   },
   "reasons": {
     "HANDS_NOT_VISIBLE": {
-      "message": "We couldn’t see both of your hands for most of the video.",
-      "tip": "Keep both hands in front of your chest, inside the frame, while you sign."
+      "message": "We couldn’t see your signing hand for most of the video.",
+      "tip": "Keep the hand (or hands) you sign with inside the frame while you sign."
     },
     "HANDS_CUT_OFF": {
       "message": "Your hands went outside the frame too often.",
@@ -100,8 +100,8 @@
       "tip": "Try exporting it again as MP4 or WebM."
     },
     "CHECK_UNAVAILABLE": {
-      "message": "The quality check isn’t available right now.",
-      "tip": "Please try again in a few minutes."
+      "message": "The server’s video quality check isn’t running, so this video couldn’t be checked. It was deleted and nothing was saved.",
+      "tip": "Please try again later. If this keeps happening, the quality-check service needs to be started on the server."
     }
   }
 }

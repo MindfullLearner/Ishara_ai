@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Lock, LogOut, Pencil, SlidersHorizontal, UserRound } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { KeyRound, Lock, LogOut, Pencil, SlidersHorizontal, UserRound } from "lucide-react";
 import {
   cancelMyPendingEmailChange,
   changeMyPassword,
@@ -16,9 +15,9 @@ import PasswordField from "../components/PasswordField";
 import Avatar from "../components/ds/Avatar";
 import Button from "../components/ds/Button";
 import ConfirmDialog from "../components/ds/ConfirmDialog";
+import FormDialog from "../components/ds/FormDialog";
 import { useToast } from "../components/ds/Toast";
 import UserShell from "../components/ds/UserShell";
-import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
 import { passwordError } from "../utils/passwordPolicy";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -52,7 +51,6 @@ function validatePasswordChange({ current, next, confirm }, { requireCurrent = t
 
 export default function UserProfileSettings({ user, onUserUpdated }) {
   const navigate = useNavigate();
-  const reduced = usePrefersReducedMotion();
   const toast = useToast();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
@@ -121,7 +119,9 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
   }
 
   function cancelEditing() {
+    if (saving) return;
     setFieldErrors({});
+    setFeedback(null);
     setIsEditing(false);
   }
 
@@ -144,11 +144,7 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
       applyUser(updated);
       setIsEditing(false);
       if (updated?.pending_email && updated.pending_email !== pendingEmail) {
-        setFeedback({
-          variant: "info",
-          title: "Confirm your new email",
-          text: `We sent a confirmation link to ${updated.pending_email}. Your current email (${updated.email}) keeps working until you open that link.`,
-        });
+        toast.info(`Confirmation link sent to ${updated.pending_email}. Your current email keeps working until you open it.`);
       } else {
         toast.success("Profile updated");
       }
@@ -214,20 +210,19 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
     setPasswordSaving(true);
     setPasswordFeedback(null);
     try {
-      const result = await changeMyPassword(
+      await changeMyPassword(
         hasPassword
           ? { current_password: passwords.current, new_password: passwords.next }
           : { new_password: passwords.next },
       );
       setPasswords({ current: "", next: "", confirm: "" });
+      setShowPasswords({ current: false, next: false, confirm: false });
       setPasswordOpen(false);
-      toast.success(hasPassword ? result.message || "Password changed" : "Password set");
-      if (!hasPassword) {
-        setPasswordFeedback({
-          variant: "success",
-          text: "Your ISHARA password is set. You can now sign in with Google or with your email and password.",
-        });
-      }
+      toast.success(
+        hasPassword
+          ? "Password changed. Other devices have been signed out."
+          : "Password set. You can now sign in with Google or with your email and password."
+      );
       // Picks up has_password (and keeps the shell in sync) with the new session.
       await refreshUser();
     } catch (error) {
@@ -241,17 +236,26 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
     }
   }
 
+  function openPasswordDialog() {
+    setPasswords({ current: "", next: "", confirm: "" });
+    setShowPasswords({ current: false, next: false, confirm: false });
+    setPasswordErrors({});
+    setPasswordFeedback(null);
+    setPasswordOpen(true);
+  }
+
+  function closePasswordDialog() {
+    if (passwordSaving) return;
+    setPasswordOpen(false);
+    setPasswords({ current: "", next: "", confirm: "" });
+    setPasswordErrors({});
+    setPasswordFeedback(null);
+  }
+
   function handleLogout() {
     logoutUser();
     navigate("/login", { replace: true });
   }
-
-  const motionProps = {
-    initial: reduced ? false : { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    exit: reduced ? { opacity: 0 } : { opacity: 0, y: -6 },
-    transition: { duration: reduced ? 0.01 : 0.2, ease: ISHARA_EASE },
-  };
 
   return (
     <UserShell user={user} onLogout={handleLogout} pageTitle="Profile & Settings">
@@ -275,15 +279,13 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
               {pendingEmail && <span className="ish-status ish-status--processing">Email change pending</span>}
             </div>
           </div>
-          {!isEditing && (
-            <Button variant="secondary" onClick={beginEditing} className="ish-identity-edit">
-              <Pencil size={16} strokeWidth={2} aria-hidden="true" />
-              <span>Edit</span>
-            </Button>
-          )}
+          <Button variant="secondary" onClick={beginEditing} className="ish-identity-edit">
+            <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Edit</span>
+          </Button>
         </section>
 
-        {feedback && (
+        {feedback && !isEditing && (
           <AuthFeedback variant={feedback.variant} title={feedback.title}>
             <p>{feedback.text}</p>
           </AuthFeedback>
@@ -297,9 +299,64 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
             </h2>
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            {isEditing ? (
-              <motion.form key="edit" onSubmit={handleSave} noValidate className="ish-stack ish-stack--6" aria-busy={saving} {...motionProps}>
+          <dl className="ish-detail-list">
+                <div>
+                  <dt>Full name</dt>
+                  <dd>{fullName}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{email}</dd>
+                </div>
+              </dl>
+
+          {pendingEmail && (
+            <div className="ish-mt-4">
+              <AuthFeedback variant="warning" title="Confirm your new email">
+                <p>
+                  We sent a link to <strong>{pendingEmail}</strong>. Until you open it, keep signing in with {email}.
+                </p>
+                <div className="ish-cluster ish-mt-4">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleResendPending}
+                    loading={pendingBusy === "resend"}
+                    loadingLabel="Sending…"
+                    disabled={Boolean(pendingBusy)}
+                  >
+                    Resend link
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCancelPending}
+                    loading={pendingBusy === "cancel"}
+                    loadingLabel="Cancelling…"
+                    disabled={Boolean(pendingBusy)}
+                  >
+                    Cancel change
+                  </Button>
+                </div>
+              </AuthFeedback>
+            </div>
+          )}
+        </section>
+
+        <FormDialog
+          open={isEditing}
+          onClose={cancelEditing}
+          busy={saving}
+          icon={Pencil}
+          title="Edit personal details"
+          description="Update your name or email address."
+        >
+          <form onSubmit={handleSave} noValidate className="ish-stack ish-stack--6" aria-busy={saving}>
+                {feedback && (
+                  <AuthFeedback variant={feedback.variant} title={feedback.title}>
+                    <p>{feedback.text}</p>
+                  </AuthFeedback>
+                )}
                 <div className="ish-profile-fields">
                   <FormField id="ish-profile-full-name" label="Full name" error={fieldErrors.name} errorId="ish-profile-name-error">
                     <input
@@ -346,7 +403,7 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
                   </FormField>
                 </div>
 
-                <div className="ish-form-actions">
+                <div className="ish-dialog-actions">
                   <Button variant="secondary" onClick={cancelEditing} disabled={saving}>
                     Cancel
                   </Button>
@@ -354,162 +411,123 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
                     Save changes
                   </Button>
                 </div>
-              </motion.form>
-            ) : (
-              <motion.dl key="view" className="ish-detail-list" {...motionProps}>
-                <div>
-                  <dt>Full name</dt>
-                  <dd>{fullName}</dd>
-                </div>
-                <div>
-                  <dt>Email</dt>
-                  <dd>{email}</dd>
-                </div>
-              </motion.dl>
-            )}
-          </AnimatePresence>
+              </form>
+        </FormDialog>
 
-          {pendingEmail && !isEditing && (
-            <div className="ish-mt-4">
-              <AuthFeedback variant="warning" title="Confirm your new email">
-                <p>
-                  We sent a link to <strong>{pendingEmail}</strong>. Until you open it, keep signing in with {email}.
-                </p>
-                <div className="ish-cluster ish-mt-4">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleResendPending}
-                    loading={pendingBusy === "resend"}
-                    loadingLabel="Sending…"
-                    disabled={Boolean(pendingBusy)}
-                  >
-                    Resend link
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleCancelPending}
-                    loading={pendingBusy === "cancel"}
-                    loadingLabel="Cancelling…"
-                    disabled={Boolean(pendingBusy)}
-                  >
-                    Cancel change
-                  </Button>
-                </div>
-              </AuthFeedback>
-            </div>
-          )}
-        </section>
-
-        <section className="ish-panel" aria-labelledby="ish-password-title">
+        <section className="ish-panel ish-password-panel" aria-labelledby="ish-password-title">
           <div className="ish-panel-head">
             <h2 id="ish-password-title" className="ish-section-title-sm">
               <Lock size={18} strokeWidth={1.9} aria-hidden="true" />
               Password
             </h2>
-            {!passwordOpen && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setPasswordFeedback(null);
-                  setPasswordOpen(true);
-                }}
-              >
-                {hasPassword ? "Change" : "Set password"}
-              </Button>
-            )}
           </div>
 
-          {passwordFeedback && (passwordFeedback.variant === "error" || passwordFeedback.variant === "success") && (
-            <AuthFeedback variant={passwordFeedback.variant}>
-              <p>{passwordFeedback.text}</p>
-            </AuthFeedback>
-          )}
+          <p className="ish-password-status">
+            {hasPassword
+              ? "You can sign in with your email and password."
+              : "You haven’t set an ISHARA password yet — you sign in with Google."}
+          </p>
 
-          {!hasPassword && (
-            <AuthFeedback variant="info" title="You haven’t set an ISHARA password yet">
-              <p>
-                You sign in with Google. Set a password if you’d also like to sign in with{" "}
-                <strong>{email}</strong> and a password. Google sign-in keeps working either way.
-              </p>
-            </AuthFeedback>
-          )}
-
-          {passwordOpen ? (
-            <form className="ish-stack ish-password-form" onSubmit={handlePasswordSubmit} noValidate aria-busy={passwordSaving}>
-              {hasPassword && (
-                <PasswordField
-                  id="ish-current-password"
-                  name="current_password"
-                  label="Current password"
-                  autoComplete="current-password"
-                  value={passwords.current}
-                  onChange={updatePassword("current")}
-                  showPassword={showPasswords.current}
-                  onToggleVisibility={() => setShowPasswords((s) => ({ ...s, current: !s.current }))}
-                  disabled={passwordSaving}
-                  error={passwordErrors.current}
-                  errorId="ish-current-password-error"
-                />
-              )}
-              <PasswordField
-                id="ish-new-password"
-                name="new_password"
-                label="New password"
-                value={passwords.next}
-                onChange={updatePassword("next")}
-                showPassword={showPasswords.next}
-                onToggleVisibility={() => setShowPasswords((s) => ({ ...s, next: !s.next }))}
-                disabled={passwordSaving}
-                error={passwordErrors.next}
-                errorId="ish-new-password-error"
-                policy
-              />
-              <PasswordField
-                id="ish-confirm-password"
-                name="confirm_password"
-                label="Confirm new password"
-                value={passwords.confirm}
-                onChange={updatePassword("confirm")}
-                showPassword={showPasswords.confirm}
-                onToggleVisibility={() => setShowPasswords((s) => ({ ...s, confirm: !s.confirm }))}
-                disabled={passwordSaving}
-                error={passwordErrors.confirm}
-                errorId="ish-confirm-password-error"
-              />
-              <div className="ish-form-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setPasswordOpen(false);
-                    setPasswords({ current: "", next: "", confirm: "" });
-                    setPasswordErrors({});
-                  }}
-                  disabled={passwordSaving}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  type="submit"
-                  loading={passwordSaving}
-                  loadingLabel={hasPassword ? "Updating…" : "Saving…"}
-                >
-                  {hasPassword ? "Update password" : "Set password"}
-                </Button>
-              </div>
-            </form>
-          ) : (
+          <div className="ish-password-actions">
+            <Button variant="secondary" onClick={openPasswordDialog}>
+              <KeyRound size={16} strokeWidth={2} aria-hidden="true" />
+              <span>{hasPassword ? "Change password" : "Set a password"}</span>
+            </Button>
             <p className="ish-muted-line">
               {hasPassword ? "Forgot it?" : "Prefer email?"}{" "}
               <Link to="/forgot-password" className="ish-inline-link">
-                {hasPassword ? "Reset by email" : "Get a set-password link by email"}
+                {hasPassword ? "Reset by email" : "Get a set-password link"}
               </Link>
             </p>
-          )}
+          </div>
         </section>
+
+        <FormDialog
+          open={passwordOpen}
+          onClose={closePasswordDialog}
+          busy={passwordSaving}
+          icon={KeyRound}
+          title={hasPassword ? "Change password" : "Set an ISHARA password"}
+          description={
+            hasPassword
+              ? "Enter your current password, then choose a new one. Other devices will be signed out."
+              : "You sign in with Google and haven’t set an ISHARA password yet. Set one to also sign in with your email and password — Google sign-in keeps working."
+          }
+        >
+          <form className="ish-stack ish-password-form" onSubmit={handlePasswordSubmit} noValidate aria-busy={passwordSaving}>
+            {passwordFeedback?.variant === "error" && (
+              <AuthFeedback variant="error">
+                <p>{passwordFeedback.text}</p>
+              </AuthFeedback>
+            )}
+            {!hasPassword && (
+              <p className="ish-password-account">
+                Account: <strong>{email}</strong>
+              </p>
+            )}
+            {hasPassword && (
+              <PasswordField
+                id="ish-current-password"
+                name="current_password"
+                label="Current password"
+                autoComplete="current-password"
+                value={passwords.current}
+                onChange={updatePassword("current")}
+                showPassword={showPasswords.current}
+                onToggleVisibility={() => setShowPasswords((s) => ({ ...s, current: !s.current }))}
+                disabled={passwordSaving}
+                error={passwordErrors.current}
+                errorId="ish-current-password-error"
+              />
+            )}
+            <PasswordField
+              id="ish-new-password"
+              name="new_password"
+              label="New password"
+              value={passwords.next}
+              onChange={updatePassword("next")}
+              showPassword={showPasswords.next}
+              onToggleVisibility={() => setShowPasswords((s) => ({ ...s, next: !s.next }))}
+              disabled={passwordSaving}
+              error={passwordErrors.next}
+              errorId="ish-new-password-error"
+              policy
+            />
+            <PasswordField
+              id="ish-confirm-password"
+              name="confirm_password"
+              label="Confirm new password"
+              value={passwords.confirm}
+              onChange={updatePassword("confirm")}
+              showPassword={showPasswords.confirm}
+              onToggleVisibility={() => setShowPasswords((s) => ({ ...s, confirm: !s.confirm }))}
+              disabled={passwordSaving}
+              error={passwordErrors.confirm}
+              errorId="ish-confirm-password-error"
+            />
+            {hasPassword && (
+              <p className="ish-muted-line">
+                Don’t know your current password?{" "}
+                <Link to="/forgot-password" className="ish-inline-link">
+                  Reset it by email instead
+                </Link>
+              </p>
+            )}
+            <div className="ish-dialog-actions">
+              <Button variant="secondary" onClick={closePasswordDialog} disabled={passwordSaving}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                type="submit"
+                loading={passwordSaving}
+                loadingLabel={hasPassword ? "Updating…" : "Saving…"}
+              >
+                {hasPassword ? "Update password" : "Set password"}
+              </Button>
+            </div>
+          </form>
+        </FormDialog>
 
         <section className="ish-panel" aria-labelledby="ish-prefs-title">
           <div className="ish-panel-head">

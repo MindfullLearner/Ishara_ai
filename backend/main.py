@@ -2457,18 +2457,22 @@ from recognizer import MODEL_NAME, recognize_video
 from recognizer import is_available as recognizer_is_available
 from schemas import TranslationResponse
 
-# Private folder: NOT mounted as static files, so user videos are never public.
+# Private temp folder: NOT mounted as static files, so user videos are never
+# public. Files here live only while the recognizer runs (see translate_video).
 TRANSLATION_DIR = BASE_DIR / "private_uploads" / "translation_inputs"
 TRANSLATION_DIR.mkdir(parents=True, exist_ok=True)
 
-TRANSLATION_MAX_BYTES = 250 * 1024 * 1024  # same limit as the frontend
-TRANSLATION_EXTENSIONS = {".mp4", ".webm", ".avi", ".mov"}
+# Same limits as the quality check (config/quality-criteria.json -> "upload"):
+# the file sent here is the one that already passed that check.
+from quality.criteria import load_criteria as _load_quality_criteria
+
+_UPLOAD_LIMITS = _load_quality_criteria()["upload"]
+TRANSLATION_MAX_MB = _UPLOAD_LIMITS["maxSizeMB"]
+TRANSLATION_MAX_BYTES = int(float(TRANSLATION_MAX_MB) * 1024 * 1024)
+TRANSLATION_EXTENSIONS = {f".{ext}" for ext in _UPLOAD_LIMITS["allowedExtensions"]}
 TRANSLATION_CONTENT_TYPES = {
     "video/mp4",
     "video/webm",
-    "video/x-msvideo",
-    "video/avi",
-    "video/msvideo",
     "video/quicktime",
 }
 
@@ -2481,9 +2485,14 @@ def looks_like_video(header: bytes, extension: str) -> bool:
         return len(header) >= 8 and header[4:8] in {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip"}
     if extension == ".webm":
         return header[:4] == b"\x1a\x45\xdf\xa3"
-    if extension == ".avi":
-        return header[:4] == b"RIFF" and header[8:12] == b"AVI "
     return False
+
+
+@app.get("/api/translate/status")
+def translate_status(user: User = Depends(get_current_user)):
+    """Whether sign recognition can run. Lets the app skip re-sending a video
+    that cannot be translated yet (a passed quality check is not a translation)."""
+    return {"available": recognizer_is_available()}
 
 
 @app.post(
@@ -2516,7 +2525,7 @@ async def translate_video(
     if extension not in TRANSLATION_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported file type. Use an MP4, WebM, or AVI video.",
+            detail="Unsupported file type. Use MP4, WebM or MOV.",
         )
 
     if base_type not in TRANSLATION_CONTENT_TYPES:
@@ -2543,7 +2552,7 @@ async def translate_video(
                 if size > TRANSLATION_MAX_BYTES:
                     raise HTTPException(
                         status_code=413,
-                        detail="Video is too large (maximum 250 MB).",
+                        detail=f"Video is too large (maximum {TRANSLATION_MAX_MB} MB).",
                     )
                 buffer.write(chunk)
 
@@ -2567,7 +2576,12 @@ async def translate_video(
         db.refresh(activity)
 
         # ---- 3. Run the recognizer without blocking the server ----
-        result = await run_in_threadpool(recognize_video, saved_path)
+        try:
+            result = await run_in_threadpool(recognize_video, saved_path)
+        finally:
+            # The video is only needed for recognition. Delete it straight away;
+            # only the text result and metadata are kept. Never used for training.
+            saved_path.unlink(missing_ok=True)
 
         elapsed = round(time.perf_counter() - started, 2)
 
@@ -2577,7 +2591,7 @@ async def translate_video(
             activity_id=activity.id,
             input_source=input_source,
             original_filename=(file.filename or "")[:255] or None,
-            video_path=str(saved_path),
+            video_path=None,
             text_en=result["text_en"],
             text_ur=result["text_ur"],
             confidence=result.get("confidence"),

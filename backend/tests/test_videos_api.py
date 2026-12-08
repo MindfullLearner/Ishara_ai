@@ -141,19 +141,48 @@ def test_rate_limit(ctx, monkeypatch):
     assert upload(c, u1).status_code == 429
 
 
-def test_passing_video_is_stored(ctx):
+def test_passing_video_is_deleted_after_check(ctx):
+    """Privacy policy: a video is only needed for the check, so it is never kept."""
     c, db, u1, u2, adm, storage, state, tmp_path = ctx
     r = upload(c, u1, data=WEBM, name="rec.webm", ctype="video/webm;codecs=vp9", source="camera")
     assert r.status_code == 202, r.text
     j = job(c, u1, r.json()["job_id"])
-    assert j["state"] == "done" and j["result"]["passed"] and j["submission"]["id"]
-    sub = db.query(VideoSubmission).one()
-    assert sub.status == "accepted" and sub.consent_given and sub.source == "camera"
-    assert sub.file_key.endswith(".webm") and storage.exists(sub.file_key)
-    assert "file_key" not in j["submission"]
+    assert j["state"] == "done" and j["result"]["passed"]
+    assert j["submission"] is None
+    assert db.query(VideoSubmission).count() == 0
     assert temp_files(tmp_path) == []
+    assert not any((tmp_path / "videos").rglob("*.*"))
     assert db.query(ProcessingActivity).filter_by(output_type="quality_check", status="completed").count() == 1
-    assert db.query(SystemLog).filter_by(event="Video accepted").count() == 1
+    log = db.query(SystemLog).filter_by(event="Video passed quality check").one()
+    assert "deleted" in log.details
+
+
+def test_temp_file_is_deleted_when_check_crashes(ctx):
+    c, db, u1, u2, adm, storage, state, tmp_path = ctx
+    state["error"] = RuntimeError("worker crashed")
+    j = job(c, u1, upload(c, u1).json()["job_id"])
+    assert j["state"] == "error"
+    assert temp_files(tmp_path) == []
+    assert db.query(VideoSubmission).count() == 0
+
+
+def test_stale_temp_files_are_swept(ctx):
+    c, db, u1, u2, adm, storage, state, tmp_path = ctx
+    d = tmp_path / "tmp"
+    d.mkdir(exist_ok=True)
+    old = d / "leftover.mp4"
+    old.write_bytes(MP4)
+    os.utime(old, (0, 0))
+    fresh = d / "fresh.mp4"
+    fresh.write_bytes(MP4)
+    assert videos.sweep_stale_temp_files(d) == 1
+    assert not old.exists() and fresh.exists()
+
+
+def test_status_reports_no_retention_and_no_training(ctx):
+    c, db, u1, *_ = ctx
+    body = c.get("/api/videos/quality/status", headers=auth(u1)).json()
+    assert body["retention"] == "deleted_after_check" and body["used_for_training"] is False
 
 
 def test_failing_video_is_deleted_and_logged(ctx):
@@ -192,8 +221,17 @@ def test_jobs_are_private(ctx):
 
 
 def _stored(c, db, user):
-    job(c, user, upload(c, user).json()["job_id"])
-    return db.query(VideoSubmission).filter_by(user_id=user.id).order_by(VideoSubmission.id.desc()).first()
+    """A submission kept from before the no-retention policy (no new ones are created)."""
+    storage = videos.get_video_storage()
+    source = storage.root.parent / f"legacy-{user.id}-{db.query(VideoSubmission).count()}.mp4"
+    source.write_bytes(MP4)
+    sub = VideoSubmission(user_id=user.id, file_key=storage.save_file(source, "mp4"), file_ext="mp4",
+                          size_bytes=len(MP4), status="accepted", source="upload",
+                          consent_given=True, quality_score=90)
+    db.add(sub)
+    db.commit()
+    db.refresh(sub)
+    return sub
 
 
 def test_owner_can_list_stream_and_delete(ctx):

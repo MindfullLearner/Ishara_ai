@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import criteria from "./criteria";
 import { evaluateClip, evaluateFrame, evaluateWindow } from "./evaluate";
-import { liveHint, trackingLabel } from "./hints";
+import { framingStatus, liveHint, trackingLabel } from "./hints";
 
 function pose(shiftY = 0) {
   const pts = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 1 }));
@@ -36,14 +36,20 @@ describe("evaluateFrame (same rules as backend)", () => {
   it("flags a cut-off upper body", () => {
     expect(evaluateFrame({ ...good(), poses: [pose(-0.25)] }, criteria).issues).toContain("UPPER_BODY_CUT_OFF");
   });
-  it("reports which hand is cut off", () => {
-    const v = evaluateFrame({ ...good(), hands: [hand(0.4, "left"), hand(0.99, "right")] }, criteria);
+  it("passes one-handed signing (the other hand resting out of view)", () => {
+    expect(evaluateFrame({ ...good(), hands: [hand(0.6, "right")] }, criteria)).toMatchObject({ passed: true, handsInFrame: 1 });
+  });
+  it("passes two-handed signing", () => {
+    expect(evaluateFrame(good(), criteria)).toMatchObject({ passed: true, handsInFrame: 2 });
+  });
+  it("reports which hand is cut off when no hand is fully in frame", () => {
+    const v = evaluateFrame({ ...good(), hands: [hand(0.99, "right")] }, criteria);
     expect(v.issues).toContain("HANDS_CUT_OFF");
     expect(v.cutOffSides).toEqual(["right"]);
   });
   it("uses the pose wrist when a hand is missing outside the frame", () => {
     const p = pose(); p[16] = { x: 1.05, y: 0.5, visibility: 0.3 };
-    const v = evaluateFrame({ ...good(), poses: [p], hands: [hand(0.4, "left")] }, criteria);
+    const v = evaluateFrame({ ...good(), poses: [p], hands: [] }, criteria);
     expect(v.cutOffSides).toContain("right");
   });
   it("flags missing hands, lighting and blur", () => {
@@ -99,13 +105,24 @@ describe("live window + hints", () => {
     const entries = Array.from({ length: 10 }, (_, i) => entry(i * 100, { ...good(), hands: [] }));
     const s = evaluateWindow(entries, 900, criteria);
     expect(s.level).toBe("bad");
-    expect(liveHint(s)).toBe("Show your hands to the camera.");
+    expect(liveHint(s)).toBe("Keep your signing hand inside the frame.");
   });
   it("is amber and names the cut-off hand", () => {
-    const entries = Array.from({ length: 10 }, (_, i) => entry(i * 100, { ...good(), hands: [hand(0.4, "left"), hand(0.99, "right")] }));
+    const entries = Array.from({ length: 10 }, (_, i) => entry(i * 100, { ...good(), hands: [hand(0.99, "right")] }));
     const s = evaluateWindow(entries, 900, criteria);
     expect(s.level).toBe("warn");
     expect(liveHint(s)).toBe("Move back a little, your right hand is cut off.");
+  });
+  it("before recording, resting hands are not a framing problem", () => {
+    const entries = Array.from({ length: 10 }, (_, i) => entry(i * 100, { ...good(), hands: [] }));
+    const s = framingStatus(evaluateWindow(entries, 900, criteria));
+    expect(s).toMatchObject({ level: "good", ready: true, issue: null });
+    expect(liveHint(s, { framingOnly: true })).toBe("Framing looks good. Press record when you’re ready.");
+  });
+  it("before recording, lighting problems are still reported", () => {
+    const entries = Array.from({ length: 10 }, (_, i) => entry(i * 100, { ...good(), hands: [], brightness: 10 }));
+    const s = framingStatus(evaluateWindow(entries, 900, criteria));
+    expect(liveHint(s, { framingOnly: true })).toMatch(/dark/);
   });
   it("ignores stale frames", () => {
     expect(evaluateWindow([entry(0, good())], 5000, criteria).level).toBe("idle");

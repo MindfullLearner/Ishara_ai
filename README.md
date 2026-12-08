@@ -34,7 +34,7 @@ python -m pytest tests -q
 `.env` values: `DATABASE_URL`, `JWT_SECRET_KEY`, `SMTP_EMAIL`, `SMTP_APP_PASSWORD`
 (Gmail app password, needed for verification and reset emails), `FRONTEND_URL`,
 `CORS_ORIGINS`. Optional: `AUTO_CREATE_TABLES` (create missing tables at startup, off
-by default) and `ENABLE_SAMPLE_RECOGNIZER` (see section 3). See `.env.example`.
+by default) and `GOOGLE_CLIENT_ID` (Google Sign-In). See `.env.example`.
 `DATABASE_URL` may use either `postgresql+psycopg2://` or `postgresql+psycopg://`;
 both drivers are in `requirements.txt`.
 
@@ -96,25 +96,26 @@ and add the frontend origin to `CORS_ORIGINS` in the backend `.env`.
 
 1. The user records with the camera (Live Camera) or uploads a video (Upload Video).
 2. The frontend sends the video to the server quality check (`POST /api/videos`).
-   A clip that passes is stored privately and appears in the admin video review.
-3. The frontend then calls `POST /api/translate`.
+   The video is deleted as soon as the check ends (pass, fail or error); only
+   metadata is kept. User videos are never stored or used for training — see
+   [`docs/VIDEO_PRIVACY.md`](docs/VIDEO_PRIVACY.md).
+3. If the check passes, the frontend asks `GET /api/translate/status` and only
+   calls `POST /api/translate` when a recognition model is connected.
 4. If a PSL recognition model is connected, the backend validates the file, records
    a processing activity, runs the recognizer and saves English and Urdu text to the
    user's history (`GET /api/translations`).
 5. If no model is connected (the current state), `POST /api/translate` answers
-   `503` with code `RECOGNIZER_UNAVAILABLE` and saves nothing. The app tells the
-   user their video was received; no made-up translation is ever shown or stored.
+   `503` with code `RECOGNIZER_UNAVAILABLE` and saves nothing. The app says the
+   video passed the quality check but sign recognition isn’t available yet; no
+   made-up translation is ever shown or stored. A passed quality check is not a
+   translation.
 
 ### Plugging in the real PSL model
 
 `backend/recognizer.py` has no model yet: `is_available()` returns `False`.
 Implement your pipeline in `recognize_video(video_path)` keeping the return format
 `{"text_en": str, "text_ur": str, "confidence": float}`, set `MODEL_NAME`, and make
-`is_available()` return `True`.
-
-For a classroom demonstration only, `ENABLE_SAMPLE_RECOGNIZER=true` returns fixed
-sample sentences, stored with model name `mock-recognizer-v0` and labelled
-"Sample output" in the UI. It is off by default.
+`is_available()` return `True`. There is no sample or demo recognizer.
 
 ## 4. API summary
 
@@ -126,10 +127,10 @@ sample sentences, stored with model name `mock-recognizer-v0` and labelled
 
 ## 5. Known limitations
 
-- No PSL recognition model is connected, so videos are checked and stored but not
-  translated yet.
-- Google sign-in is not supported (no backend routes); it was removed from the UI.
-  Accounts created with Google earlier can set a password with "Forgot password".
+- No PSL recognition model is connected, so videos are quality-checked (then
+  deleted) but not translated yet.
+- Google-only accounts have no ISHARA password until they set one in Profile or
+  through "Forgot password".
 - The profile settings page stores preferences in the browser only.
 - Access tokens expire after 30 minutes and there is no refresh token.
 

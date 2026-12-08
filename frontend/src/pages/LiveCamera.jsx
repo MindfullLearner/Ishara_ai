@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { logoutUser } from "../api/auth";
-import { translateVideo } from "../api/translations";
+import { translateIfAvailable } from "../api/translations";
 import { submitVideoForCheck } from "../api/videos";
 import AuthFeedback from "../components/AuthFeedback";
 import Button from "../components/ds/Button";
@@ -22,16 +22,44 @@ import AvatarPanel from "../components/avatar/AvatarPanel";
 import TranslationOutput from "../components/ds/TranslationOutput";
 import UserShell from "../components/ds/UserShell";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
-import { CheckProgress, ConsentCheck, QualityFailure, QualityPassed } from "../components/quality/QualityReport";
+import {
+  CheckProgress,
+  ConsentCheck,
+  QualityFailure,
+  QualityPassed,
+  RecognitionUnavailable,
+} from "../components/quality/QualityReport";
+import useRecognitionStatus from "../components/quality/useRecognitionStatus";
 import { Switch, TrackingChip, WhatAmISeeing } from "../components/quality/TrackingControls";
 import criteria from "../quality/criteria";
 import { checkClip } from "../quality/clipCheck";
-import { liveHint } from "../quality/hints";
+import { framingStatus, liveHint } from "../quality/hints";
 import { useHandTracking, useReviewOverlay, useStoredToggle } from "../quality/useHandTracking";
 
 function formatTime(seconds) {
   const safeSeconds = Math.max(0, Math.floor(seconds));
   return `${String(Math.floor(safeSeconds / 60)).padStart(2, "0")}:${String(safeSeconds % 60).padStart(2, "0")}`;
+}
+
+const COUNTDOWN_SECONDS = 3;
+const MAX_SECONDS = criteria.clip.maxDurationSeconds;
+const MIN_SECONDS = criteria.clip.minDurationSeconds;
+// "0" = stop manually. Always capped at the quality check's maximum clip length.
+const AUTO_STOP_OPTIONS = [
+  { value: "0", label: "When I press Stop" },
+  { value: "5", label: "After 5 seconds" },
+  { value: "10", label: "After 10 seconds" },
+  { value: "15", label: "After 15 seconds" },
+];
+const AUTO_STOP_KEY = "ishara_auto_stop_seconds";
+
+function loadAutoStop() {
+  try {
+    const value = localStorage.getItem(AUTO_STOP_KEY);
+    return AUTO_STOP_OPTIONS.some((o) => o.value === value) ? value : "0";
+  } catch {
+    return "0";
+  }
 }
 
 function getCameraError(error) {
@@ -82,6 +110,9 @@ export default function LiveCamera({ user }) {
   const mountedRef = useRef(true);
   const blobRef = useRef(null);
   const abortRef = useRef(null);
+  const countdownRef = useRef(null);
+  const autoStopRef = useRef(0);
+  const stopButtonRef = useRef(null);
 
   const [phase, setPhase] = useState("permission");
   const [cameraError, setCameraError] = useState("");
@@ -97,12 +128,17 @@ export default function LiveCamera({ user }) {
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState(null);
   const [receivedOnly, setReceivedOnly] = useState(false);
+  const [passedResult, setPassedResult] = useState(null);
+  const recognitionAvailable = useRecognitionStatus();
+  const [countdown, setCountdown] = useState(0);
+  const [autoStop, setAutoStop] = useState(loadAutoStop);
+  const [stoppedAtLimit, setStoppedAtLimit] = useState(false);
 
   const [showTracking, setShowTracking] = useStoredToggle("ishara_show_hand_tracking", true);
   const [showTrail, setShowTrail] = useStoredToggle("ishara_hand_trail", false);
   const [showReviewOverlay, setShowReviewOverlay] = useStoredToggle("ishara_review_overlay", true);
 
-  const live = phase === "ready" || phase === "recording";
+  const live = phase === "ready" || phase === "countdown" || phase === "recording";
   const { status, available } = useHandTracking({
     videoRef,
     canvasRef: overlayRef,
@@ -129,6 +165,7 @@ export default function LiveCamera({ user }) {
       mountedRef.current = false;
       abortRef.current?.abort();
       window.clearInterval(timerRef.current);
+      window.clearInterval(countdownRef.current);
       if (recorderRef.current?.state === "recording") {
         try {
           recorderRef.current.stop();
@@ -140,6 +177,11 @@ export default function LiveCamera({ user }) {
       if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     };
   }, []);
+
+  // Keyboard and screen-reader users land on Stop as soon as recording starts.
+  useEffect(() => {
+    if (phase === "recording") stopButtonRef.current?.focus();
+  }, [phase]);
 
   useEffect(() => {
     if (live && videoRef.current && streamRef.current && videoRef.current.srcObject !== streamRef.current) {
@@ -205,6 +247,52 @@ export default function LiveCamera({ user }) {
     setPhase("review");
   }
 
+  function handleAutoStopChange(value) {
+    setAutoStop(value);
+    try {
+      localStorage.setItem(AUTO_STOP_KEY, value);
+    } catch {
+      /* Storage may be unavailable; the choice still applies now. */
+    }
+  }
+
+  /** Record → short countdown so the user can bring their hands up, then record. */
+  function beginCountdown() {
+    if (!streamRef.current || phase !== "ready") return;
+    setRecordingError("");
+    setStoppedAtLimit(false);
+    setCountdown(COUNTDOWN_SECONDS);
+    setPhase("countdown");
+    let remaining = COUNTDOWN_SECONDS;
+    window.clearInterval(countdownRef.current);
+    countdownRef.current = window.setInterval(() => {
+      remaining -= 1;
+      if (!mountedRef.current) {
+        window.clearInterval(countdownRef.current);
+        return;
+      }
+      if (!streamRef.current) {
+        // Camera disconnected during the countdown; the "ended" handler explains it.
+        window.clearInterval(countdownRef.current);
+        setCountdown(0);
+        return;
+      }
+      if (remaining <= 0) {
+        window.clearInterval(countdownRef.current);
+        setCountdown(0);
+        startRecording();
+      } else {
+        setCountdown(remaining);
+      }
+    }, 1000);
+  }
+
+  function cancelCountdown() {
+    window.clearInterval(countdownRef.current);
+    setCountdown(0);
+    setPhase(streamRef.current ? "ready" : "permission");
+  }
+
   function startRecording() {
     const stream = streamRef.current;
     if (!stream || !window.MediaRecorder) {
@@ -227,6 +315,7 @@ export default function LiveCamera({ user }) {
       recorder = new MediaRecorder(stream, preferredType ? { mimeType: preferredType } : undefined);
     } catch {
       setRecordingError("This browser could not prepare a video recording. Please try another supported browser.");
+      setPhase("ready");
       return;
     }
 
@@ -279,13 +368,21 @@ export default function LiveCamera({ user }) {
     try {
       recorder.start(250);
       startedAtRef.current = Date.now();
+      const chosen = Number(autoStop) || 0;
+      autoStopRef.current = chosen > 0 ? Math.min(chosen, MAX_SECONDS) : MAX_SECONDS;
       setPhase("recording");
       timerRef.current = window.setInterval(() => {
-        setElapsed((Date.now() - startedAtRef.current) / 1000);
+        const seconds = (Date.now() - startedAtRef.current) / 1000;
+        setElapsed(seconds);
+        if (seconds >= autoStopRef.current) {
+          if (!chosen) setStoppedAtLimit(true);
+          stopRecording();
+        }
       }, 250);
     } catch {
       recorderRef.current = null;
       setRecordingError("Recording could not be started. Check your camera and try again.");
+      setPhase("ready");
     }
   }
 
@@ -297,10 +394,14 @@ export default function LiveCamera({ user }) {
 
   function recordAgain() {
     abortRef.current?.abort();
+    window.clearInterval(countdownRef.current);
+    setCountdown(0);
+    setStoppedAtLimit(false);
     chunksRef.current = [];
     blobRef.current = null;
     setResult(null);
     setReceivedOnly(false);
+    setPassedResult(null);
     setCheck(null);
     setServerFailure(null);
     setConsent(false);
@@ -326,13 +427,17 @@ export default function LiveCamera({ user }) {
       const file = new File([blob], `recording-${Date.now()}.${ext}`, { type: blob.type || "video/webm" });
       const clipDuration = check?.result?.durationSeconds ?? elapsed;
 
-      setProgressLabel("Uploading and checking on the server…");
+      setProgressLabel("Uploading…");
       const outcome = await submitVideoForCheck(file, {
         source: "camera",
         consent,
         clipDuration,
-        onProgress: setProgress,
         signal: controller.signal,
+        onUploadProgress: setProgress,
+        onProgress: (value) => {
+          setProgressLabel("Checking video quality…");
+          setProgress(value);
+        },
       });
       if (!mountedRef.current) return;
       if (!outcome.result?.passed) {
@@ -341,19 +446,20 @@ export default function LiveCamera({ user }) {
       }
 
       setProgress(1);
-      setProgressLabel("Translating…");
-      const data = await translateVideo(file, { inputSource: "camera", clipDuration });
-      if (mountedRef.current) {
-        setResult(data);
-        setPhase("done");
-      }
-    } catch (error) {
-      if (!mountedRef.current || error?.name === "AbortError") return;
-      if (error?.code === "RECOGNIZER_UNAVAILABLE") {
+      setPassedResult(outcome.result);
+      setProgressLabel("Checking sign recognition…");
+      const translated = await translateIfAvailable(file, { inputSource: "camera", clipDuration });
+      if (!mountedRef.current) return;
+      if (translated.unavailable) {
+        // Passing the check is not a translation: say so, show nothing made up.
         setReceivedOnly(true);
       } else {
-        setRecordingError(error.message || "Something went wrong. Please try again.");
+        setResult(translated.translation);
       }
+      setPhase("done");
+    } catch (error) {
+      if (!mountedRef.current || error?.name === "AbortError") return;
+      setRecordingError(error.message || "Something went wrong. Please try again.");
     } finally {
       if (mountedRef.current) setSubmitting(false);
     }
@@ -368,9 +474,13 @@ export default function LiveCamera({ user }) {
 
   const failure = serverFailure || (check?.result && !check.result.passed ? check.result : null);
   const trackingFailed = available === false;
-  const canRecord = trackingFailed || status.ready;
-  const guideLevel = trackingFailed ? null : status.level === "idle" ? null : status.level;
-  const stepIndex = result || submitting ? 4 : reviewing || phase === "checking" ? 3 : phase === "recording" ? 2 : phase === "ready" ? 1 : 0;
+  // Recording never waits for hands: people rest their hands until they sign,
+  // and many signs use one hand. Hand tracking is guidance only.
+  const canRecord = phase === "ready" && Boolean(streamRef.current);
+  const shownStatus = phase === "recording" ? status : framingStatus(status);
+  const guideLevel = trackingFailed ? null : shownStatus.level === "idle" ? null : shownStatus.level;
+  const recordingLimit = Number(autoStop) > 0 ? Math.min(Number(autoStop), MAX_SECONDS) : MAX_SECONDS;
+  const stepIndex = result || submitting || receivedOnly ? 4 : reviewing || phase === "checking" ? 3 : phase === "recording" || phase === "countdown" ? 2 : phase === "ready" ? 1 : 0;
   const permissionDenied = /denied/i.test(cameraError);
   const noCamera = /No camera/i.test(cameraError);
 
@@ -385,7 +495,9 @@ export default function LiveCamera({ user }) {
         <header className="ish-page-head">
           <p className="ish-page-eyebrow">Sign to translate</p>
           <h1 className="ds-h1">Live camera</h1>
-          <p className="ish-page-lead">Frame yourself, record one phrase, then translate.</p>
+          <p className="ish-page-lead">
+            Frame yourself, press record, then sign naturally — with one hand or two.
+          </p>
         </header>
 
         <StepBar
@@ -399,7 +511,7 @@ export default function LiveCamera({ user }) {
             {live && (
               <div className="ish-track-bar">
                 <div className="ish-track-bar-group">
-                  <TrackingChip handsInFrame={status.handsInFrame} available={available} level={status.level} />
+                  <TrackingChip handsInFrame={status.handsInFrame} available={available} level={shownStatus.level} />
                   <Switch checked={showTracking} onChange={setShowTracking} label="Show hand tracking" disabled={trackingFailed} />
                   {showTracking && !reduced && (
                     <Switch checked={showTrail} onChange={setShowTrail} label="Trail" disabled={trackingFailed} />
@@ -433,7 +545,7 @@ export default function LiveCamera({ user }) {
               </div>
             ) : failure ? null : (
               <div
-                className={`ish-stage is-${phase} ${phase === "ready" && guideLevel ? `is-guide-${guideLevel}` : ""}`.trim()}
+                className={`ish-stage is-${phase} ${(phase === "ready" || phase === "countdown") && guideLevel ? `is-guide-${guideLevel}` : ""}`.trim()}
               >
                 <video
                   ref={videoRef}
@@ -489,21 +601,33 @@ export default function LiveCamera({ user }) {
                   </svg>
                 )}
 
+                {phase === "countdown" && (
+                  <div className="ish-countdown" role="status" aria-live="assertive">
+                    <span className="ish-countdown-number" key={countdown}>
+                      {countdown}
+                    </span>
+                    <span className="ish-countdown-label">Get ready to sign</span>
+                  </div>
+                )}
+
                 {phase === "recording" && (
-                  <span className="ish-stage-chip is-recording" role="status">
+                  <span className="ish-stage-chip is-recording">
                     <span className="ish-rec-dot-live" aria-hidden="true" />
-                    REC {formatTime(elapsed)}
+                    <span>REC</span>
+                    <span className="ds-tabular">
+                      {formatTime(elapsed)} / {formatTime(recordingLimit)}
+                    </span>
                   </span>
                 )}
 
-                {live && !trackingFailed && (
-                  <p className={`ish-guide-hint is-${status.level}`} aria-live="polite">
+                {live && !trackingFailed && phase !== "countdown" && (
+                  <p className={`ish-guide-hint is-${shownStatus.level}`} aria-live="polite">
                     <span className="ish-track-dot" aria-hidden="true" />
-                    {liveHint(status)}
+                    {liveHint(shownStatus, { framingOnly: phase === "ready" })}
                   </p>
                 )}
                 {live && trackingFailed && (
-                  <p className="ish-guide-hint">Hand tracking couldn’t load. You can still record — we’ll check the video after.</p>
+                  <p className="ish-guide-hint">Framing guidance couldn’t load. You can still record — we’ll check the video after.</p>
                 )}
               </div>
             )}
@@ -518,36 +642,69 @@ export default function LiveCamera({ user }) {
                   <button
                     type="button"
                     className="ish-record-btn"
-                    onClick={startRecording}
+                    onClick={beginCountdown}
                     disabled={!canRecord}
-                    aria-disabled={!canRecord}
-                    aria-label={canRecord ? "Start recording" : "Recording locked until framing is good"}
+                    aria-label="Start recording"
                   >
                     <span className="ish-record-btn-core" aria-hidden="true" />
                   </button>
                   <p className="ish-controls-hint">
-                    {available === null
-                      ? "Loading hand tracking…"
-                      : canRecord
-                        ? "Press to start recording"
-                        : "Record unlocks when your hands and upper body are in view"}
+                    Press record — a {COUNTDOWN_SECONDS}-second countdown gives you time to get ready.
                   </p>
+                  <label className="ish-autostop" htmlFor="ish-autostop">
+                    <span>Stop recording</span>
+                    <select
+                      id="ish-autostop"
+                      className="ish-autostop-select"
+                      value={autoStop}
+                      onChange={(e) => handleAutoStopChange(e.target.value)}
+                    >
+                      {AUTO_STOP_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+
+              {phase === "countdown" && (
+                <>
+                  <Button variant="secondary" size="lg" onClick={cancelCountdown}>
+                    Cancel
+                  </Button>
+                  <p className="ish-controls-hint">Recording starts in {countdown}…</p>
                 </>
               )}
 
               {phase === "recording" && (
                 <>
-                  <button type="button" className="ish-record-btn is-recording" onClick={stopRecording} aria-label="Stop recording">
+                  <button
+                    ref={stopButtonRef}
+                    type="button"
+                    className="ish-record-btn is-recording"
+                    onClick={stopRecording}
+                    aria-label="Stop recording"
+                  >
                     <span className="ish-record-btn-core" aria-hidden="true" />
                   </button>
                   <p className="ish-controls-hint">
-                    <strong className="ds-tabular">{formatTime(elapsed)}</strong> · press to stop
+                    {Number(autoStop) > 0
+                      ? `Stops automatically at ${formatTime(recordingLimit)} — or press to stop now.`
+                      : `Press to stop when you finish signing (maximum ${formatTime(MAX_SECONDS)}).`}
                   </p>
+                  {elapsed < MIN_SECONDS && (
+                    <p className="ish-controls-hint ish-controls-hint--muted">Clips need at least {MIN_SECONDS} seconds.</p>
+                  )}
                 </>
               )}
 
               {reviewing && !failure && !result && (
                 <div className="ish-stack ish-stack--3" style={{ inlineSize: "100%" }}>
+                  {stoppedAtLimit && (
+                    <p className="ish-note">Recording stopped at the {MAX_SECONDS}-second limit.</p>
+                  )}
                   {check?.result?.passed && (
                     <QualityPassed result={check.result} note="The server will confirm it." />
                   )}
@@ -559,6 +716,11 @@ export default function LiveCamera({ user }) {
                   )}
                   <ConsentCheck checked={consent} onChange={setConsent} />
                   {submitting && <CheckProgress value={progress} label={progressLabel} />}
+                  {submitting && (
+                    <Button variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>
+                      Cancel
+                    </Button>
+                  )}
                   <div className="ish-controls-row">
                     <Button variant="secondary" size="lg" onClick={recordAgain} disabled={submitting}>
                       <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
@@ -572,7 +734,7 @@ export default function LiveCamera({ user }) {
                       loadingLabel="Working…"
                       disabled={!consent}
                     >
-                      <span>Submit &amp; translate</span>
+                      <span>{recognitionAvailable ? "Check & translate" : "Check video quality"}</span>
                       <ArrowRight size={18} strokeWidth={2} className="ds-rtl-flip" aria-hidden="true" />
                     </Button>
                   </div>
@@ -580,9 +742,12 @@ export default function LiveCamera({ user }) {
               )}
 
               {receivedOnly && (
-                <AuthFeedback variant="success" title="Video received">
-                  <p>Your video passed the quality check and was saved privately for review. A translation isn’t shown yet because the PSL recognition model isn’t connected.</p>
-                </AuthFeedback>
+                <RecognitionUnavailable
+                  result={passedResult}
+                  actionLabel="Record another"
+                  actionIcon={RotateCcw}
+                  onAction={startOver}
+                />
               )}
               {recordingError && (
                 <AuthFeedback variant="error" title="Something went wrong">
@@ -603,7 +768,7 @@ export default function LiveCamera({ user }) {
               </li>
               <li>
                 <Hand size={18} strokeWidth={1.8} aria-hidden="true" />
-                <span>Both hands visible the whole time</span>
+                <span>Signing hand (or hands) inside the frame</span>
               </li>
               <li>
                 <Sun size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -612,13 +777,16 @@ export default function LiveCamera({ user }) {
               <li>
                 <Timer size={18} strokeWidth={1.8} aria-hidden="true" />
                 <span>
-                  One phrase, {criteria.clip.minDurationSeconds}–{criteria.clip.maxDurationSeconds} seconds
+                  One phrase, {MIN_SECONDS}–{MAX_SECONDS} seconds
                 </span>
               </li>
             </ul>
             <p className="ish-guide-note">
               <ShieldCheck size={16} strokeWidth={1.9} aria-hidden="true" />
-              <span>Hand tracking runs on your device. Nothing is uploaded until you submit.</span>
+              <span>
+                Hand tracking runs on your device. Nothing is uploaded until you submit, and submitted videos are deleted
+                after the check — never used for training.
+              </span>
             </p>
           </aside>
         </div>
