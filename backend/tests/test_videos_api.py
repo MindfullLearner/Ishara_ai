@@ -82,7 +82,7 @@ def ctx(tmp_path, monkeypatch):
 
 
 def auth(u):
-    return {"Authorization": f"Bearer {create_access_token(u.id)}"}
+    return {"Authorization": f"Bearer {create_access_token(u)}"}
 
 
 def upload(c, user, data=MP4, name="clip.mp4", ctype="video/mp4", consent="true", source="upload"):

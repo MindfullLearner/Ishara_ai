@@ -20,7 +20,7 @@ import main
 from main import EmailDeliveryError, app, get_db
 from models import Base, User
 
-PASSWORD = "SecurePass1"
+PASSWORD = "SecurePass1!"
 
 
 @pytest.fixture
@@ -204,14 +204,14 @@ def test_forgot_and_reset_password(ctx):
 
     done = ctx["client"].post(
         "/api/auth/reset-password",
-        json={"token": reset_token, "new_password": "BrandNew2Pass"},
+        json={"token": reset_token, "new_password": "BrandNew2Pass!"},
     )
     assert done.status_code == 200
     assert login(ctx["client"]).status_code == 401
-    assert login(ctx["client"], password="BrandNew2Pass").status_code == 200
+    assert login(ctx["client"], password="BrandNew2Pass!").status_code == 200
     reused = ctx["client"].post(
         "/api/auth/reset-password",
-        json={"token": reset_token, "new_password": "Another3Pass"},
+        json={"token": reset_token, "new_password": "Another3Pass!"},
     )
     assert reused.status_code == 400
 
@@ -259,17 +259,17 @@ def test_change_password(ctx):
     headers = verified_client(ctx)
     wrong = ctx["client"].patch(
         "/api/auth/me/password",
-        json={"current_password": "Nope1234", "new_password": "BrandNew2Pass"},
+        json={"current_password": "Nope1234", "new_password": "BrandNew2Pass!"},
         headers=headers,
     )
     assert wrong.status_code == 400
     ok = ctx["client"].patch(
         "/api/auth/me/password",
-        json={"current_password": PASSWORD, "new_password": "BrandNew2Pass"},
+        json={"current_password": PASSWORD, "new_password": "BrandNew2Pass!"},
         headers=headers,
     )
     assert ok.status_code == 200
-    assert login(ctx["client"], password="BrandNew2Pass").status_code == 200
+    assert login(ctx["client"], password="BrandNew2Pass!").status_code == 200
 
 
 def test_email_change_stays_pending_until_confirmed(ctx):
@@ -382,3 +382,126 @@ def test_admin_resend_rules(ctx):
     )
     too_soon = ctx["client"].post(f"/api/admin/users/{user.id}/pending-email/resend", headers=headers)
     assert too_soon.status_code == 429
+
+
+@pytest.mark.parametrize(
+    "password, missing",
+    [
+        ("short1!A", None),
+        ("Sh1!", "at least 8 characters"),
+        ("lowercase1!", "uppercase"),
+        ("UPPERCASE1!", "lowercase"),
+        ("NoNumbers!!", "number"),
+        ("NoSpecial12", "special character"),
+    ],
+)
+def test_password_policy_enforced_by_backend(ctx, password, missing):
+    response = ctx["client"].post(
+        "/api/auth/signup",
+        json={"full_name": "Policy User", "email": "policy@example.com", "password": password},
+    )
+    if missing is None:
+        assert response.status_code == 201
+    else:
+        assert response.status_code == 422
+        assert missing in response.text
+
+
+def test_reset_password_enforces_policy(ctx):
+    verified_client(ctx)
+    ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    token = token_from(ctx["outbox"][-1])
+    weak = ctx["client"].post("/api/auth/reset-password", json={"token": token, "new_password": "Weakpass1"})
+    assert weak.status_code == 422
+    ok = ctx["client"].post("/api/auth/reset-password", json={"token": token, "new_password": "Strong#Pass1"})
+    assert ok.status_code == 200
+
+
+def test_existing_password_that_predates_policy_can_still_sign_in(ctx):
+    verified_client(ctx)
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    user.password_hash = main.password_hash.hash("OldRule123")
+    ctx["db"].commit()
+    assert login(ctx["client"], password="OldRule123").status_code == 200
+
+
+def test_passwords_are_hashed_with_argon2id(ctx):
+    signup(ctx["client"])
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    assert user.password_hash.startswith("$argon2id$")
+    assert PASSWORD not in user.password_hash
+
+
+def test_password_change_signs_out_other_sessions(ctx):
+    old_headers = verified_client(ctx)
+    response = ctx["client"].patch(
+        "/api/auth/me/password",
+        json={"current_password": PASSWORD, "new_password": "Changed#Pass9"},
+        headers=old_headers,
+    )
+    assert response.status_code == 200
+    assert ctx["client"].get("/api/auth/me", headers=old_headers).status_code == 401
+    new_headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    assert ctx["client"].get("/api/auth/me", headers=new_headers).status_code == 200
+
+
+def test_password_reset_signs_out_existing_sessions(ctx):
+    old_headers = verified_client(ctx)
+    ctx["client"].post("/api/auth/forgot-password", json={"email": "new@example.com"})
+    token = token_from(ctx["outbox"][-1])
+    ctx["client"].post("/api/auth/reset-password", json={"token": token, "new_password": "Reset#Pass9"})
+    assert ctx["client"].get("/api/auth/me", headers=old_headers).status_code == 401
+
+
+def test_login_is_rate_limited_per_ip(ctx):
+    codes = [login(ctx["client"], email="nobody@example.com").status_code for _ in range(11)]
+    assert codes[:10] == [401] * 10
+    assert codes[10] == 429
+
+
+def test_security_headers_present(ctx):
+    response = ctx["client"].get("/api/health")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
+    auth = ctx["client"].post("/api/auth/forgot-password", json={"email": "x@example.com"})
+    assert auth.headers["Cache-Control"] == "no-store"
+
+
+def test_token_without_audience_or_version_is_rejected(ctx):
+    import jwt as pyjwt
+    verified_client(ctx)
+    user = ctx["db"].query(User).filter_by(email="new@example.com").one()
+    legacy = pyjwt.encode(
+        {"sub": str(user.id), "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+        main.JWT_SECRET_KEY,
+        algorithm="HS256",
+    )
+    assert ctx["client"].get("/api/auth/me", headers={"Authorization": f"Bearer {legacy}"}).status_code == 401
+
+
+def test_verification_link_points_to_frontend_url(ctx, monkeypatch):
+    monkeypatch.setattr(main, "FRONTEND_URL", "https://ishara.example.org")
+    signup(ctx["client"])
+    assert "https://ishara.example.org/verify-email?token=" in ctx["outbox"][-1]["text"]
+
+
+def test_production_refuses_localhost_frontend_url(monkeypatch):
+    monkeypatch.setattr(main, "IS_PRODUCTION", True)
+    monkeypatch.setattr(main, "FRONTEND_URL", "http://localhost:3000")
+    with pytest.raises(RuntimeError, match="FRONTEND_URL"):
+        main._check_production_settings()
+    monkeypatch.setattr(main, "FRONTEND_URL", "https://ishara.example.org")
+    monkeypatch.setattr(main, "CORS_ORIGINS", ["https://ishara.example.org"])
+    monkeypatch.setattr(main, "JWT_SECRET_KEY", "x" * 48)
+    main._check_production_settings()
+
+
+def test_validation_errors_never_echo_the_password(ctx):
+    response = ctx["client"].post(
+        "/api/auth/signup",
+        json={"full_name": "Echo Test", "email": "echo@example.com", "password": "Secretpass1"},
+    )
+    assert response.status_code == 422
+    assert "Secretpass1" not in response.text
+    assert "special character" in response.text

@@ -45,6 +45,32 @@ both drivers are in `requirements.txt`.
 > users. The included migration `20261112_01` drops and recreates the `users`
 > table. For a fresh database use `python init_db.py` instead.
 
+### Authentication and security notes
+
+- Passwords: at least 8 characters with an uppercase letter, a lowercase letter, a number
+  and a special character. Enforced by the API (`schemas.py`) and shown live in the UI
+  (`frontend/src/utils/passwordPolicy.js`). Stored as Argon2id hashes. Existing accounts
+  keep working; the rules apply when a password is set or changed.
+- Sessions: 30-minute JWTs. Changing or resetting a password signs out every older session.
+- Rate limits (per IP, in memory) on sign-in, sign-up, verification, password reset and
+  Google sign-in. Use a shared store such as Redis if you run several API processes.
+- Email links are built from `FRONTEND_URL`. With `APP_ENV=production` the API refuses to
+  start if it is not a public `https://` address.
+
+### Google Sign-In setup
+
+1. Google Cloud Console → APIs & Services → OAuth consent screen: set the app name,
+   support email and authorised domain; publish it (or add test users).
+2. Credentials → Create credentials → OAuth client ID → **Web application**.
+3. Authorised JavaScript origins: `http://localhost:3000` for development and your
+   production `https://` origin. No redirect URI is needed (popup ID-token flow).
+4. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID=...` and restart the API.
+   The client secret is not used and must never be put in the frontend.
+
+The API verifies every Google ID token (signature, issuer, audience, expiry, one-time
+nonce). An existing ISHARA account with the same email is linked only after its owner
+enters the account password.
+
 ## 2. Frontend setup
 
 Prerequisites: Node.js 20+.

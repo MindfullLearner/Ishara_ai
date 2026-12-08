@@ -6,6 +6,23 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+
+PASSWORD_RULES = (
+    (r".{8,}", "at least 8 characters"),
+    (r"[A-Z]", "an uppercase letter (A-Z)"),
+    (r"[a-z]", "a lowercase letter (a-z)"),
+    (r"[0-9]", "a number (0-9)"),
+    (r"[^A-Za-z0-9\s]", "a special character (e.g. ! @ # $ %)"),
+)
+
+
+def check_password_policy(value: str) -> str:
+    """Same five rules as the frontend checklist (frontend/src/utils/passwordPolicy.js)."""
+    missing = [label for pattern, label in PASSWORD_RULES if not re.search(pattern, value)]
+    if missing:
+        raise ValueError("Password must contain " + ", ".join(missing) + ".")
+    return value
+
 class SignupRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -29,11 +46,7 @@ class SignupRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        if not re.search(r"[A-Z]", value):
-            raise ValueError("Password must contain an uppercase letter.")
-        if not re.search(r"\d", value):
-            raise ValueError("Password must contain a number.")
-        return value
+        return check_password_policy(value)
 
 
 class LoginRequest(BaseModel):
@@ -62,11 +75,7 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        if not re.search(r"[A-Z]", value):
-            raise ValueError("Password must contain an uppercase letter.")
-        if not re.search(r"\d", value):
-            raise ValueError("Password must contain a number.")
-        return value
+        return check_password_policy(value)
 
 
 class VerifyEmailRequest(BaseModel):
@@ -185,11 +194,7 @@ class ChangePasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        if not re.search(r"[A-Z]", value):
-            raise ValueError("Password must contain an uppercase letter.")
-        if not re.search(r"\d", value):
-            raise ValueError("Password must contain a number.")
-        return value
+        return check_password_policy(value)
 class SystemLogResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

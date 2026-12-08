@@ -1,5 +1,6 @@
 import os
 import hashlib
+import hmac
 import html
 import logging
 import secrets
@@ -8,8 +9,14 @@ import socket
 import ssl
 
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
+
+from email_templates import build_email
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from rate_limit import rate_limit
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import jwt
 from dotenv import load_dotenv
@@ -84,7 +91,25 @@ SMTP_EMAIL = os.getenv("SMTP_EMAIL")
 SMTP_APP_PASSWORD = os.getenv("SMTP_APP_PASSWORD")
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+IS_PRODUCTION = APP_ENV == "production"
+FRONTEND_URL = os.getenv("FRONTEND_URL", "" if IS_PRODUCTION else "http://localhost:3000").strip()
+
+
+def _check_production_settings():
+    """Refuse to start in production with settings that would break or weaken it."""
+    if not IS_PRODUCTION:
+        return
+    problems = []
+    host = urlparse(FRONTEND_URL).hostname or ""
+    if not FRONTEND_URL.startswith("https://") or host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".localhost"):
+        problems.append("FRONTEND_URL must be the public https:// address of the site (no localhost).")
+    if len(JWT_SECRET_KEY) < 32:
+        problems.append("JWT_SECRET_KEY must be at least 32 random characters.")
+    if any("localhost" in origin or "127.0.0.1" in origin for origin in CORS_ORIGINS):
+        problems.append("CORS_ORIGINS must list only the public site origin(s).")
+    if problems:
+        raise RuntimeError("Unsafe production settings: " + " ".join(problems))
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
@@ -95,6 +120,8 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
+_check_production_settings()
+
 password_hash = PasswordHash.recommended()
 security = HTTPBearer(auto_error=False)
 
@@ -102,7 +129,38 @@ app = FastAPI(
     title="ISHARA AI API",
     description="Backend API for the ISHARA AI project",
     version="0.2.0",
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc: RequestValidationError):
+    """Same 422 shape as FastAPI, but never echo submitted values (passwords!) back."""
+    safe = [
+        {"type": err.get("type"), "loc": list(err.get("loc", [])), "msg": err.get("msg")}
+        for err in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": safe})
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    headers = response.headers
+    headers.setdefault("X-Content-Type-Options", "nosniff")
+    headers.setdefault("X-Frame-Options", "DENY")
+    headers.setdefault("Referrer-Policy", "no-referrer")
+    headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.path.startswith("/api/"):
+        headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
+    if request.url.path.startswith("/api/auth"):
+        headers["Cache-Control"] = "no-store"
+    if IS_PRODUCTION:
+        headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
 # ==========================================
 # MEDIA UPLOAD CONFIGURATION
 # ==========================================
@@ -169,11 +227,22 @@ def record_system_log(
         db.rollback()
         # Logging failure should not interrupt the main application.
 
-def create_access_token(user_id: int) -> str:
+ACCESS_TOKEN_AUDIENCE = "ishara-api"
+
+
+def token_version(user: User) -> str:
+    """Changes whenever the password changes, so older sessions stop working."""
+    material = f"{user.id}:{user.password_hash or 'no-password'}"
+    return hashlib.sha256(material.encode()).hexdigest()[:16]
+
+
+def create_access_token(user: User) -> str:
     now = datetime.now(timezone.utc)
 
     payload = {
-        "sub": str(user_id),
+        "sub": str(user.id),
+        "aud": ACCESS_TOKEN_AUDIENCE,
+        "pwv": token_version(user),
         "iat": now,
         "exp": now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     }
@@ -253,6 +322,9 @@ def send_email(
     message["Subject"] = subject
     message["From"] = f"ISHARA AI <{SMTP_EMAIL}>"
     message["To"] = recipient
+    message["Date"] = formatdate(localtime=False)
+    message["Message-ID"] = make_msgid(domain=SMTP_EMAIL.split("@")[-1])
+    message["Auto-Submitted"] = "auto-generated"
     message.set_content(text_body)
     if html_body:
         message.add_alternative(html_body, subtype="html")
@@ -323,67 +395,6 @@ def send_email(
         ) from None
 
 
-def build_email(
-    *,
-    name: str,
-    heading: str,
-    intro: str,
-    button_label: str,
-    link: str,
-    expiry_note: str,
-    ignore_note: str,
-) -> tuple[str, str]:
-    """Return (plain_text, html) versions of a branded transactional email."""
-    safe_name = html.escape(name or "there")
-    safe_link = html.escape(link, quote=True)
-
-    text_body = (
-        f"Hello {name or 'there'},\n\n"
-        f"{intro}\n\n"
-        f"{button_label}:\n{link}\n\n"
-        f"{expiry_note}\n\n"
-        f"{ignore_note}\n\n"
-        "— ISHARA AI"
-    )
-
-    html_body = f"""\
-<!doctype html>
-<html lang="en">
-  <body style="margin:0;padding:0;background:#f2ebdd;font-family:Segoe UI,Arial,sans-serif;color:#193445;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2ebdd;padding:32px 12px;">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dce4e6;">
-            <tr>
-              <td style="background:#0b84b4;padding:20px 28px;color:#ffffff;font-size:20px;font-weight:800;letter-spacing:-0.01em;">
-                ishara<span style="color:#ffd84d;">.ai</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:28px;">
-                <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#193445;">{html.escape(heading)}</h1>
-                <p style="margin:0 0 8px;font-size:15px;line-height:1.6;">Hello {safe_name},</p>
-                <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#344c59;">{html.escape(intro)}</p>
-                <p style="margin:0 0 24px;">
-                  <a href="{safe_link}" style="display:inline-block;background:#0b84b4;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:10px;">{html.escape(button_label)}</a>
-                </p>
-                <p style="margin:0 0 6px;font-size:13px;color:#52646e;">If the button does not work, copy this link into your browser:</p>
-                <p style="margin:0 0 20px;font-size:13px;word-break:break-all;"><a href="{safe_link}" style="color:#076b94;">{safe_link}</a></p>
-                <p style="margin:0 0 6px;font-size:13px;color:#52646e;">{html.escape(expiry_note)}</p>
-                <p style="margin:0;font-size:13px;color:#52646e;">{html.escape(ignore_note)}</p>
-              </td>
-            </tr>
-          </table>
-          <p style="margin:16px 0 0;font-size:12px;color:#52646e;">ISHARA AI · Pakistan Sign Language communication platform</p>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>
-"""
-    return text_body, html_body
-
-
 def frontend_link(path: str, token: str) -> str:
     return f"{FRONTEND_URL.rstrip('/')}{path}?{urlencode({'token': token})}"
 
@@ -391,25 +402,46 @@ def frontend_link(path: str, token: str) -> str:
 def send_verification_email(user: User, token: str):
     text_body, html_body = build_email(
         name=user.full_name,
-        heading="Verify your email address",
-        intro="Welcome to ISHARA AI! Please confirm that this is your email address to activate your account.",
+        eyebrow="Verify your email",
+        heading="Confirm your email to activate your account",
+        intro=(
+            "Thanks for joining ISHARA AI. Confirm that this address belongs to you "
+            "and your account will be ready to use."
+        ),
         button_label="Verify my email",
         link=frontend_link("/verify-email", token),
-        expiry_note=f"This link expires in {VERIFICATION_TOKEN_HOURS} hours.",
-        ignore_note="If you did not create an ISHARA AI account, you can ignore this email.",
+        expiry_note=f"This link expires in {VERIFICATION_TOKEN_HOURS} hours and works once.",
+        steps=[
+            "Select “Verify my email” above.",
+            "Your browser opens ISHARA AI and confirms your address.",
+            "Sign in with the email and password you chose.",
+        ],
+        security_note=(
+            "Didn’t create an ISHARA AI account? You can ignore this email; "
+            "no account will be activated."
+        ),
+        preheader="Confirm your email address to activate your ISHARA AI account.",
     )
-    send_email(user.email, "Verify your ISHARA AI account", text_body, html_body)
+    send_email(user.email, "Verify your email for ISHARA AI", text_body, html_body)
 
 
 def send_email_change_confirmation(user: User, new_email: str, token: str):
     text_body, html_body = build_email(
         name=user.full_name,
+        eyebrow="Confirm new email",
         heading="Confirm your new email address",
-        intro="You asked to change the email address on your ISHARA AI account to this address. Your current email keeps working until you confirm.",
+        intro=(
+            "You asked to use this address for your ISHARA AI account. "
+            "Your current email keeps working until you confirm."
+        ),
         button_label="Confirm new email",
         link=frontend_link("/verify-email", token),
-        expiry_note=f"This link expires in {PENDING_EMAIL_TOKEN_HOURS} hours.",
-        ignore_note="If you did not request this change, ignore this email and your account will stay as it is.",
+        expiry_note=f"This link expires in {PENDING_EMAIL_TOKEN_HOURS} hours and works once.",
+        security_note=(
+            "Didn’t request this change? Ignore this email and your account "
+            "will stay as it is."
+        ),
+        preheader="Confirm the new email address for your ISHARA AI account.",
     )
     send_email(new_email, "Confirm your new ISHARA AI email address", text_body, html_body)
 
@@ -417,12 +449,21 @@ def send_email_change_confirmation(user: User, new_email: str, token: str):
 def send_password_reset_email(user: User, token: str):
     text_body, html_body = build_email(
         name=user.full_name,
+        eyebrow="Password reset",
         heading="Reset your password",
-        intro="We received a request to reset the password for your ISHARA AI account.",
+        intro=(
+            "We received a request to reset the password for your ISHARA AI account. "
+            "Choose a new password using the button below."
+        ),
         button_label="Choose a new password",
         link=frontend_link("/reset-password", token),
-        expiry_note="This link expires in 30 minutes.",
-        ignore_note="If you did not request a password reset, you can ignore this email.",
+        expiry_note="This link expires in 30 minutes and works once.",
+        security_note=(
+            "Didn’t request this? You can safely ignore this email; your password "
+            "won’t change. If you keep receiving these emails, consider changing "
+            "your password after signing in."
+        ),
+        preheader="Use this link within 30 minutes to choose a new ISHARA AI password.",
     )
     send_email(user.email, "Reset your ISHARA AI password", text_body, html_body)
 
@@ -430,12 +471,17 @@ def send_password_reset_email(user: User, token: str):
 def send_admin_invitation_email(user: User, token: str):
     text_body, html_body = build_email(
         name=user.full_name,
-        heading="You're invited to ISHARA AI",
-        intro="An administrator has created an ISHARA AI account for you. Set your password to get started.",
+        eyebrow="Invitation",
+        heading="You’re invited to ISHARA AI",
+        intro=(
+            "An administrator created an ISHARA AI account for you. "
+            "Set your password to get started."
+        ),
         button_label="Set my password",
         link=frontend_link("/reset-password", token),
-        expiry_note="This invitation link expires in 24 hours.",
-        ignore_note="If you were not expecting this invitation, you can ignore this email.",
+        expiry_note="This invitation link expires in 24 hours and works once.",
+        security_note="Weren’t expecting this invitation? You can ignore this email.",
+        preheader="Set your password to start using ISHARA AI.",
     )
     send_email(user.email, "Your ISHARA AI account invitation", text_body, html_body)
 
@@ -509,6 +555,8 @@ def get_current_user(
             credentials.credentials,
             JWT_SECRET_KEY,
             algorithms=[JWT_ALGORITHM],
+            audience=ACCESS_TOKEN_AUDIENCE,
+            options={"require": ["exp", "iat", "sub", "aud", "pwv"]},
         )
 
         user_id = int(payload.get("sub"))
@@ -522,10 +570,10 @@ def get_current_user(
 
     user = db.query(User).filter(User.id == user_id).first()
 
-    if user is None:
+    if user is None or not hmac.compare_digest(str(payload.get("pwv")), token_version(user)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account not found.",
+            detail="Your session has ended. Please sign in again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -586,6 +634,22 @@ def assert_not_last_active_administrator(db: Session, user: User) -> User:
     return locked_user
 
 
+
+def media_signature_matches(extension: str, header: bytes) -> bool:
+    """Check the real file signature of an admin PSL media upload."""
+    if extension in {".jpg", ".jpeg"}:
+        return header[:3] == b"\xff\xd8\xff"
+    if extension == ".png":
+        return header[:8] == b"\x89\x50\x4e\x47\x0d\x0a\x1a\x0a"
+    if extension == ".webp":
+        return header[:4] == b"RIFF" and header[8:12] == b"WEBP"
+    if extension in {".mp4", ".mov"}:
+        return len(header) >= 12 and header[4:8] in {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip"}
+    if extension == ".webm":
+        return header[:4] == b"\x1a\x45\xdf\xa3"
+    return False
+
+
 def is_token_expired(expiry):
     if expiry is None:
         return True
@@ -623,7 +687,7 @@ def health_check():
         )
 
 
-@app.post("/api/auth/signup", status_code=status.HTTP_201_CREATED)
+@app.post("/api/auth/signup", status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit("signup", 5, 600))])
 def signup(
     request: SignupRequest,
     response: Response,
@@ -733,7 +797,7 @@ def signup(
     }
 
 
-@app.post("/api/auth/resend-verification")
+@app.post("/api/auth/resend-verification", dependencies=[Depends(rate_limit("resend_verification", 5, 900))])
 def resend_verification(
     request: ResendVerificationRequest,
     db: Session = Depends(get_db),
@@ -777,7 +841,7 @@ def resend_verification(
     return generic_response
 
 
-@app.post("/api/auth/verify-email")
+@app.post("/api/auth/verify-email", dependencies=[Depends(rate_limit("verify_email", 20, 600))])
 def verify_email(
     request: VerifyEmailRequest,
     db: Session = Depends(get_db),
@@ -880,7 +944,7 @@ def verify_email(
     )
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", dependencies=[Depends(rate_limit("login", 10, 300))])
 def login(
     request: LoginRequest,
     db: Session = Depends(get_db),
@@ -974,7 +1038,7 @@ def login(
         details=f"User ID {user.id} logged in successfully.",
     )
 
-    access_token = create_access_token(user.id)
+    access_token = create_access_token(user)
 
     return {
         "status": "success",
@@ -990,7 +1054,7 @@ def login(
     }
 
 
-@app.post("/api/auth/forgot-password")
+@app.post("/api/auth/forgot-password", dependencies=[Depends(rate_limit("forgot_password", 5, 900))])
 def forgot_password(
     request: ForgotPasswordRequest,
     db: Session = Depends(get_db),
@@ -1073,7 +1137,7 @@ def forgot_password(
     return generic_response
 
 
-@app.post("/api/auth/reset-password")
+@app.post("/api/auth/reset-password", dependencies=[Depends(rate_limit("reset_password", 10, 900))])
 def reset_password(
     request: ResetPasswordRequest,
     db: Session = Depends(get_db),
@@ -1183,7 +1247,7 @@ def update_my_profile(
     return user
 
 
-@app.post("/api/auth/me/pending-email/resend")
+@app.post("/api/auth/me/pending-email/resend", dependencies=[Depends(rate_limit("pending_email_resend", 5, 900))])
 def resend_pending_email_confirmation(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -1303,7 +1367,7 @@ def cancel_pending_email_change(
     return user
 
 
-@app.patch("/api/auth/me/password")
+@app.patch("/api/auth/me/password", dependencies=[Depends(rate_limit("change_password", 10, 900))])
 def change_my_password(
     request: ChangePasswordRequest,
     user: User = Depends(get_current_user),
@@ -1344,9 +1408,19 @@ def change_my_password(
             detail="Unable to change your password.",
         )
 
+    record_system_log(
+        db=db,
+        severity="INFO",
+        event="Password changed",
+        source="auth.change_password",
+        details=f"User ID {user.id} changed their password; other sessions were signed out.",
+    )
+
     return {
         "status": "success",
-        "message": "Password changed successfully.",
+        "message": "Password changed successfully. Other signed-in sessions have been signed out.",
+        "access_token": create_access_token(user),
+        "token_type": "bearer",
     }
 
 @app.get("/api/admin/test")
@@ -1912,6 +1986,14 @@ async def upload_psl_sign_media(
                     )
 
                 buffer.write(chunk)
+
+        with file_path.open("rb") as written:
+            header = written.read(16)
+        if not media_signature_matches(extension, header):
+            raise HTTPException(
+                status_code=400,
+                detail="The file content doesn’t match its type.",
+            )
 
         media_url = f"/uploads/{media_type}s/{filename}"
 
@@ -2589,3 +2671,8 @@ def delete_my_translation(
 from videos import router as videos_router, video_summary  # noqa: E402
 
 app.include_router(videos_router)
+
+# Google Sign-In (see google_auth.py). Imported last for the same reason.
+from google_auth import router as google_router  # noqa: E402
+
+app.include_router(google_router)

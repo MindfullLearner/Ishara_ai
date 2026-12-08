@@ -19,9 +19,9 @@ import ConfirmDialog from "../components/ds/ConfirmDialog";
 import { useToast } from "../components/ds/Toast";
 import UserShell from "../components/ds/UserShell";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
+import { passwordError } from "../utils/passwordPolicy";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PASSWORD_REQUIREMENTS = ["8+ characters", "1 uppercase letter", "1 number"];
 
 const DEFAULT_USER_PREFS = {
   largerText: false,
@@ -43,9 +43,8 @@ function loadUserPreferences() {
 function validatePasswordChange({ current, next, confirm }) {
   const errors = {};
   if (!current) errors.current = "Enter your current password.";
-  if (next.length < 8 || next.length > 128) errors.next = "Use between 8 and 128 characters.";
-  else if (!/[A-Z]/.test(next) || !/\d/.test(next))
-    errors.next = "Include at least one uppercase letter and one number.";
+  const nextProblem = passwordError(next);
+  if (nextProblem) errors.next = nextProblem;
   if (!confirm) errors.confirm = "Please confirm your new password.";
   else if (confirm !== next) errors.confirm = "Passwords do not match.";
   return errors;
@@ -436,7 +435,7 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
                 disabled={passwordSaving}
                 error={passwordErrors.next}
                 errorId="ish-new-password-error"
-                requirements={PASSWORD_REQUIREMENTS}
+                policy
               />
               <PasswordField
                 id="ish-confirm-password"

@@ -6,6 +6,8 @@ import os
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-secret-not-for-production")
 
+from datetime import datetime, timedelta, timezone
+import main
 import pytest
 import jwt
 from fastapi import Depends, FastAPI, HTTPException
@@ -55,7 +57,7 @@ def add_user(db: Session, *, role="user", status="active") -> User:
     user = User(
         full_name="Test User",
         email=f"{role}-{status}-{db.query(User).count()}@example.com",
-        password_hash=password_hash.hash("SecurePass1"),
+        password_hash=password_hash.hash("SecurePass1!"),
         role=role,
         status=status,
         is_verified=True,
@@ -72,7 +74,7 @@ def test_active_user_can_login(test_context):
 
     response = client.post(
         "/api/auth/login",
-        json={"email": user.email, "password": "SecurePass1"},
+        json={"email": user.email, "password": "SecurePass1!"},
     )
 
     assert response.status_code == 200
@@ -127,11 +129,11 @@ def test_legacy_password_recovery_verifies_email(test_context, monkeypatch):
 
     response = client.post(
         "/api/auth/reset-password",
-        json={"token": sent["token"], "new_password": "NewSecure1"},
+        json={"token": sent["token"], "new_password": "NewSecure1!"},
     )
     assert response.status_code == 200
     test_context.refresh(user)
-    assert password_hash.verify("NewSecure1", user.password_hash)
+    assert password_hash.verify("NewSecure1!", user.password_hash)
     assert user.is_verified is True
     assert user.reset_token_hash is None
     assert user.reset_token_expires is None
@@ -146,7 +148,7 @@ def test_signup_creates_active_unverified_user(test_context, monkeypatch):
         json={
             "full_name": "New Account",
             "email": "new-account@example.com",
-            "password": "SecurePass1",
+            "password": "SecurePass1!",
         },
     )
     assert response.status_code == 201
@@ -164,7 +166,7 @@ def test_suspended_user_cannot_login(test_context):
 
     response = client.post(
         "/api/auth/login",
-        json={"email": user.email, "password": "SecurePass1"},
+        json={"email": user.email, "password": "SecurePass1!"},
     )
 
     assert response.status_code == 403
@@ -191,7 +193,7 @@ def test_login_distinguishes_unverified_pending_and_suspended_accounts(
 
     response = TestClient(app).post(
         "/api/auth/login",
-        json={"email": user.email, "password": "SecurePass1"},
+        json={"email": user.email, "password": "SecurePass1!"},
     )
 
     assert response.status_code == 403
@@ -201,7 +203,7 @@ def test_login_distinguishes_unverified_pending_and_suspended_accounts(
 
 def test_existing_token_is_rejected_after_suspension(test_context):
     user = add_user(test_context)
-    token = create_access_token(user.id)
+    token = create_access_token(user)
     user.status = "suspended"
     test_context.commit()
     client = TestClient(app)
@@ -227,7 +229,7 @@ def test_unverified_pending_and_suspended_users_cannot_access_apis(
     user = add_user(test_context, status=account_status)
     user.is_verified = verified
     test_context.commit()
-    token = create_access_token(user.id)
+    token = create_access_token(user)
 
     response = TestClient(app).get(
         "/api/auth/me", headers={"Authorization": f"Bearer {token}"}
@@ -239,7 +241,7 @@ def test_unverified_pending_and_suspended_users_cannot_access_apis(
 
 def test_verified_active_user_can_access_api(test_context):
     user = add_user(test_context, status="active")
-    token = create_access_token(user.id)
+    token = create_access_token(user)
 
     response = TestClient(app).get(
         "/api/auth/me", headers={"Authorization": f"Bearer {token}"}
@@ -262,7 +264,7 @@ def make_admin_test_app():
 def test_admin_can_access_admin_route(test_context):
     admin = add_user(test_context, role="admin")
     client = TestClient(make_admin_test_app())
-    token = create_access_token(admin.id)
+    token = create_access_token(admin)
 
     response = client.get(
         "/api/admin/probe", headers={"Authorization": f"Bearer {token}"}
@@ -275,7 +277,7 @@ def test_admin_can_access_admin_route(test_context):
 def test_pending_admin_cannot_access_admin_route(test_context):
     admin = add_user(test_context, role="admin", status="pending")
     client = TestClient(make_admin_test_app())
-    token = create_access_token(admin.id)
+    token = create_access_token(admin)
 
     response = client.get(
         "/api/admin/probe", headers={"Authorization": f"Bearer {token}"}
@@ -306,7 +308,7 @@ def test_password_reset_does_not_activate_pending_or_suspended_accounts(
 
     response = TestClient(app).post(
         "/api/auth/reset-password",
-        json={"token": "one-time-reset-token", "new_password": "NewSecure1"},
+        json={"token": "one-time-reset-token", "new_password": "NewSecure1!"},
     )
 
     assert response.status_code == 200
@@ -314,7 +316,7 @@ def test_password_reset_does_not_activate_pending_or_suspended_accounts(
     assert user.status == account_status
     assert user.is_verified is True
     assert user.password_hash
-    token = create_access_token(user.id)
+    token = create_access_token(user)
     api_response = TestClient(app).get(
         "/api/auth/me", headers={"Authorization": f"Bearer {token}"}
     )
@@ -324,7 +326,7 @@ def test_password_reset_does_not_activate_pending_or_suspended_accounts(
 def test_regular_user_is_denied_admin_route(test_context):
     user = add_user(test_context)
     client = TestClient(make_admin_test_app())
-    token = create_access_token(user.id)
+    token = create_access_token(user)
 
     response = client.get(
         "/api/admin/probe", headers={"Authorization": f"Bearer {token}"}
@@ -336,7 +338,14 @@ def test_regular_user_is_denied_admin_route(test_context):
 def test_client_supplied_admin_role_claim_is_ignored(test_context):
     user = add_user(test_context)
     forged_role_token = jwt.encode(
-        {"sub": str(user.id), "role": "admin"},
+        {
+            "sub": str(user.id),
+            "role": "admin",
+            "aud": main.ACCESS_TOKEN_AUDIENCE,
+            "pwv": main.token_version(user),
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+        },
         JWT_SECRET_KEY,
         algorithm=JWT_ALGORITHM,
     )
@@ -359,7 +368,7 @@ def test_unauthenticated_admin_request_returns_401(test_context):
 
 
 def admin_headers(user: User):
-    return {"Authorization": f"Bearer {create_access_token(user.id)}"}
+    return {"Authorization": f"Bearer {create_access_token(user)}"}
 
 
 def test_admin_test_and_list_and_get_user(test_context):
@@ -589,6 +598,6 @@ def test_signup_schema_rejects_client_selected_role():
         SignupRequest(
             full_name="Test User",
             email="new-user@example.com",
-            password="SecurePass1",
+            password="SecurePass1!",
             role="admin",
         )

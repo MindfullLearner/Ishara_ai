@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { motion } from "motion/react";
 import AuthFeedback from "../components/AuthFeedback";
+import useOneTimeToken from "../hooks/useOneTimeToken";
 import AuthLayout from "../components/AuthLayout";
 import PrimaryButton from "../components/PrimaryButton";
 import { CheckCircle2, MailCheck, XCircle } from "lucide-react";
@@ -10,8 +10,7 @@ import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPri
 import { verifyEmail } from "../api/auth";
 
 export default function VerifyEmail() {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token") || "";
+  const token = useOneTimeToken();
 
   useEffect(() => {
     document.title = "Verify email — ISHARA AI";

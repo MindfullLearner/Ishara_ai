@@ -405,3 +405,69 @@
     letter-spacing: 0.01em;
   }
 }
+
+/* Continue with Google (official GIS button inside an ISHARA frame) */
+@layer components {
+  .ish-google {
+    display: grid;
+    gap: var(--ds-space-3, 0.75rem);
+    margin-block-start: var(--ds-space-4, 1rem);
+  }
+
+  .ish-google__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--fs-label, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ds-text-muted);
+  }
+
+  .ish-google__divider::before,
+  .ish-google__divider::after {
+    content: "";
+    flex: 1;
+    block-size: 1px;
+    background: var(--ish-paper-deep, #efe4cf);
+  }
+
+  .ish-google__button-wrap {
+    display: flex;
+    justify-content: center;
+    min-block-size: 2.75rem;
+  }
+
+  .ish-google__button {
+    inline-size: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .ish-google__placeholder {
+    position: absolute;
+    inline-size: min(100%, 25rem);
+    block-size: 2.75rem;
+    border-radius: 999px;
+    background: var(--ish-paper-sunken, #f3ead8);
+  }
+
+  .ish-google__button-wrap { position: relative; }
+
+  .ish-google__status {
+    margin: 0;
+    align-self: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ish-ginkgo, #2f5d46);
+  }
+
+  .ish-google__error { text-align: center; }
+
+  .ish-google--link {
+    display: grid;
+    gap: var(--ds-space-3, 0.75rem);
+    margin-block-start: var(--ds-space-4, 1rem);
+  }
+}

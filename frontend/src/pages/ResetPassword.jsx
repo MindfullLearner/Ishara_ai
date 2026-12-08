@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import AuthFeedback from "../components/AuthFeedback";
+import useOneTimeToken from "../hooks/useOneTimeToken";
 import AuthLayout from "../components/AuthLayout";
 import PasswordField from "../components/PasswordField";
 import PrimaryButton from "../components/PrimaryButton";
 import { ISHARA_EASE, usePrefersReducedMotion } from "../components/ds/MotionPrimitives";
 import { resetPassword } from "../api/auth";
+import { passwordError } from "../utils/passwordPolicy";
 
-const PASSWORD_REQUIREMENTS = [
-  "8+ characters",
-  "1 uppercase letter",
-  "1 number",
-];
 
 export default function ResetPassword() {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token") || "";
+  const token = useOneTimeToken();
 
   useEffect(() => {
     document.title = "Reset password — ISHARA AI";
@@ -39,13 +35,8 @@ function ResetPasswordForm({ token }) {
 
   function validate() {
     const nextErrors = {};
-    if (password.length < 8 || password.length > 128) {
-      nextErrors.password = "Use between 8 and 128 characters.";
-    } else if (!/[A-Z]/.test(password)) {
-      nextErrors.password = "Include at least one uppercase letter.";
-    } else if (!/\d/.test(password)) {
-      nextErrors.password = "Include at least one number.";
-    }
+    const passwordProblem = passwordError(password);
+    if (passwordProblem) nextErrors.password = passwordProblem;
 
     if (!confirmPassword) {
       nextErrors.confirmPassword = "Please confirm your new password.";
@@ -150,7 +141,7 @@ function ResetPasswordForm({ token }) {
               disabled={loading}
               error={errors.password}
               errorId="reset-password-error"
-              requirements={PASSWORD_REQUIREMENTS}
+              policy
             />
 
             <PasswordField

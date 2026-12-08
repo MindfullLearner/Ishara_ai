@@ -40,7 +40,7 @@ def ctx(monkeypatch):
 
 
 def auth(u):
-    return {"Authorization": f"Bearer {create_access_token(u.id)}"}
+    return {"Authorization": f"Bearer {create_access_token(u)}"}
 
 
 def test_requires_login(ctx):

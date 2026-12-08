@@ -6,13 +6,10 @@ import FormField from "../components/FormField";
 import PasswordField from "../components/PasswordField";
 import PrimaryButton from "../components/PrimaryButton";
 import { resendVerificationEmail, signupUser } from "../api/auth";
+import { passwordError } from "../utils/passwordPolicy";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PASSWORD_REQUIREMENTS = [
-  "8+ characters",
-  "1 uppercase letter",
-  "1 number",
-];
 
 function validateSignup({ fullName, email, password, confirmPassword }) {
   const errors = {};
@@ -22,10 +19,8 @@ function validateSignup({ fullName, email, password, confirmPassword }) {
     errors.fullName = "Enter your full name (2–100 characters).";
   if (cleanEmail.length > 254 || !EMAIL_PATTERN.test(cleanEmail))
     errors.email = "Enter a valid email address.";
-  if (password.length < 8 || password.length > 128)
-    errors.password = "Use between 8 and 128 characters.";
-  else if (!/[A-Z]/.test(password) || !/\d/.test(password))
-    errors.password = "Include at least one uppercase letter and one number.";
+  const passwordProblem = passwordError(password);
+  if (passwordProblem) errors.password = passwordProblem;
   if (!confirmPassword) errors.confirmPassword = "Please confirm your password.";
   else if (confirmPassword !== password)
     errors.confirmPassword = "Passwords do not match.";
@@ -258,7 +253,7 @@ export default function Signup() {
                 disabled={loading}
                 error={errors.password}
                 errorId="signup-password-error"
-                requirements={PASSWORD_REQUIREMENTS}
+                policy
               />
 
               <PasswordField
@@ -287,6 +282,13 @@ export default function Signup() {
                 Create account
               </PrimaryButton>
             </form>
+
+            <GoogleSignIn
+              mode="signup"
+              onSignedIn={(result) =>
+                navigate(result.user?.role === "admin" ? "/admin" : "/dashboard", { replace: true })
+              }
+            />
 
             <p className="ds-auth-footer-note">
               Already have an account? <Link to="/login">Sign in</Link>

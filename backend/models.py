@@ -30,6 +30,7 @@ class User(Base):
             name="ck_users_status",
         ),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
+        Index("uq_users_google_sub", "google_sub", unique=True),
     )
 
     id: Mapped[int] = mapped_column(
@@ -51,6 +52,12 @@ class User(Base):
     )
 
     password_hash: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    # Google account "sub" (stable ID). Column already exists in the live DB.
+    google_sub: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
     )
@@ -486,4 +493,20 @@ class VideoAccessLog(Base):
     details: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+
+
+class GoogleAuthNonce(Base):
+    """One-time nonces for Google Sign-In (table already exists in the live DB)."""
+
+    __tablename__ = "google_auth_nonces"
+    __table_args__ = (
+        Index("ix_google_auth_nonces_expires_at", "expires_at"),
+    )
+
+    nonce_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=False), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=False), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=False), server_default=func.now(), nullable=False
     )

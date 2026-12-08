@@ -6,6 +6,7 @@ import FormField from "../components/FormField";
 import PasswordField from "../components/PasswordField";
 import PrimaryButton from "../components/PrimaryButton";
 import { loginUser, resendVerificationEmail } from "../api/auth";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -176,6 +177,13 @@ export default function Login() {
             Sign in
           </PrimaryButton>
         </form>
+
+        <GoogleSignIn
+          mode="signin"
+          onSignedIn={(result) =>
+            navigate(result.user?.role === "admin" ? "/admin" : "/dashboard", { replace: true })
+          }
+        />
 
         <p className="ds-auth-footer-note">
           Don’t have an account? <Link to="/signup">Create account</Link>

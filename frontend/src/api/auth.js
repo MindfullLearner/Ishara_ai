@@ -32,6 +32,10 @@ function getApiErrorMessage(detail, fallback) {
 function makeApiError(response, data, fallback) {
   const error = new Error(getApiErrorMessage(data.detail, fallback));
   error.status = response.status;
+  if (data.detail && typeof data.detail === "object" && !Array.isArray(data.detail)) {
+    error.code = data.detail.code;
+    error.detail = data.detail;
+  }
   return error;
 }
 
@@ -209,9 +213,44 @@ export function updateMyProfile({ full_name, email }) {
   return sendAuthenticatedRequest("/api/auth/me", "PUT", { full_name, email });
 }
 
-export function changeMyPassword({ current_password, new_password }) {
-  return sendAuthenticatedRequest("/api/auth/me/password", "PATCH", {
+export async function changeMyPassword({ current_password, new_password }) {
+  const data = await sendAuthenticatedRequest("/api/auth/me/password", "PATCH", {
     current_password,
     new_password,
   });
+  // Changing the password ends every older session; keep this one signed in.
+  if (data?.access_token) sessionStorage.setItem(TOKEN_KEY, data.access_token);
+  return data;
+}
+
+// ---- Google Sign-In (ID token verified by the backend) ----
+
+function storeSession(data) {
+  if (data?.access_token) sessionStorage.setItem(TOKEN_KEY, data.access_token);
+  return data;
+}
+
+/** True when the server has Google sign-in configured. */
+export async function isGoogleSignInEnabled() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/google/config`);
+    if (!response.ok) return false;
+    const data = await response.json();
+    return Boolean(data.enabled);
+  } catch {
+    return false;
+  }
+}
+
+/** One-time nonce + public client ID. Throws code GOOGLE_NOT_CONFIGURED when off. */
+export function createGoogleChallenge() {
+  return sendAuthRequest("/api/auth/google/challenge", {});
+}
+
+export async function signInWithGoogle(credential) {
+  return storeSession(await sendAuthRequest("/api/auth/google", { credential }));
+}
+
+export async function linkGoogleAccount({ link_ticket, password }) {
+  return storeSession(await sendAuthRequest("/api/auth/google/link", { link_ticket, password }));
 }

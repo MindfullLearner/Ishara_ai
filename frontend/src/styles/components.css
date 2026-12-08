@@ -482,6 +482,71 @@
     gap: 0.375rem;
   }
 
+  /* Live password policy: strength meter + five-rule checklist */
+  .ds-password-policy {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .ds-password-strength {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ds-password-strength__bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    flex: 1;
+    max-inline-size: 12rem;
+  }
+
+  .ds-password-strength__bar span {
+    block-size: 0.3125rem;
+    border-radius: 999px;
+    background: var(--ish-paper-deep, #efe4cf);
+    transition: background-color 160ms ease;
+  }
+
+  .ds-password-strength[data-score="1"] .is-on { background: var(--ish-vermilion, #d93a2b); }
+  .ds-password-strength[data-score="2"] .is-on { background: var(--ish-amber, #e9a93a); }
+  .ds-password-strength[data-score="3"] .is-on { background: var(--ish-sage, #557458); }
+  .ds-password-strength[data-score="4"] .is-on { background: var(--ish-ginkgo, #2f5d46); }
+
+  .ds-password-strength__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-password-strength[data-score="1"] .ds-password-strength__label { color: var(--ish-vermilion-ink, #b02a1e); }
+  .ds-password-strength[data-score="4"] .ds-password-strength__label { color: var(--ish-ginkgo, #2f5d46); }
+
+  .ds-password-policy__intro {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ds-text-muted);
+  }
+
+  .ds-password-rules.ds-password-rules--policy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.3rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-password-rules--policy .ds-password-rule.is-met {
+    color: var(--ish-ginkgo, #2f5d46);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-password-strength__bar span { transition: none; }
+  }
+
   .ds-password-rule.is-met {
     color: var(--ds-status-success);
     font-weight: 600;
