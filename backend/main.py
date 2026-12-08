@@ -1373,29 +1373,41 @@ def change_my_password(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if not user.password_hash:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Password change is not available for this account.",
-        )
+    # Google-only accounts have no ISHARA password yet (password_hash is NULL).
+    # They may set their first one from a signed-in session without a current
+    # password. Accounts that already have a password must always prove it.
+    first_password = not user.password_hash
 
-    if not password_hash.verify(
-        request.current_password,
-        user.password_hash,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Current password is incorrect.",
-        )
+    if first_password:
+        if not user.is_verified:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Verify your email address before setting a password.",
+            )
+    else:
+        if not request.current_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Enter your current password.",
+            )
 
-    if password_hash.verify(
-        request.new_password,
-        user.password_hash,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="New password must be different from your current password.",
-        )
+        if not password_hash.verify(
+            request.current_password,
+            user.password_hash,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect.",
+            )
+
+        if password_hash.verify(
+            request.new_password,
+            user.password_hash,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="New password must be different from your current password.",
+            )
 
     user.password_hash = password_hash.hash(request.new_password)
 
@@ -1408,17 +1420,31 @@ def change_my_password(
             detail="Unable to change your password.",
         )
 
-    record_system_log(
-        db=db,
-        severity="INFO",
-        event="Password changed",
-        source="auth.change_password",
-        details=f"User ID {user.id} changed their password; other sessions were signed out.",
-    )
+    if first_password:
+        record_system_log(
+            db=db,
+            severity="INFO",
+            event="Password set",
+            source="auth.change_password",
+            details=f"User ID {user.id} set their first ISHARA password; other sessions were signed out.",
+        )
+        message = (
+            "Password set. You can now sign in with Google or with your email and password. "
+            "Other signed-in sessions have been signed out."
+        )
+    else:
+        record_system_log(
+            db=db,
+            severity="INFO",
+            event="Password changed",
+            source="auth.change_password",
+            details=f"User ID {user.id} changed their password; other sessions were signed out.",
+        )
+        message = "Password changed successfully. Other signed-in sessions have been signed out."
 
     return {
         "status": "success",
-        "message": "Password changed successfully. Other signed-in sessions have been signed out.",
+        "message": message,
         "access_token": create_access_token(user),
         "token_type": "bearer",
     }

@@ -137,6 +137,16 @@ class User(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+    @property
+    def has_password(self) -> bool:
+        """True once the account has an ISHARA password (Google-only accounts start without one).
+
+        Derived from password_hash; not a database column.
+        """
+        return bool(self.password_hash)
+
+
 class SystemLog(Base):
     __tablename__ = "system_logs"
 

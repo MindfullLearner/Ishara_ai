@@ -91,6 +91,8 @@ class UserResponse(BaseModel):
     role: str
     is_verified: bool
     pending_email: str | None = None
+    # False for Google-only accounts that have not set an ISHARA password yet.
+    has_password: bool = True
 
 
 class ResendVerificationRequest(BaseModel):
@@ -188,7 +190,9 @@ class ProfileUpdateRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    current_password: str = Field(min_length=1, max_length=128)
+    # Required when the account already has a password. Google-only accounts
+    # (no password yet) set their first one without it.
+    current_password: str | None = Field(default=None, max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
 
     @field_validator("new_password")

@@ -40,9 +40,9 @@ function loadUserPreferences() {
   }
 }
 
-function validatePasswordChange({ current, next, confirm }) {
+function validatePasswordChange({ current, next, confirm }, { requireCurrent = true } = {}) {
   const errors = {};
-  if (!current) errors.current = "Enter your current password.";
+  if (requireCurrent && !current) errors.current = "Enter your current password.";
   const nextProblem = passwordError(next);
   if (nextProblem) errors.next = nextProblem;
   if (!confirm) errors.confirm = "Please confirm your new password.";
@@ -60,6 +60,9 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
   const email = user?.email || "Email unavailable";
   const pendingEmail = user?.pending_email || "";
   const verified = typeof user?.is_verified === "boolean" ? user.is_verified : null;
+  // Google-only accounts start without an ISHARA password (has_password === false).
+  // Treat a missing flag as "has a password" so older responses keep the safer form.
+  const hasPassword = user?.has_password !== false;
 
   // Profile editing
   const [isEditing, setIsEditing] = useState(false);
@@ -204,20 +207,29 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
   async function handlePasswordSubmit(event) {
     event.preventDefault();
     if (passwordSaving) return;
-    const errors = validatePasswordChange(passwords);
+    const errors = validatePasswordChange(passwords, { requireCurrent: hasPassword });
     setPasswordErrors(errors);
     if (Object.keys(errors).length) return;
 
     setPasswordSaving(true);
     setPasswordFeedback(null);
     try {
-      const result = await changeMyPassword({
-        current_password: passwords.current,
-        new_password: passwords.next,
-      });
+      const result = await changeMyPassword(
+        hasPassword
+          ? { current_password: passwords.current, new_password: passwords.next }
+          : { new_password: passwords.next },
+      );
       setPasswords({ current: "", next: "", confirm: "" });
       setPasswordOpen(false);
-      toast.success(result.message || "Password changed");
+      toast.success(hasPassword ? result.message || "Password changed" : "Password set");
+      if (!hasPassword) {
+        setPasswordFeedback({
+          variant: "success",
+          text: "Your ISHARA password is set. You can now sign in with Google or with your email and password.",
+        });
+      }
+      // Picks up has_password (and keeps the shell in sync) with the new session.
+      await refreshUser();
     } catch (error) {
       if (/current password/i.test(error.message || "")) {
         setPasswordErrors({ current: error.message });
@@ -397,33 +409,51 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
               Password
             </h2>
             {!passwordOpen && (
-              <Button variant="secondary" size="sm" onClick={() => setPasswordOpen(true)}>
-                Change
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setPasswordFeedback(null);
+                  setPasswordOpen(true);
+                }}
+              >
+                {hasPassword ? "Change" : "Set password"}
               </Button>
             )}
           </div>
 
-          {passwordFeedback && passwordFeedback.variant === "error" && (
-            <AuthFeedback variant="error">
+          {passwordFeedback && (passwordFeedback.variant === "error" || passwordFeedback.variant === "success") && (
+            <AuthFeedback variant={passwordFeedback.variant}>
               <p>{passwordFeedback.text}</p>
+            </AuthFeedback>
+          )}
+
+          {!hasPassword && (
+            <AuthFeedback variant="info" title="You haven’t set an ISHARA password yet">
+              <p>
+                You sign in with Google. Set a password if you’d also like to sign in with{" "}
+                <strong>{email}</strong> and a password. Google sign-in keeps working either way.
+              </p>
             </AuthFeedback>
           )}
 
           {passwordOpen ? (
             <form className="ish-stack ish-password-form" onSubmit={handlePasswordSubmit} noValidate aria-busy={passwordSaving}>
-              <PasswordField
-                id="ish-current-password"
-                name="current_password"
-                label="Current password"
-                autoComplete="current-password"
-                value={passwords.current}
-                onChange={updatePassword("current")}
-                showPassword={showPasswords.current}
-                onToggleVisibility={() => setShowPasswords((s) => ({ ...s, current: !s.current }))}
-                disabled={passwordSaving}
-                error={passwordErrors.current}
-                errorId="ish-current-password-error"
-              />
+              {hasPassword && (
+                <PasswordField
+                  id="ish-current-password"
+                  name="current_password"
+                  label="Current password"
+                  autoComplete="current-password"
+                  value={passwords.current}
+                  onChange={updatePassword("current")}
+                  showPassword={showPasswords.current}
+                  onToggleVisibility={() => setShowPasswords((s) => ({ ...s, current: !s.current }))}
+                  disabled={passwordSaving}
+                  error={passwordErrors.current}
+                  errorId="ish-current-password-error"
+                />
+              )}
               <PasswordField
                 id="ish-new-password"
                 name="new_password"
@@ -461,16 +491,21 @@ export default function UserProfileSettings({ user, onUserUpdated }) {
                 >
                   Cancel
                 </Button>
-                <Button variant="primary" type="submit" loading={passwordSaving} loadingLabel="Updating…">
-                  Update password
+                <Button
+                  variant="primary"
+                  type="submit"
+                  loading={passwordSaving}
+                  loadingLabel={hasPassword ? "Updating…" : "Saving…"}
+                >
+                  {hasPassword ? "Update password" : "Set password"}
                 </Button>
               </div>
             </form>
           ) : (
             <p className="ish-muted-line">
-              Forgot it?{" "}
+              {hasPassword ? "Forgot it?" : "Prefer email?"}{" "}
               <Link to="/forgot-password" className="ish-inline-link">
-                Reset by email
+                {hasPassword ? "Reset by email" : "Get a set-password link by email"}
               </Link>
             </p>
           )}
